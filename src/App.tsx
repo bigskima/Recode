@@ -8,7 +8,7 @@ type Skill = { id: string; name: string; category?: string };
 type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean; flyer_theme?: string | null };
 type ProgrammeItem = { id:string; title:string; description:string|null; starts_at:string|null; ends_at:string|null; location:string|null };
 type Speaker = { id:string; full_name:string; title:string|null; bio:string|null; photo_path:string|null };
-const fallbackSkills = ['Web Development','Mobile App Development','UI/UX Design','Graphic Design','Artificial Intelligence','Data Analysis','Cybersecurity','Cloud Computing','Digital Marketing','Product Management','Other'];
+const fallbackSkills = ['AI Video Creation','Smartphone Graphic Design','Social Media Ads','Content Creation & Video Editing','Smartphone Web Development'];
 const skillIcons = [Code2, Smartphone, Palette, Layers3, BrainCircuit, BarChart3, ShieldCheck, Cpu, Sparkles, Monitor, Zap];
 
 function useCountdown(target: string) {
@@ -82,7 +82,7 @@ function App() {
 
   return <div className="site-shell">
     <header className="topbar">
-      <a className="brand" href="#home" aria-label="Recode home"><span className="brand-mark">R<span>.</span></span><span className="brand-name">RECODE <small>1.0</small></span></a>
+      <a className="brand recode-brand" href="#home" aria-label="Recode 1.0 home"><img className="church-logo" src="/cot-family-logo.png" alt="Church of Transformation family logo"/><span className="brand-name">RECODE <small>1.0</small><i>LOFCAF · UNIZIK</i></span></a>
       <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
         <a href="#experience" onClick={() => setMenuOpen(false)}>The experience</a>
         <a href="#tracks" onClick={() => setMenuOpen(false)}>Learning tracks</a>
@@ -96,11 +96,11 @@ function App() {
       <section className="hero">
         <div className="hero-grain"></div>
         <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot"></span> THE NEXT GENERATION STARTS HERE</div>
-          <h1>Don't just<br/><em>learn</em> tech.<br/><span>Recode</span> your future.</h1>
-          <p className="hero-intro">A hands-on bootcamp for curious minds ready to turn ideas into real-world skills. Find your people, build something meaningful, and take your next step.</p>
-          <div className="hero-actions"><button className="button button-light" onClick={openRegistration}>I'm in <ArrowUpRight size={18}/></button><a className="text-link" href="#experience">Explore the experience <ArrowDown size={15}/></a></div>
-          <div className="hero-meta"><span><CalendarDays size={15}/>{dateLabel}</span><span><MapPin size={15}/>{eventInfo?.venue || 'Venue details coming soon'}</span></div>
+          <div className="eyebrow"><span className="eyebrow-dot"></span> LIFE OF FAITH CAMPUS FELLOWSHIP · UNIZIK</div>
+          <h1>Three days.<br/><em>Real skills.</em><br/><span>All free.</span></h1>
+          <p className="hero-intro">RECODE 1.0 is three days of intensive, practical digital skills training—hosted by Life of Faith Campus Fellowship, UNIZIK. If you're in and around UNIZIK, this opportunity is for you. Everything is completely FREE.</p>
+          <div className="hero-actions"><button className="button button-light" onClick={openRegistration}>Register free <ArrowUpRight size={18}/></button><a className="text-link" href="https://chat.whatsapp.com/CYF7KV7Vzw1Bz7frlGEPo7?s=cl&p=a&iam=2" target="_blank" rel="noreferrer">Join WhatsApp group <ArrowUpRight size={15}/></a></div>
+          <div className="hero-meta"><span><CalendarDays size={15}/>11–13 December 2026</span><span><MapPin size={15}/>Mass Comm Department, Hall 2, UNIZIK</span></div>
         </div>
         <div className="hero-art" aria-label="Abstract 3D creative technology artwork">
           <div className="orbit orbit-one"></div><div className="orbit orbit-two"></div>
@@ -108,45 +108,46 @@ function App() {
           <div className="float-card card-code"><span className="mini-label">BUILD</span><Code2 size={25}/><span>Ideas into impact</span></div>
           <div className="float-card card-ai"><span className="mini-label">EXPLORE</span><BrainCircuit size={25}/><span>What's next?</span></div>
           <div className="art-index">RC / 001<br/><span>EST. 2026</span></div>
-          <div className="art-caption">A new way<br/>to see what's possible.</div>
+          <div className="art-caption">LEARN IT.<br/>CREATE IT.<br/>RECODE IT.</div>
         </div>
         <div className="hero-bottom"><span>SCROLL TO DISCOVER</span><div className="scroll-line"></div><span>01 — 04</span></div>
       </section>
 
       <section className="countdown-section">
-        <div><span className="section-kicker">MARK YOUR CALENDAR</span><h2>The countdown<br/>is already on.</h2></div>
+        <div><span className="section-kicker">11 — 13 DECEMBER 2026</span><h2>Three days to<br/>level up.</h2></div>
         <div className="countdown-grid">{[['DAYS',countdown.days],['HOURS',countdown.hours],['MINUTES',countdown.minutes],['SECONDS',countdown.seconds]].map(([label,value])=><div className="count-unit" key={label}><strong>{String(value).padStart(2,'0')}</strong><span>{label}</span></div>)}</div>
-        <div className="count-note"><span className="live-dot"></span> {countdown.passed ? 'The programme has started' : 'Until we meet, learn and build.'}</div>
+        <div className="count-note"><span className="live-dot"></span> {countdown.passed ? 'RECODE 1.0 is underway' : 'Your next skill is closer than you think.'} · FREE ENTRY</div>
       </section>
 
       <section className="intro-section section-pad" id="experience">
-        <div className="section-kicker">01 / THE RECODE EXPERIENCE</div>
-        <div className="intro-grid"><h2>Curiosity is<br/>your <em>superpower.</em></h2><div className="intro-copy"><p className="large-copy">Technology is moving fast. Your potential should move faster.</p><p>Recode 1.0 brings ambitious beginners and growing creators into one room to explore digital skills, learn from people doing the work, and discover what they can create with the right tools and community.</p><a href="#tracks" className="under-link">Find your track <ArrowUpRight size={16}/></a></div></div>
-        <div className="experience-image"><div className="image-overlay"></div><div className="image-label"><span>LEARN TOGETHER</span><strong>Make room<br/>for possibility.</strong></div><div className="image-stamp">RECODE<br/>1.0</div></div>
+        <div className="section-kicker">01 / HOSTED BY LOFCAF · UNIZIK</div>
+        <div className="intro-grid"><h2>Opportunity<br/>for <em>everyone.</em></h2><div className="intro-copy"><p className="large-copy">Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><p>Life of Faith Campus Fellowship, UNIZIK (LOFCAF), is bringing practical digital skills training to campus. Come ready to learn, practise, ask questions and connect with people who are building. No bootcamp fee. No paid entry.</p><a href="https://chat.whatsapp.com/CYF7KV7Vzw1Bz7frlGEPo7?s=cl&p=a&iam=2" target="_blank" rel="noreferrer" className="under-link">Join the WhatsApp community <ArrowUpRight size={16}/></a></div></div>
+        <div className="experience-image"><div className="image-overlay"></div><div className="image-label"><span>LIFE OF FAITH CAMPUS FELLOWSHIP</span><strong>Learn together.<br/>Grow together.</strong></div><div className="image-stamp">LOFCAF<br/>UNIZIK</div></div>
       </section>
 
       <section className="tracks-section section-pad" id="tracks">
-        <div className="section-head"><div><div className="section-kicker">02 / CHOOSE YOUR DIRECTION</div><h2>One room.<br/><em>Many possibilities.</em></h2></div><p>Follow the skill that sparks something in you. You don't need to know it all — just be ready to begin.</p></div>
+        <div className="section-head"><div><div className="section-kicker">02 / WHAT YOU'LL LEARN</div><h2>Five skills.<br/><em>Fresh possibilities.</em></h2></div><p>Practical sessions designed around digital skills you can start using with the tools in your hands—including your smartphone.</p></div>
         <div className="track-grid">{skills.slice(0,8).map((skill,i)=>{const Icon=skillIcons[i%skillIcons.length];return <button className="track-card" key={skill.id} onClick={openRegistration}><span className="track-number">0{i+1}</span><Icon size={27} strokeWidth={1.5}/><strong>{skill.name}</strong><span className="track-arrow"><ArrowUpRight size={18}/></span></button>})}</div>
-        <div className="tracks-foot"><span>MORE THAN A CLASS. A STARTING POINT.</span><button className="button button-dark" onClick={()=>setRegisterOpen(true)}>Choose your track <ArrowRight size={17}/></button></div>
+        <div className="tracks-foot"><span>ALL FIVE TRAINING TRACKS ARE FREE.</span><button className="button button-dark" onClick={openRegistration}>Register for free <ArrowRight size={17}/></button></div>
       </section>
 
       <section className="manifesto-section">
-        <div className="manifesto-orb"></div><div className="section-kicker">03 / WHAT YOU'LL TAKE AWAY</div>
-        <h2>Come with questions.<br/><em>Leave with momentum.</em></h2>
-        <div className="outcome-grid"><div><span>01</span><strong>Practical skills</strong><p>Get hands-on with tools, workflows and the thinking behind digital creation.</p></div><div><span>02</span><strong>A clearer direction</strong><p>Explore paths in technology and find the areas you want to grow in.</p></div><div><span>03</span><strong>Your people</strong><p>Meet collaborators, mentors and fellow learners who want to build what's next.</p></div></div>
+        <div className="manifesto-orb"></div><div className="section-kicker">03 / WHY YOU SHOULD BE THERE</div>
+        <h2>Learn something.<br/><em>Build something.</em></h2>
+        <div className="outcome-grid"><div><span>01</span><strong>Hands-on training</strong><p>Learn by doing with practical sessions—not just theory.</p></div><div><span>02</span><strong>Smartphone-first skills</strong><p>Explore creative and digital tools you can use right from your phone.</p></div><div><span>03</span><strong>Completely free</strong><p>Three days of learning at no cost, hosted for the UNIZIK campus community.</p></div></div>
       </section>
 
       <section className="schedule-section section-pad" id="schedule">
-        <div className="section-kicker">04 / THE GATHERING</div><div className="schedule-layout"><div><h2>One day can<br/>change your <em>trajectory.</em></h2><p>Save the date. {programme.length?'Explore the programme below.':'Programme timings and facilitator announcements will be shared as they are confirmed.'}</p><button className="button button-dark" onClick={()=>setRegisterOpen(true)}>Join Recode 1.0 <ArrowUpRight size={17}/></button></div><div className="event-ticket"><div className="ticket-top"><span>RECODE / 1.0</span><span>ADMIT ONE</span></div><div className="ticket-date">{new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(eventDate)}<span>{new Intl.DateTimeFormat('en-NG',{month:'short',timeZone:'Africa/Lagos'}).format(eventDate).toUpperCase()}</span></div><div className="ticket-bottom"><div><span>DATE</span><strong>{dateLabel}</strong></div><div><span>TIME</span><strong>{new Intl.DateTimeFormat('en-NG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Lagos'}).format(eventDate)} WAT</strong></div><div><span>LOCATION</span><strong>{eventInfo?.venue||'To be announced'}</strong></div></div><div className="ticket-barcode">|||| || ||| || |||| | ||| ||</div></div></div>
+        <div className="section-kicker">04 / THREE DAYS ON CAMPUS</div><div className="schedule-layout"><div><h2>11—13<br/>December <em>2026.</em></h2><p>Three days of intensive practical training. Friday begins at 3PM; Saturday has morning and afternoon sessions; Sunday resumes at 3PM.</p><button className="button button-dark" onClick={openRegistration}>Reserve your free place <ArrowUpRight size={17}/></button></div><div className="event-ticket"><div className="ticket-top"><span>RECODE / 1.0</span><span>ADMIT ONE</span></div><div className="ticket-date">{new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(eventDate)}<span>{new Intl.DateTimeFormat('en-NG',{month:'short',timeZone:'Africa/Lagos'}).format(eventDate).toUpperCase()}</span></div><div className="ticket-bottom"><div><span>DATE</span><strong>11–13 DEC 2026</strong></div><div><span>TIME</span><strong>FRI 3PM · SAT 9AM & 3PM · SUN 3PM</strong></div><div><span>LOCATION</span><strong>MASS COMM DEPT, HALL 2, UNIZIK</strong></div></div><div className="ticket-barcode">|||| || ||| || |||| | ||| ||</div></div></div>
         {programme.length>0&&<div className="programme-list">{programme.map((item,i)=><article className="programme-row" key={item.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{item.title}</strong><p>{item.description}</p></div><time>{item.starts_at?new Intl.DateTimeFormat('en-NG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Lagos'}).format(new Date(item.starts_at)):'Time TBA'}{item.ends_at?' – '+new Intl.DateTimeFormat('en-NG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Lagos'}).format(new Date(item.ends_at)):''}{item.location?' · '+item.location:''}</time></article>)}</div>}
       </section>
-      <section className="speakers-section section-pad"><div className="section-kicker">05 / PEOPLE WHO INSPIRE</div><div className="speakers-heading"><h2>Learn from<br/><em>the doers.</em></h2><p>Meet the people sharing their experience, ideas and practical insight at Recode 1.0.</p></div>{speakers.length? <div className="speaker-grid">{speakers.map(s=><article className="speaker-card" key={s.id}>{s.photo_path&&supabase&&<img src={supabase.storage.from('recode-profile-photos').getPublicUrl(s.photo_path).data.publicUrl} alt={s.full_name}/>}<strong>{s.full_name}</strong><span>{s.title||'Facilitator'}</span><p>{s.bio}</p></article>)}</div>:<div className="speaker-coming">FACILITATORS & SPEAKERS WILL BE ANNOUNCED SOON.</div>}</section>
+      <section className="speakers-section section-pad"><div className="section-kicker">05 / YOUR FACILITATORS</div><div className="speakers-heading"><h2>Learn from<br/><em>practitioners.</em></h2><p>Meet the facilitators bringing their experience and practical knowledge to RECODE 1.0.</p></div>{speakers.length? <div className="speaker-grid">{speakers.map(s=><article className="speaker-card" key={s.id}>{s.photo_path&&supabase&&<img src={supabase.storage.from('recode-profile-photos').getPublicUrl(s.photo_path).data.publicUrl} alt={s.full_name}/>}<strong>{s.full_name}</strong><span>{s.title||'Facilitator'}</span><p>{s.bio}</p></article>)}</div>:<div className="speaker-coming">FACILITATORS</div>}</section>
 
-      <section className="final-cta"><div className="section-kicker">YOUR NEXT CHAPTER STARTS HERE</div><h2>Ready to make<br/><em>something happen?</em></h2><p>Bring your curiosity. We'll bring the room, the tools and the energy.</p><button className="button button-light" onClick={()=>setRegisterOpen(true)}>Register for Recode <ArrowUpRight size={18}/></button><span className="cta-ghost">R.</span></section>
+      <section className="contact-section section-pad"><div className="section-kicker">06 / JOIN THE COMMUNITY</div><div className="contact-grid"><div><h2>Let's <em>RECODE.</em></h2><p>Register for your free place, join the WhatsApp community and share this opportunity with someone around UNIZIK.</p><a className="button button-dark" href="https://chat.whatsapp.com/CYF7KV7Vzw1Bz7frlGEPo7?s=cl&p=a&iam=2" target="_blank" rel="noreferrer">Join WhatsApp group <ArrowUpRight size={17}/></a></div><div className="contact-details"><span>VENUE</span><strong>Mass Comm Department, Hall 2 (Upstairs), beside Management Sciences, UNIZIK Awka.</strong><span>FOR INQUIRIES</span><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a><span>HOST</span><strong>Life of Faith Campus Fellowship, UNIZIK (LOFCAF)</strong></div></div></section>
+      <section className="final-cta"><div className="section-kicker">11—13 DECEMBER 2026 · FREE ENTRY</div><h2>Don't just watch.<br/><em>Come and learn.</em></h2><p>Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><button className="button button-light" onClick={openRegistration}>Register for free <ArrowUpRight size={18}/></button><span className="cta-ghost">R.</span></section>
     </main>
 
-    <footer className="footer"><a className="brand brand-footer" href="#home"><span className="brand-mark">R<span>.</span></span><span className="brand-name">RECODE <small>1.0</small></span></a><span>LEARN. BUILD. BECOME.</span><div><a href="mailto:hello@recode.ng"><Mail size={16}/></a><a href="#home"><Instagram size={16}/></a><a href="#home"><Linkedin size={16}/></a></div><small>© 2026 RECODE 1.0. ALL RIGHTS RESERVED.</small><button className="admin-link" onClick={()=>setAdminOpen(true)}><LockKeyhole size={12}/> ORGANISER ACCESS</button></footer>
+    <footer className="footer"><a className="brand brand-footer" href="#home"><img className="church-logo" src="/cot-family-logo.png" alt="Church logo"/><span className="brand-name">RECODE <small>1.0</small><i>HOSTED BY LOFCAF · UNIZIK</i></span></a><span>LEARN. CREATE. RECODE.</span><div><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a></div><small>© 2026 RECODE 1.0 · LIFE OF FAITH CAMPUS FELLOWSHIP, UNIZIK.</small><button className="admin-link" onClick={()=>setAdminOpen(true)}><LockKeyhole size={12}/> ORGANISER ACCESS</button></footer>
 
     {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={closeAdminWorkspace} onNotice={setNotice}/></Suspense>}
     {registerOpen && <RegistrationModal skills={skills} flyerTheme={eventInfo?.flyer_theme??'dark-editorial'} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
@@ -192,16 +193,16 @@ function RegistrationModal({skills,flyerTheme,onClose,onNotice}:{skills:Skill[];
     const palette=flyerTheme==='warm-paper'?{bg:'#eee6d8',accent:'#93684c',text:'#29241f',glow:'#d4b99e',muted:'#756b60'}:flyerTheme==='bold-contrast'?{bg:'#171717',accent:'#e0a1a1',text:'#ffffff',glow:'#743f3f',muted:'#c5baba'}:{bg:'#191916',accent:'#c59b7a',text:'#f2eee6',glow:'#a77b5e',muted:'#d6cfc3'};
     ctx.fillStyle=palette.bg;ctx.fillRect(0,0,1080,1350);
     const glow=ctx.createRadialGradient(830,360,40,830,360,600);glow.addColorStop(0,palette.glow);glow.addColorStop(1,palette.bg);ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1000);
-    ctx.fillStyle=palette.text;ctx.font='700 34px Manrope, sans-serif';ctx.fillText('RECODE',82,105);
-    ctx.fillStyle=palette.accent;ctx.font='500 22px monospace';ctx.fillText('1.0  /  I WILL ATTEND',82,150);
+    ctx.fillStyle=palette.text;ctx.font='700 34px Manrope, sans-serif';ctx.fillText('RECODE 1.0',82,105);
+    ctx.fillStyle=palette.accent;ctx.font='500 22px monospace';ctx.fillText('LOFCAF · UNIZIK  /  I WILL ATTEND',82,150);
     if(photo){try{const bitmap=await createImageBitmap(photo);ctx.save();ctx.beginPath();ctx.arc(790,440,235,0,Math.PI*2);ctx.clip();const scale=Math.max(470/bitmap.width,470/bitmap.height);const w=bitmap.width*scale,h=bitmap.height*scale;ctx.drawImage(bitmap,790-w/2,440-h/2,w,h);ctx.restore();bitmap.close();}catch{}}
     else{ctx.fillStyle=palette.accent;ctx.beginPath();ctx.arc(790,440,235,0,Math.PI*2);ctx.fill();ctx.fillStyle=palette.text;ctx.font='800 250px Manrope, sans-serif';ctx.fillText('R',700,530);}
     ctx.fillStyle=palette.accent;ctx.font='500 20px monospace';ctx.fillText('I’M SHOWING UP FOR',82,720);
     ctx.fillStyle=palette.text;ctx.font='800 78px Manrope, sans-serif';const words=form.full_name.trim().split(' ');let line='',y=830;for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>800){ctx.fillText(line,82,y);line=word;y+=90;}else line=test;}if(line)ctx.fillText(line,82,y);
-    ctx.fillStyle=palette.muted;ctx.font='500 28px Manrope, sans-serif';ctx.fillText('A day to learn, build and become.',82,1035);
-    ctx.fillStyle=palette.accent;ctx.font='500 24px monospace';ctx.fillText('11 DECEMBER 2026  ·  9:00 AM WAT',82,1160);
+    ctx.fillStyle=palette.muted;ctx.font='500 28px Manrope, sans-serif';ctx.fillText('Three days of practical digital skills.',82,1035);
+    ctx.fillStyle=palette.accent;ctx.font='500 24px monospace';ctx.fillText('11—13 DECEMBER 2026  ·  UNIZIK',82,1160);
     ctx.fillStyle=palette.muted;ctx.font='500 18px monospace';ctx.fillText('REGISTRATION '+registrationCode,82,1210);
-    ctx.fillStyle=palette.text;ctx.font='700 22px Manrope, sans-serif';ctx.fillText('RECODE YOUR FUTURE.',82,1280);
+    ctx.fillStyle=palette.text;ctx.font='700 22px Manrope, sans-serif';ctx.fillText('ALL TRAINING IS FREE · LOFCAF UNIZIK',82,1280);
     canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='recode-i-will-attend.png';a.click();URL.revokeObjectURL(url);},'image/png');
   }
   return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your application has been received and is awaiting organiser confirmation.':'Tell us a little about yourself. Your next chapter starts with one step.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
