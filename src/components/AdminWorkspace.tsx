@@ -1,0 +1,101 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
+import { supabase } from '../lib/supabase';
+import { ArrowLeft, Users, CheckCircle2, Clock3, Search, Download, QrCode, Layers3, BarChart3, LogOut, RefreshCw, Check, X, LoaderCircle, ScanLine } from 'lucide-react';
+
+type Participant = { id:string; full_name:string; email:string; phone:string; department:string; institution:string|null; skill_level:string; primary_skill_id:string|null; registration_code:string; qr_token:string; registration_status:string; created_at:string; expectations:string };
+type Skill = { id:string; name:string };
+type Tab = 'registrations'|'interests'|'groups'|'attendance';
+export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNotice:(s:string)=>void}) {
+ const [tab,setTab]=useState<Tab>('registrations');
+ const [participants,setParticipants]=useState<Participant[]>([]);
+ const [skills,setSkills]=useState<Skill[]>([]);
+ const [role,setRole]=useState('');
+ const [loading,setLoading]=useState(true);
+ const [search,setSearch]=useState('');
+ const [busyId,setBusyId]=useState('');
+ const [scanToken,setScanToken]=useState('');
+ const [scanBusy,setScanBusy]=useState(false);
+ const [scanResult,setScanResult]=useState('');
+ const [qrParticipant,setQrParticipant]=useState<Participant|null>(null);
+ const [groupsBusy,setGroupsBusy]=useState(false);
+ const [signedEmail,setSignedEmail]=useState('');
+ const load=useCallback(async()=>{
+  if(!supabase)return;
+  setLoading(true);
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user){setLoading(false);onNotice('Your session has expired. Please sign in again.');onClose();return;}
+  setSignedEmail(user.email??'');
+  const {data:admin}=await supabase.from('recode_admins').select('role').eq('user_id',user.id).maybeSingle();
+  if(!admin){setLoading(false);onNotice('This account does not have organiser access.');return;}
+  setRole(admin.role);
+  const [people,track]=await Promise.all([
+   supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,qr_token,registration_status,created_at,expectations').order('created_at',{ascending:false}),
+   supabase.from('recode_skill_options').select('id,name').eq('active',true).order('sort_order')
+  ]);
+  if(people.error)onNotice(people.error.message);else setParticipants((people.data??[]) as Participant[]);
+  if(track.data)setSkills(track.data as Skill[]);
+  setLoading(false);
+ },[onClose,onNotice]);
+ useEffect(()=>{void load()},[load]);
+ const skillName=(id:string|null)=>skills.find(s=>s.id===id)?.name??'Not selected';
+ const filtered=useMemo(()=>participants.filter(p=>[p.full_name,p.email,p.phone,p.registration_code].join(' ').toLowerCase().includes(search.toLowerCase())),[participants,search]);
+ const confirmed=participants.filter(p=>p.registration_status==='confirmed').length;
+ const pending=participants.filter(p=>p.registration_status==='pending').length;
+ const attended=new Set<string>();
+ const approve=async(p:Participant)=>{
+  if(!supabase)return;setBusyId(p.id);
+  const {error}=await supabase.from('recode_participants').update({registration_status:'confirmed'}).eq('id',p.id);
+  setBusyId('');
+  if(error)onNotice(error.message);else{onNotice('Registration confirmed. The participant QR pass is now available.');await load();}
+ };
+ const cancel=async(p:Participant)=>{
+  if(!supabase||!window.confirm('Cancel this participant registration?'))return;
+  setBusyId(p.id);const {error}=await supabase.from('recode_participants').update({registration_status:'cancelled'}).eq('id',p.id);setBusyId('');
+  if(error)onNotice(error.message);else await load();
+ };
+ const checkIn=async()=>{
+  if(!supabase||!scanToken.trim())return;setScanBusy(true);setScanResult('');
+  const {data:p,error}=await supabase.from('recode_participants').select('id,event_id,full_name,registration_status').eq('qr_token',scanToken.trim()).maybeSingle();
+  if(error||!p){setScanResult('No matching participant pass was found.');setScanBusy(false);return;}
+  if(p.registration_status!=='confirmed'){setScanResult('This registration is not confirmed yet.');setScanBusy(false);return;}
+  const {error:insertError}=await supabase.from('recode_attendance').insert({event_id:p.event_id,participant_id:p.id,checkin_method:'qr'});
+  if(insertError){setScanResult(insertError.code==='23505'?'This participant has already checked in.':insertError.message);setScanBusy(false);return;}
+  setScanResult(p.full_name+' checked in successfully.');setScanToken('');setScanBusy(false);
+ };
+ const buildGroups=async()=>{
+  if(!supabase)return;setGroupsBusy(true);
+  const eligible=participants.filter(p=>p.registration_status==='confirmed'&&p.primary_skill_id);
+  if(!eligible.length){onNotice('Confirm registrations before creating learning groups.');setGroupsBusy(false);return;}
+  const bySkill=new Map<string,Participant[]>();
+  eligible.forEach(p=>{const id=p.primary_skill_id!;bySkill.set(id,[...(bySkill.get(id)??[]),p]);});
+  let made=0;
+  for(const [skillId,members] of bySkill){
+   const name=skillName(skillId);
+   const {data:group,error}=await supabase.from('recode_learning_groups').insert({event_id:(await supabase.from('recode_events').select('id').eq('slug','recode-1-0').single()).data?.id,name:name+' Studio',skill_id:skillId,description:'Collaborative learning group for '+name+'.',capacity:members.length}).select('id').single();
+   if(error||!group)continue;
+   const {error:memberError}=await supabase.from('recode_group_members').insert(members.map(p=>({group_id:group.id,participant_id:p.id})));
+   if(!memberError)made+=members.length;
+  }
+  setGroupsBusy(false);onNotice('Learning groups created for '+made+' confirmed participants.');setTab('groups');
+ };
+ const exportCsv=()=>{
+  const rows=[['Name','Email','Phone','Department','Institution','Level','Primary track','Status','Registration code'],...filtered.map(p=>[p.full_name,p.email,p.phone,p.department,p.institution??'',p.skill_level,skillName(p.primary_skill_id),p.registration_status,p.registration_code])];
+  const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='recode-1.0-registrations.csv';a.click();URL.revokeObjectURL(url);
+ };
+ const signOut=async()=>{await supabase?.auth.signOut();onClose();};
+ const counts=skills.map(s=>({name:s.name,count:participants.filter(p=>p.primary_skill_id===s.id).length})).filter(s=>s.count).sort((a,b)=>b.count-a.count);
+ if(loading)return <div className="admin-workspace"><div className="admin-loading"><LoaderCircle className="spin"/> Loading organiser workspace…</div></div>;
+ return <div className="admin-workspace"><header className="admin-top"><button className="admin-back" onClick={onClose}><ArrowLeft size={17}/> Back to site</button><div className="admin-brand">RECODE <span>ADMIN</span></div><div className="admin-user">{signedEmail}<button onClick={signOut} title="Sign out"><LogOut size={16}/></button></div></header>
+ <div className="admin-main"><div className="admin-welcome"><div><span className="section-kicker">RECODE 1.0 / CONTROL ROOM</span><h1>Good to have you<br/>back<span>.</span></h1><p>One view of your people, programme and event day.</p></div><button className="admin-refresh" onClick={()=>void load()}><RefreshCw size={15}/> Refresh</button></div>
+ <div className="admin-stats"><div><span>TOTAL REGISTRATIONS</span><strong>{participants.length}</strong><small>All applications</small></div><div><span>AWAITING REVIEW</span><strong>{pending}</strong><small>Need confirmation</small></div><div><span>CONFIRMED</span><strong>{confirmed}</strong><small>Ready for event day</small></div><div><span>LEARNING TRACKS</span><strong>{counts.length}</strong><small>With participants</small></div></div>
+ <nav className="admin-tabs">{([['registrations','Registrations',Users],['interests','Skill insights',BarChart3],['groups','Learning groups',Layers3],['attendance','Check-in desk',ScanLine]] as const).map(([id,label,Icon])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={16}/>{label}</button>)}</nav>
+ {tab==='registrations'&&<section className="admin-panel"><div className="panel-head"><div><h2>Participant registrations</h2><p>Review applications and issue event passes.</p></div><button className="export-btn" onClick={exportCsv}><Download size={15}/> Export CSV</button></div><div className="table-tools"><div className="admin-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, email or code"/></div><span>{filtered.length} records</span></div><div className="participant-list">{filtered.map(p=><article className="participant-row" key={p.id}><div className="participant-avatar">{p.full_name.split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()}</div><div className="participant-info"><strong>{p.full_name}</strong><span>{p.email} · {p.phone}</span><small>{skillName(p.primary_skill_id)} · {p.skill_level}</small></div><span className={'status-pill '+p.registration_status}>{p.registration_status}</span><div className="participant-actions">{p.registration_status==='pending'?<button className="approve-btn" disabled={busyId===p.id} onClick={()=>void approve(p)}>{busyId===p.id?<LoaderCircle className="spin"/>:<Check size={14}/>} Confirm</button>:p.registration_status==='confirmed'?<button className="pass-btn" onClick={()=>setQrParticipant(p)}><QrCode size={15}/> Pass</button>:null}{p.registration_status!=='cancelled'&&<button className="icon-action" title="Cancel registration" onClick={()=>void cancel(p)}><X size={15}/></button>}</div></article>)}{!filtered.length&&<div className="empty-state">No registrations found yet.</div>}</div></section>}
+ {tab==='interests'&&<section className="admin-panel"><div className="panel-head"><div><h2>Skill interest overview</h2><p>See where participant curiosity is gathering.</p></div></div><div className="interest-list">{counts.map((s,i)=><div className="interest-row" key={s.name}><span>{String(i+1).padStart(2,'0')}</span><strong>{s.name}</strong><div className="interest-track"><i style={{width:(s.count/Math.max(1,confirmed,pending))*100+'%'}}/></div><b>{s.count}</b></div>)}</div></section>}
+ {tab==='groups'&&<section className="admin-panel"><div className="panel-head"><div><h2>Learning groups</h2><p>Automatically group confirmed participants by their primary learning track.</p></div><button className="export-btn" onClick={()=>void buildGroups()} disabled={groupsBusy}>{groupsBusy?<LoaderCircle className="spin"/>:<Layers3 size={15}/>} Build groups</button></div><p className="group-note">This creates one collaborative studio per active primary skill. Review group sizes after creation.</p></section>}
+ {tab==='attendance'&&<section className="admin-panel"><div className="panel-head"><div><h2>Event check-in</h2><p>Scan a participant's personal QR pass or paste its token below.</p></div><span className="checkin-tag"><QrCode size={15}/> QR VALIDATION</span></div><div className="checkin-box"><ScanLine size={30}/><label>Participant QR token<input value={scanToken} onChange={e=>setScanToken(e.target.value)} placeholder="Paste or scan the unique pass token"/></label><button className="button button-dark" onClick={()=>void checkIn()} disabled={scanBusy||!scanToken.trim()}>{scanBusy?<LoaderCircle className="spin"/>:'Validate & check in'} <CheckCircle2 size={16}/></button>{scanResult&&<div className={scanResult.includes('successfully')?'scan-result good':'scan-result'}>{scanResult}</div>}</div><p className="group-note">A successful check-in is recorded once. Repeated scans are rejected by the database.</p></section>}
+ </div>
+ {qrParticipant&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setQrParticipant(null)}}><div className="pass-modal"><button className="modal-close" onClick={()=>setQrParticipant(null)}><X/></button><span className="section-kicker">RECODE 1.0 / PERSONAL EVENT PASS</span><h2>{qrParticipant.full_name}</h2><p>{qrParticipant.registration_code}</p><div className="pass-qr"><QRCodeSVG value={qrParticipant.qr_token} size={210} level="H" includeMargin/></div><strong>CONFIRMED PARTICIPANT</strong><small>Present this code to the organiser at the venue for check-in.</small><button className="export-btn" onClick={()=>{const svg=document.querySelector('.pass-qr svg');if(!svg)return;const data=new XMLSerializer().serializeToString(svg);const blob=new Blob([data],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=qrParticipant.registration_code+'-qr.svg';a.click();URL.revokeObjectURL(url)}}><Download size={15}/> Download QR</button></div></div>}
+ </div>;
+}
