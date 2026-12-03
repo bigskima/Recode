@@ -41,21 +41,19 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   const {data:admin}=await supabase.from('recode_admins').select('role').eq('user_id',user.id).maybeSingle();
   if(!admin){setLoading(false);onNotice('This account does not have organiser access.');return;}
   setRole(admin.role);
-  const [people,track,event,items,peopleSpeaking,groupsResult,attendanceResult]=await Promise.all([
+  const [people,track,event,items,peopleSpeaking,attendanceResult]=await Promise.all([
    supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,qr_token,registration_status,created_at,expectations').order('created_at',{ascending:false}),
    supabase.from('recode_skill_options').select('id,name').eq('active',true).order('sort_order'),
    supabase.from('recode_events').select('id,venue,registration_open').eq('slug','recode-1-0').single(),
    supabase.from('recode_programme_items').select('id,title,description,starts_at,published').order('sort_order'),
    supabase.from('recode_speakers').select('id,full_name,title,bio,published').order('sort_order'),
-   supabase.from('recode_learning_groups').select('id,name,description,capacity,skill_id').order('name'),
    supabase.from('recode_attendance').select('participant_id,checked_in_at,checkin_method').order('checked_in_at',{ascending:false})
   ]);
   if(people.error)onNotice(people.error.message);else setParticipants((people.data??[]) as Participant[]);
   if(track.data)setSkills(track.data as Skill[]);
-  if(event.data){setEventId(event.data.id);setEventVenue(event.data.venue??'');setRegistrationOpen(event.data.registration_open);}
+  if(event.data){setEventId(event.data.id);setEventVenue(event.data.venue??'');setRegistrationOpen(event.data.registration_open);const {data:groupData}=await supabase.from('recode_learning_groups').select('id,name,description,capacity,skill_id').eq('event_id',event.data.id).order('name');if(groupData)setLearningGroups(groupData as LearningGroup[]);}
   if(items.data)setProgramme(items.data as ProgrammeItem[]);
   if(peopleSpeaking.data)setSpeakers(peopleSpeaking.data as Speaker[]);
-  if(groupsResult.data)setLearningGroups(groupsResult.data as LearningGroup[]);
   if(attendanceResult.data)setAttendanceRows(attendanceResult.data as AttendanceRow[]);
   setLoading(false);
  },[onClose,onNotice]);
