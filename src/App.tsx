@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck, Handshake, ExternalLink } from 'lucide-react';
 import { supabase } from './lib/supabase';
 const AdminWorkspace = lazy(() => import('./components/AdminWorkspace'));
 const ParticipantPass = lazy(() => import('./components/ParticipantPass'));
@@ -9,6 +9,7 @@ type EventInfo = { id: string; name: string; starts_at: string; venue?: string |
 type ProgrammeItem = { id:string; title:string; description:string|null; starts_at:string|null; ends_at:string|null; location:string|null };
 type Speaker = { id:string; full_name:string; title:string|null; bio:string|null; photo_path:string|null };
 type EventMedia = { id:string; title:string; alt_text:string; description:string|null; image_path:string; sort_order:number };
+type Partner = { id:string; name:string; partner_type:string; tagline:string|null; description:string|null; logo_path:string|null; website_url:string|null; learning_url:string|null; referral_label:string|null; sponsor_tier:string; show_on_site:boolean; show_on_flyer:boolean; published:boolean; sort_order:number };
 const fallbackSkills = ['AI Video Creation','Smartphone Graphic Design','Social Media Ads','Content Creation & Video Editing','Smartphone Web Development'];
 const skillIcons = [Code2, Smartphone, Palette, Layers3, BrainCircuit, BarChart3, ShieldCheck, Cpu, Sparkles, Monitor, Zap];
 
@@ -28,6 +29,7 @@ function App() {
   const [programme,setProgramme]=useState<ProgrammeItem[]>([]);
   const [speakers,setSpeakers]=useState<Speaker[]>([]);
   const [eventMedia,setEventMedia]=useState<EventMedia[]>([]);
+  const [partners,setPartners]=useState<Partner[]>([]);
   const [notice, setNotice] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
@@ -52,6 +54,8 @@ function App() {
         setEventInfo(eventResult.data as EventInfo);
         const { data: mediaData } = await client.from('recode_event_media').select('id,title,alt_text,description,image_path,sort_order').eq('event_id', eventResult.data.id).eq('published', true).order('sort_order');
         if (alive && mediaData) setEventMedia(mediaData as EventMedia[]);
+        const { data: partnerData } = await client.from('recode_partners').select('id,name,partner_type,tagline,description,logo_path,website_url,learning_url,referral_label,sponsor_tier,show_on_site,show_on_flyer,published,sort_order').eq('event_id', eventResult.data.id).eq('published', true).eq('show_on_site', true).order('sort_order');
+        if (alive && partnerData) setPartners(partnerData as Partner[]);
       }
       if (skillResult.data?.length) setSkills(skillResult.data as Skill[]);
       if (programmeResult.data) setProgramme(programmeResult.data as ProgrammeItem[]);
@@ -94,6 +98,7 @@ function App() {
         <a href="#experience" onClick={() => setMenuOpen(false)}>The experience</a>
         <a href="#tracks" onClick={() => setMenuOpen(false)}>Learning tracks</a>
         <a href="#schedule" onClick={() => setMenuOpen(false)}>Programme</a>
+        <a href="#partners" onClick={() => setMenuOpen(false)}>Partners</a>
         <button className="nav-cta" onClick={() => { openRegistration(); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
       </nav>
       <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
@@ -152,20 +157,21 @@ function App() {
 
       <section className="gallery-section section-pad"><div className="section-kicker">06 / THE RECODE PHOTO WALL</div><div className="gallery-heading"><div><h2>More than a<br/><em>classroom.</em></h2><p>Moments, people and practical learning from the RECODE community.</p></div><span>RECODE 1.0 · UNIZIK</span></div>{eventMedia.length?<div className="event-gallery">{eventMedia.map((photo,i)=><figure className={'event-photo event-photo-'+(i%3)} key={photo.id}><img src={supabase?.storage.from('recode-event-media').getPublicUrl(photo.image_path).data.publicUrl} alt={photo.alt_text}/><figcaption><strong>{photo.title}</strong>{photo.description&&<span>{photo.description}</span>}</figcaption></figure>)}</div>:<div className="gallery-empty"><div className="gallery-empty-mark"><Camera size={34}/><span>RC / 1.0</span></div><div><strong>The photo wall starts here.</strong><p>Event photographs and behind-the-scenes moments will appear here as the organisers add them.</p></div></div>}</section>
 
-      <section className="contact-section section-pad"><div className="section-kicker">07 / JOIN THE COMMUNITY</div><div className="contact-grid"><div><h2>Let's <em>RECODE.</em></h2><p>Register for your free place, join the WhatsApp community and share this opportunity with someone around UNIZIK.</p><a className="button button-dark" href="https://chat.whatsapp.com/CYF7KV7Vzw1Bz7frlGEPo7?s=cl&p=a&iam=2" target="_blank" rel="noreferrer">Join WhatsApp group <ArrowUpRight size={17}/></a></div><div className="contact-details"><span>VENUE</span><strong>Mass Comm Department, Hall 2 (Upstairs), beside Management Sciences, UNIZIK Awka.</strong><span>FOR INQUIRIES</span><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a><span>HOST</span><strong>Life of Faith Campus Fellowship, UNIZIK (LOFCAF)</strong></div></div></section>
+      <section id="partners" className="partners-section section-pad"><div className="section-kicker">07 / PARTNERS & LEARNING OPPORTUNITIES</div><div className="partners-heading"><div><h2>Good people.<br/><em>Shared growth.</em></h2><p>RECODE welcomes brands, organisations and individuals who want to support practical digital learning and connect participants to opportunities beyond the bootcamp.</p></div><a className="partner-inquiry-link" href="tel:08124820029">Become a partner <ArrowUpRight size={16}/></a></div>{partners.length?<div className="partner-grid">{partners.map(partner=><article className="partner-card" key={partner.id}><div className="partner-logo">{partner.logo_path&&supabase?<img src={supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl} alt={partner.name+' logo'}/>:<span>{partner.name.slice(0,2).toUpperCase()}</span>}</div><div className="partner-copy"><span className="partner-tier">{partner.sponsor_tier==='lead'?'LEAD PARTNER':partner.sponsor_tier==='gold'?'GOLD PARTNER':partner.sponsor_tier==='learning'?'LEARNING PARTNER':partner.sponsor_tier==='supporting'?'SUPPORTING PARTNER':'COMMUNITY PARTNER'}</span><h3>{partner.name}</h3>{partner.tagline&&<strong>{partner.tagline}</strong>}<p>{partner.description}</p>{(partner.learning_url||partner.website_url)&&<a href={partner.learning_url||partner.website_url||'#'} target="_blank" rel="noreferrer">{partner.referral_label||'Explore learning opportunities'} <ExternalLink size={14}/></a>}</div></article>)}</div>:<div className="partners-empty"><Handshake size={26}/><strong>Partnership opportunities are open.</strong><p>We're welcoming brands and individuals who want to sponsor, teach, equip or connect participants to further learning.</p><a href="tel:08124820029">Talk to the organisers <ArrowUpRight size={15}/></a></div>}</section>
+      <section className="contact-section section-pad"><div className="section-kicker">08 / JOIN THE COMMUNITY</div><div className="contact-grid"><div><h2>Let's <em>RECODE.</em></h2><p>Register for your free place, join the WhatsApp community and share this opportunity with someone around UNIZIK.</p><a className="button button-dark" href="https://chat.whatsapp.com/CYF7KV7Vzw1Bz7frlGEPo7?s=cl&p=a&iam=2" target="_blank" rel="noreferrer">Join WhatsApp group <ArrowUpRight size={17}/></a></div><div className="contact-details"><span>VENUE</span><strong>Mass Comm Department, Hall 2 (Upstairs), beside Management Sciences, UNIZIK Awka.</strong><span>FOR INQUIRIES</span><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a><span>HOST</span><strong>Life of Faith Campus Fellowship, UNIZIK (LOFCAF)</strong></div></div></section>
       <section className="final-cta"><div className="section-kicker">11—13 DECEMBER 2026 · FREE ENTRY</div><h2>Don't just watch.<br/><em>Come and learn.</em></h2><p>Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><button className="button button-light" onClick={openRegistration}>Register for free <ArrowUpRight size={18}/></button><span className="cta-ghost">R.</span></section>
     </main>
 
     <footer className="footer"><a className="brand brand-footer" href="#home"><img className="church-logo" src="/cot-family-logo.png" alt="Church logo"/><span className="brand-name">RECODE <small>1.0</small><i>HOSTED BY LOFCAF · UNIZIK</i></span></a><span>LEARN. CREATE. RECODE.</span><div><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a></div><small>© 2026 RECODE 1.0 · LIFE OF FAITH CAMPUS FELLOWSHIP, UNIZIK.</small><button className="admin-link" onClick={()=>setAdminOpen(true)}><LockKeyhole size={12}/> ORGANISER ACCESS</button></footer>
 
     {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={closeAdminWorkspace} onNotice={setNotice}/></Suspense>}
-    {registerOpen && <RegistrationModal skills={skills} flyerTheme={eventInfo?.flyer_theme??'dark-editorial'} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
+    {registerOpen && <RegistrationModal skills={skills} partners={partners} flyerTheme={eventInfo?.flyer_theme??'dark-editorial'} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
     {adminOpen && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setAdminOpen(false)}}><form className="admin-modal" onSubmit={handleAdminLogin}><button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button><span className="section-kicker">RECODE / ORGANISER</span><LockKeyhole size={30}/><h2>{adminCreate?'Set up owner access.':'Welcome back.'}</h2><p>{adminCreate?'Create the first organiser account using the approved owner email.':'Sign in to manage registrations and event operations.'}</p><label>Email address<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="Your password"/></label><button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminCreate?'Create owner account':'Sign in'} <ArrowRight size={16}/></button><button type="button" className="admin-toggle" onClick={()=>setAdminCreate(!adminCreate)}>{adminCreate?'Already have access? Sign in':'First time? Set up owner access'}</button></form></div>}
     {notice && <div className="toast" role="status">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
   </div>;
 }
 
-function RegistrationModal({skills,flyerTheme,onClose,onNotice}:{skills:Skill[];flyerTheme:string;onClose:()=>void;onNotice:(s:string)=>void}) {
+function RegistrationModal({skills,partners,flyerTheme,onClose,onNotice}:{skills:Skill[];partners:Partner[];flyerTheme:string;onClose:()=>void;onNotice:(s:string)=>void}) {
   const [form,setForm]=useState({full_name:'',email:'',phone:'',department:'',institution:'',skill_level:'Beginner',primary_skill_id:'',expectations:''});
   const [otherSkills,setOtherSkills]=useState<string[]>([]);
   const [photo,setPhoto]=useState<File|null>(null);
@@ -197,13 +203,15 @@ function RegistrationModal({skills,flyerTheme,onClose,onNotice}:{skills:Skill[];
     setRegistrationCode(data.registration_code||'');setDone(true);
   }
   async function downloadFlyer(){
-    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1480;
     const ctx=canvas.getContext('2d');if(!ctx)return;
-    const palette=flyerTheme==='warm-paper'?{bg:'#eee6d8',accent:'#93684c',text:'#29241f',glow:'#d4b99e',muted:'#756b60'}:flyerTheme==='bold-contrast'?{bg:'#171717',accent:'#e0a1a1',text:'#ffffff',glow:'#743f3f',muted:'#c5baba'}:{bg:'#191916',accent:'#c59b7a',text:'#f2eee6',glow:'#a77b5e',muted:'#d6cfc3'};
-    ctx.fillStyle=palette.bg;ctx.fillRect(0,0,1080,1350);
-    const glow=ctx.createRadialGradient(830,360,40,830,360,600);glow.addColorStop(0,palette.glow);glow.addColorStop(1,palette.bg);ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1000);
-    ctx.fillStyle=palette.text;ctx.font='700 34px Manrope, sans-serif';ctx.fillText('RECODE 1.0',82,105);
-    ctx.fillStyle=palette.accent;ctx.font='500 22px monospace';ctx.fillText('LOFCAF · UNIZIK  /  I WILL ATTEND',82,150);
+    const palette=flyerTheme==='warm-paper'?{bg:'#eee6d8',accent:'#ed6b2e',text:'#29241f',glow:'#f3b18b',muted:'#756b60'}:flyerTheme==='bold-contrast'?{bg:'#171717',accent:'#ff8248',text:'#ffffff',glow:'#743f3f',muted:'#c5baba'}:{bg:'#191916',accent:'#f0783d',text:'#f2eee6',glow:'#c95325',muted:'#d6cfc3'};
+    ctx.fillStyle=palette.bg;ctx.fillRect(0,0,1080,1480);
+    const glow=ctx.createRadialGradient(830,360,40,830,360,600);glow.addColorStop(0,palette.glow);glow.addColorStop(1,palette.bg);ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1050);
+    const loadImage=(src:string)=>new Promise<HTMLImageElement|null>(resolve=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=src;});
+    const hostLogo=await loadImage('/cot-family-logo.png');if(hostLogo)ctx.drawImage(hostLogo,82,52,76,76);
+    ctx.fillStyle=palette.text;ctx.font='700 34px Manrope, sans-serif';ctx.fillText('RECODE 1.0',178,105);
+    ctx.fillStyle=palette.accent;ctx.font='500 22px monospace';ctx.fillText('LOFCAF · UNIZIK  /  I WILL ATTEND',178,150);
     if(photo){try{const bitmap=await createImageBitmap(photo);ctx.save();ctx.beginPath();ctx.arc(790,440,235,0,Math.PI*2);ctx.clip();const scale=Math.max(470/bitmap.width,470/bitmap.height);const w=bitmap.width*scale,h=bitmap.height*scale;ctx.drawImage(bitmap,790-w/2,440-h/2,w,h);ctx.restore();bitmap.close();}catch{}}
     else{ctx.fillStyle=palette.accent;ctx.beginPath();ctx.arc(790,440,235,0,Math.PI*2);ctx.fill();ctx.fillStyle=palette.text;ctx.font='800 250px Manrope, sans-serif';ctx.fillText('R',700,530);}
     ctx.fillStyle=palette.accent;ctx.font='500 20px monospace';ctx.fillText('I’M SHOWING UP FOR',82,720);
@@ -212,6 +220,8 @@ function RegistrationModal({skills,flyerTheme,onClose,onNotice}:{skills:Skill[];
     ctx.fillStyle=palette.accent;ctx.font='500 24px monospace';ctx.fillText('11—13 DECEMBER 2026  ·  UNIZIK',82,1160);
     ctx.fillStyle=palette.muted;ctx.font='500 18px monospace';ctx.fillText('REGISTRATION '+registrationCode,82,1210);
     ctx.fillStyle=palette.text;ctx.font='700 22px Manrope, sans-serif';ctx.fillText('ALL TRAINING IS FREE · LOFCAF UNIZIK',82,1280);
+    const flyerPartners=partners.filter(p=>p.show_on_flyer&&p.logo_path).slice(0,5);
+    if(flyerPartners.length){ctx.fillStyle=palette.accent;ctx.font='500 16px monospace';ctx.fillText('SUPPORTED BY',82,1350);const logos=await Promise.all(flyerPartners.map(p=>loadImage(supabase!.storage.from('recode-partner-logos').getPublicUrl(p.logo_path!).data.publicUrl)));let x=82;for(const logo of logos){if(!logo)continue;const ratio=Math.min(150/logo.width,58/logo.height);const w=logo.width*ratio,h=logo.height*ratio;ctx.fillStyle='#fff';ctx.fillRect(x,1370,164,70);ctx.drawImage(logo,x+(164-w)/2,1370+(70-h)/2,w,h);x+=184;}}
     canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='recode-i-will-attend.png';a.click();URL.revokeObjectURL(url);},'image/png');
   }
   return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your application has been received and is awaiting organiser confirmation.':'Tell us a little about yourself. Your next chapter starts with one step.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
