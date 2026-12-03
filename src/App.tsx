@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck } from 'lucide-react';
 import { supabase } from './lib/supabase';
+import AdminWorkspace from './components/AdminWorkspace';
 
 type Skill = { id: string; name: string; category?: string };
 type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; registration_open: boolean };
@@ -64,7 +65,7 @@ function App() {
     const { error } = await supabase.auth.signInWithPassword({ email: adminEmail, password: adminPassword });
     setAdminBusy(false);
     if (error) setNotice(error.message);
-    else { setAdminOpen(false); setAdminWorkspace(true); }
+    else { await supabase.rpc('bootstrap_recode_owner'); setAdminOpen(false); setAdminWorkspace(true); }
   }
 
   return <div className="site-shell">
