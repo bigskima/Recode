@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/pass/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
