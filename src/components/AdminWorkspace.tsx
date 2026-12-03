@@ -4,7 +4,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { supabase } from '../lib/supabase';
 import { ArrowLeft, Copy, Eye, CalendarDays, Mic2, Users, CheckCircle2, Clock3, Search, Download, QrCode, Layers3, BarChart3, LogOut, RefreshCw, Check, X, LoaderCircle, ScanLine } from 'lucide-react';
 
-type Participant = { id:string; full_name:string; email:string; phone:string; department:string; institution:string|null; skill_level:string; primary_skill_id:string|null; registration_code:string; qr_token:string; registration_status:string; created_at:string; expectations:string };
+type Participant = { id:string; full_name:string; email:string; phone:string; department:string; institution:string|null; skill_level:string; primary_skill_id:string|null; registration_code:string; qr_token:string; registration_status:string; created_at:string; expectations:string; photo_path:string|null };
 type Skill = { id:string; name:string };
 type ProgrammeItem={id:string;title:string;description:string|null;starts_at:string|null;published:boolean};
 type Speaker={id:string;full_name:string;title:string|null;bio:string|null;published:boolean};
@@ -45,7 +45,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   if(!admin){setLoading(false);onNotice('This account does not have organiser access.');return;}
   setRole(admin.role);
   const [people,track,event,items,peopleSpeaking,attendanceResult,interestResult]=await Promise.all([
-   supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,qr_token,registration_status,created_at,expectations').order('created_at',{ascending:false}),
+   supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,qr_token,registration_status,created_at,expectations,photo_path').order('created_at',{ascending:false}),
    supabase.from('recode_skill_options').select('id,name').eq('active',true).order('sort_order'),
    supabase.from('recode_events').select('id,venue,registration_open,flyer_theme').eq('slug','recode-1-0').single(),
    supabase.from('recode_programme_items').select('id,title,description,starts_at,published').order('sort_order'),
