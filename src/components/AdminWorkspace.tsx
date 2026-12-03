@@ -10,6 +10,7 @@ type ProgrammeItem={id:string;title:string;description:string|null;starts_at:str
 type Speaker={id:string;full_name:string;title:string|null;bio:string|null;published:boolean};
 type LearningGroup={id:string;name:string;description:string|null;capacity:number|null;skill_id:string|null};
 type AttendanceRow={participant_id:string;checked_in_at:string;checkin_method:string};
+type InterestRow={participant_id:string;skill_id:string};
 type Tab = 'registrations'|'interests'|'groups'|'attendance'|'programme';
 export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNotice:(s:string)=>void}) {
  const [tab,setTab]=useState<Tab>('registrations');
@@ -31,6 +32,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  const [qrParticipant,setQrParticipant]=useState<Participant|null>(null);
  const [groupsBusy,setGroupsBusy]=useState(false);
  const [attendanceRows,setAttendanceRows]=useState<AttendanceRow[]>([]);
+ const [interestRows,setInterestRows]=useState<InterestRow[]>([]);
  const [signedEmail,setSignedEmail]=useState('');
  const load=useCallback(async()=>{
   if(!supabase)return;
@@ -41,13 +43,14 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   const {data:admin}=await supabase.from('recode_admins').select('role').eq('user_id',user.id).maybeSingle();
   if(!admin){setLoading(false);onNotice('This account does not have organiser access.');return;}
   setRole(admin.role);
-  const [people,track,event,items,peopleSpeaking,attendanceResult]=await Promise.all([
+  const [people,track,event,items,peopleSpeaking,attendanceResult,interestResult]=await Promise.all([
    supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,qr_token,registration_status,created_at,expectations').order('created_at',{ascending:false}),
    supabase.from('recode_skill_options').select('id,name').eq('active',true).order('sort_order'),
    supabase.from('recode_events').select('id,venue,registration_open').eq('slug','recode-1-0').single(),
    supabase.from('recode_programme_items').select('id,title,description,starts_at,published').order('sort_order'),
    supabase.from('recode_speakers').select('id,full_name,title,bio,published').order('sort_order'),
-   supabase.from('recode_attendance').select('participant_id,checked_in_at,checkin_method').order('checked_in_at',{ascending:false})
+   supabase.from('recode_attendance').select('participant_id,checked_in_at,checkin_method').order('checked_in_at',{ascending:false}),
+   supabase.from('recode_participant_interests').select('participant_id,skill_id')
   ]);
   if(people.error)onNotice(people.error.message);else setParticipants((people.data??[]) as Participant[]);
   if(track.data)setSkills(track.data as Skill[]);
@@ -55,6 +58,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   if(items.data)setProgramme(items.data as ProgrammeItem[]);
   if(peopleSpeaking.data)setSpeakers(peopleSpeaking.data as Speaker[]);
   if(attendanceResult.data)setAttendanceRows(attendanceResult.data as AttendanceRow[]);
+  if(interestResult.data)setInterestRows(interestResult.data as InterestRow[]);
   setLoading(false);
  },[onClose,onNotice]);
  useEffect(()=>{void load()},[load]);
@@ -141,7 +145,8 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='recode-1.0-registrations.csv';a.click();URL.revokeObjectURL(url);
  };
  const signOut=async()=>{await supabase?.auth.signOut();onClose();};
- const counts=skills.map(s=>({name:s.name,count:participants.filter(p=>p.registration_status!=='cancelled'&&p.primary_skill_id===s.id).length})).filter(s=>s.count).sort((a,b)=>b.count-a.count);
+ const activeParticipantIds=new Set(participants.filter(p=>p.registration_status!=='cancelled').map(p=>p.id));
+ const counts=skills.map(s=>({name:s.name,count:interestRows.filter(row=>row.skill_id===s.id&&activeParticipantIds.has(row.participant_id)).length})).filter(s=>s.count).sort((a,b)=>b.count-a.count);
  if(loading)return <div className="admin-workspace"><div className="admin-loading"><LoaderCircle className="spin"/> Loading organiser workspace…</div></div>;
  return <div className="admin-workspace"><header className="admin-top"><button className="admin-back" onClick={onClose}><ArrowLeft size={17}/> Back to site</button><div className="admin-brand">RECODE <span>ADMIN</span></div><div className="admin-user">{signedEmail}<button onClick={signOut} title="Sign out"><LogOut size={16}/></button></div></header>
  <div className="admin-main"><div className="admin-welcome"><div><span className="section-kicker">RECODE 1.0 / CONTROL ROOM</span><h1>Good to have you<br/>back<span>.</span></h1><p>One view of your people, programme and event day.</p></div><button className="admin-refresh" onClick={()=>void load()}><RefreshCw size={15}/> Refresh</button></div>
