@@ -39,6 +39,7 @@ function App() {
 
   useEffect(() => {
     if (!supabase) return;
+    const client = supabase;
     let alive = true;
     Promise.all([
       supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open,flyer_theme').eq('slug','recode-1-0').maybeSingle(),
@@ -49,7 +50,7 @@ function App() {
       if (!alive) return;
       if (eventResult.data) {
         setEventInfo(eventResult.data as EventInfo);
-        const { data: mediaData } = await supabase.from('recode_event_media').select('id,title,alt_text,description,image_path,sort_order').eq('event_id', eventResult.data.id).eq('published', true).order('sort_order');
+        const { data: mediaData } = await client.from('recode_event_media').select('id,title,alt_text,description,image_path,sort_order').eq('event_id', eventResult.data.id).eq('published', true).order('sort_order');
         if (alive && mediaData) setEventMedia(mediaData as EventMedia[]);
       }
       if (skillResult.data?.length) setSkills(skillResult.data as Skill[]);
