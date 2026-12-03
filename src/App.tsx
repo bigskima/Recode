@@ -127,7 +127,7 @@ function App() {
 
       <section className="tracks-section section-pad" id="tracks">
         <div className="section-head"><div><div className="section-kicker">02 / CHOOSE YOUR DIRECTION</div><h2>One room.<br/><em>Many possibilities.</em></h2></div><p>Follow the skill that sparks something in you. You don't need to know it all — just be ready to begin.</p></div>
-        <div className="track-grid">{skills.slice(0,8).map((skill,i)=>{const Icon=skillIcons[i%skillIcons.length];return <button className="track-card" key={skill.id} onClick={()=>setRegisterOpen(true)}><span className="track-number">0{i+1}</span><Icon size={27} strokeWidth={1.5}/><strong>{skill.name}</strong><span className="track-arrow"><ArrowUpRight size={18}/></span></button>})}</div>
+        <div className="track-grid">{skills.slice(0,8).map((skill,i)=>{const Icon=skillIcons[i%skillIcons.length];return <button className="track-card" key={skill.id} onClick={openRegistration}><span className="track-number">0{i+1}</span><Icon size={27} strokeWidth={1.5}/><strong>{skill.name}</strong><span className="track-arrow"><ArrowUpRight size={18}/></span></button>})}</div>
         <div className="tracks-foot"><span>MORE THAN A CLASS. A STARTING POINT.</span><button className="button button-dark" onClick={()=>setRegisterOpen(true)}>Choose your track <ArrowRight size={17}/></button></div>
       </section>
 
