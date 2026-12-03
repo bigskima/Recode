@@ -103,10 +103,18 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   setGroupsBusy(true);
   const eligible=participants.filter(p=>p.registration_status==='confirmed'&&p.primary_skill_id);
   if(!eligible.length){onNotice('Confirm registrations before creating learning groups.');setGroupsBusy(false);return;}
+  const eligibleById=new Map(eligible.map(person=>[person.id,person]));
+  const allInterests=interestRows.filter(row=>eligibleById.has(row.participant_id));
+  const rows=allInterests.length?allInterests:eligible.map(person=>({participant_id:person.id,skill_id:person.primary_skill_id!}));
   const skillCounts=new Map<string,number>();
-  eligible.forEach(p=>{const id=p.primary_skill_id!;skillCounts.set(id,(skillCounts.get(id)??0)+1);});
+  rows.forEach(row=>skillCounts.set(row.skill_id,(skillCounts.get(row.skill_id)??0)+1));
   const grouped=new Map<string,{skillId:string;level:string;members:Participant[]}>();
-  eligible.forEach(p=>{const skillId=p.primary_skill_id!;const level=p.skill_level;const key=skillId+'::'+level;const entry=grouped.get(key)??{skillId,level,members:[]};entry.members.push(p);grouped.set(key,entry);});
+  rows.forEach(row=>{
+   const person=eligibleById.get(row.participant_id);if(!person)return;
+   const level=person.skill_level;const key=row.skill_id+'::'+level;
+   const entry=grouped.get(key)??{skillId:row.skill_id,level,members:[]};
+   entry.members.push(person);grouped.set(key,entry);
+  });
   const eventGroupIds=learningGroups.map(group=>group.id);
   if(eventGroupIds.length){
    const {error:clearMembersError}=await supabase.from('recode_group_members').delete().in('group_id',eventGroupIds);
@@ -115,21 +123,20 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
    if(clearGroupsError){onNotice(clearGroupsError.message);setGroupsBusy(false);return;}
   }
   const popularThreshold=Math.max(3,Math.ceil(eligible.length*0.15));
-  let made=0;
+  let assigned=0;
   for(const entry of grouped.values()){
    const name=skillName(entry.skillId);
    const popular=(skillCounts.get(entry.skillId)??0)>=popularThreshold;
    const {data:group,error}=await supabase.from('recode_learning_groups').insert({
-    event_id:eventId,name:name+' · '+entry.level,
-    skill_id:entry.skillId,
-    description:popular?'Shared learning session for a popular track, balanced by experience level.':'Focused small-group breakout for a specialist interest.',
+    event_id:eventId,name:name+' · '+entry.level,skill_id:entry.skillId,
+    description:popular?'Shared learning session for a popular interest, balanced by experience level.':'Focused small-group breakout for a specialist interest.',
     capacity:entry.members.length
    }).select('id').single();
    if(error||!group)continue;
-   const {error:memberError}=await supabase.from('recode_group_members').insert(entry.members.map(p=>({group_id:group.id,participant_id:p.id})));
-   if(!memberError)made+=entry.members.length;
+   const {error:memberError}=await supabase.from('recode_group_members').insert(entry.members.map(person=>({group_id:group.id,participant_id:person.id})));
+   if(!memberError)assigned+=entry.members.length;
   }
-  setGroupsBusy(false);onNotice('Experience-balanced learning groups created for '+made+' confirmed participants.');setTab('groups');
+  setGroupsBusy(false);await load();onNotice('Experience-balanced learning groups created across '+grouped.size+' skill and level combinations, with '+assigned+' group assignments.');setTab('groups');
  };
  const saveEvent=async()=>{if(!supabase||!eventId)return;const {error}=await supabase.from('recode_events').update({venue:eventVenue,registration_open:registrationOpen}).eq('id',eventId);if(error)onNotice(error.message);else onNotice('Event settings saved.');};
  const addProgramme=async(e:FormEvent)=>{e.preventDefault();if(!supabase||!eventId||!programTitle.trim())return;const {error}=await supabase.from('recode_programme_items').insert({event_id:eventId,title:programTitle.trim(),description:programDescription.trim()||null,starts_at:programTime?new Date(programTime).toISOString():null,published:true,sort_order:programme.length+1});if(error)onNotice(error.message);else{setProgramTitle('');setProgramDescription('');setProgramTime('');onNotice('Programme item published.');await load();}};
