@@ -105,10 +105,13 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   eligible.forEach(p=>{const id=p.primary_skill_id!;skillCounts.set(id,(skillCounts.get(id)??0)+1);});
   const grouped=new Map<string,{skillId:string;level:string;members:Participant[]}>();
   eligible.forEach(p=>{const skillId=p.primary_skill_id!;const level=p.skill_level;const key=skillId+'::'+level;const entry=grouped.get(key)??{skillId,level,members:[]};entry.members.push(p);grouped.set(key,entry);});
-  const {error:clearMembersError}=await supabase.from('recode_group_members').delete().neq('participant_id','00000000-0000-0000-0000-000000000000');
-  if(clearMembersError){onNotice(clearMembersError.message);setGroupsBusy(false);return;}
-  const {error:clearGroupsError}=await supabase.from('recode_learning_groups').delete().eq('event_id',eventId);
-  if(clearGroupsError){onNotice(clearGroupsError.message);setGroupsBusy(false);return;}
+  const eventGroupIds=learningGroups.map(group=>group.id);
+  if(eventGroupIds.length){
+   const {error:clearMembersError}=await supabase.from('recode_group_members').delete().in('group_id',eventGroupIds);
+   if(clearMembersError){onNotice(clearMembersError.message);setGroupsBusy(false);return;}
+   const {error:clearGroupsError}=await supabase.from('recode_learning_groups').delete().eq('event_id',eventId);
+   if(clearGroupsError){onNotice(clearGroupsError.message);setGroupsBusy(false);return;}
+  }
   const popularThreshold=Math.max(3,Math.ceil(eligible.length*0.15));
   let made=0;
   for(const entry of grouped.values()){
