@@ -33,7 +33,7 @@ function App() {
   const [adminWorkspace, setAdminWorkspace] = useState(false);
   const closeAdminWorkspace = useCallback(() => setAdminWorkspace(false), []);
   const [adminBusy, setAdminBusy] = useState(false);
-  const countdown = useCountdown(eventInfo?.starts_at ?? '2026-12-11T09:00:00+01:00');
+  const countdown = useCountdown(eventInfo?.starts_at ?? '2026-12-11T15:00:00+01:00');
 
   useEffect(() => {
     if (!supabase) return;
@@ -53,7 +53,7 @@ function App() {
     return () => { alive = false; };
   }, []);
 
-  const eventDate = useMemo(() => new Date(eventInfo?.starts_at ?? '2026-12-11T09:00:00+01:00'), [eventInfo]);
+  const eventDate = useMemo(() => new Date(eventInfo?.starts_at ?? '2026-12-11T15:00:00+01:00'), [eventInfo]);
   const dateLabel = new Intl.DateTimeFormat('en-NG', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Africa/Lagos' }).format(eventDate);
   const openRegistration = () => { if (eventInfo && !eventInfo.registration_open) { setNotice('Registration is currently closed.'); return; } setRegisterOpen(true); };
   if (window.location.pathname.startsWith('/pass/')) return <Suspense fallback={<div className="public-pass-page">Loading your pass…</div>}><ParticipantPass token={decodeURIComponent(window.location.pathname.split('/')[2] ?? '')}/></Suspense>;
