@@ -17,3 +17,11 @@ Never put a Supabase service-role key in browser environment variables.
 
 ## Event
 Recode 1.0 · 11 December 2026 · Africa/Lagos.
+
+## Supabase Auth setup
+
+In Supabase Authentication → URL Configuration, set the Site URL to `https://recode-1-0.vercel.app` and add that same URL to the allowed Redirect URLs. The first organiser account must use `emelieokonkwo16@gmail.com`; after confirming the email, sign in once to bootstrap the owner role. Do not share or commit the Supabase service-role key.
+
+## Database migrations
+
+The `supabase/migrations` directory mirrors the applied Recode 1.0 migration history. Use the Supabase CLI against this project for future migration-first schema changes; do not edit production schema outside tracked migrations.
