@@ -62,7 +62,7 @@ function App() {
     if (!supabase) { setNotice('Connect the Supabase environment variables to sign in.'); return; }
     setAdminBusy(true);
     if (adminCreate) {
-      const { data, error } = await supabase.auth.signUp({ email: adminEmail, password: adminPassword });
+      const { data, error } = await supabase.auth.signUp({ email: adminEmail, password: adminPassword, options: { emailRedirectTo: window.location.origin } });
       if (error) { setAdminBusy(false); setNotice(error.message); return; }
       if (data.session) {
         const { data: boot, error: bootError } = await supabase.rpc('bootstrap_recode_owner');
