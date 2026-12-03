@@ -13,6 +13,7 @@ BEGIN
  IF length(trim(coalesce(p_department,'')))<2 OR length(trim(p_department))>120 THEN RETURN jsonb_build_object('success',false,'error','Enter your department or field.'); END IF;
  IF p_skill_level NOT IN ('Beginner','Some experience','Intermediate','Advanced') THEN RETURN jsonb_build_object('success',false,'error','Select a valid experience level.'); END IF;
  IF length(trim(coalesce(p_expectations,'')))<5 OR length(trim(p_expectations))>2000 THEN RETURN jsonb_build_object('success',false,'error','Tell us what you hope to gain (5–2,000 characters).'); END IF;
+ IF p_photo_path IS NOT NULL THEN RETURN jsonb_build_object('success',false,'error','Photo upload will be enabled after secure upload setup. You can register without a photo.'); END IF;
  SELECT id INTO v_event_id FROM public.recode_events WHERE slug='recode-1-0' AND registration_open=true LIMIT 1;
  IF v_event_id IS NULL THEN RETURN jsonb_build_object('success',false,'error','Registration is currently closed.'); END IF;
  IF NOT EXISTS(SELECT 1 FROM public.recode_skill_options WHERE id=p_primary_skill_id AND active=true) THEN RETURN jsonb_build_object('success',false,'error','Choose an available primary learning track.'); END IF;
