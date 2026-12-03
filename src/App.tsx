@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck } from 'lucide-react';
 import { supabase } from './lib/supabase';
 const AdminWorkspace = lazy(() => import('./components/AdminWorkspace'));
@@ -31,6 +31,7 @@ function App() {
   const [adminPassword, setAdminPassword] = useState('');
   const [adminCreate, setAdminCreate] = useState(false);
   const [adminWorkspace, setAdminWorkspace] = useState(false);
+  const closeAdminWorkspace = useCallback(() => setAdminWorkspace(false), []);
   const [adminBusy, setAdminBusy] = useState(false);
   const countdown = useCountdown(eventInfo?.starts_at ?? '2026-12-11T09:00:00+01:00');
 
@@ -146,7 +147,7 @@ function App() {
 
     <footer className="footer"><a className="brand brand-footer" href="#home"><span className="brand-mark">R<span>.</span></span><span className="brand-name">RECODE <small>1.0</small></span></a><span>LEARN. BUILD. BECOME.</span><div><a href="mailto:hello@recode.ng"><Mail size={16}/></a><a href="#home"><Instagram size={16}/></a><a href="#home"><Linkedin size={16}/></a></div><small>© 2026 RECODE 1.0. ALL RIGHTS RESERVED.</small><button className="admin-link" onClick={()=>setAdminOpen(true)}><LockKeyhole size={12}/> ORGANISER ACCESS</button></footer>
 
-    {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={()=>setAdminWorkspace(false)} onNotice={setNotice}/></Suspense>}
+    {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={closeAdminWorkspace} onNotice={setNotice}/></Suspense>}
     {registerOpen && <RegistrationModal skills={skills} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
     {adminOpen && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setAdminOpen(false)}}><form className="admin-modal" onSubmit={handleAdminLogin}><button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button><span className="section-kicker">RECODE / ORGANISER</span><LockKeyhole size={30}/><h2>{adminCreate?'Set up owner access.':'Welcome back.'}</h2><p>{adminCreate?'Create the first organiser account using the approved owner email.':'Sign in to manage registrations and event operations.'}</p><label>Email address<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="Your password"/></label><button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminCreate?'Create owner account':'Sign in'} <ArrowRight size={16}/></button><button type="button" className="admin-toggle" onClick={()=>setAdminCreate(!adminCreate)}>{adminCreate?'Already have access? Sign in':'First time? Set up owner access'}</button></form></div>}
     {notice && <div className="toast" role="status">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
