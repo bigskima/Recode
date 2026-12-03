@@ -5,7 +5,9 @@ import AdminWorkspace from './components/AdminWorkspace';
 import ParticipantPass from './components/ParticipantPass';
 
 type Skill = { id: string; name: string; category?: string };
-type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; registration_open: boolean };
+type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean };
+type ProgrammeItem = { id:string; title:string; description:string|null; starts_at:string|null; ends_at:string|null; location:string|null };
+type Speaker = { id:string; full_name:string; title:string|null; bio:string|null; photo_path:string|null };
 const fallbackSkills = ['Web Development','Mobile App Development','UI/UX Design','Graphic Design','Artificial Intelligence','Data Analysis','Cybersecurity','Cloud Computing','Digital Marketing','Product Management','Other'];
 const skillIcons = [Code2, Smartphone, Palette, Layers3, BrainCircuit, BarChart3, ShieldCheck, Cpu, Sparkles, Monitor, Zap];
 
@@ -22,6 +24,8 @@ function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [eventInfo, setEventInfo] = useState<EventInfo | null>(null);
   const [skills, setSkills] = useState<Skill[]>(fallbackSkills.map((name, i) => ({ id: String(i), name })));
+  const [programme,setProgramme]=useState<ProgrammeItem[]>([]);
+  const [speakers,setSpeakers]=useState<Speaker[]>([]);
   const [notice, setNotice] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
@@ -34,12 +38,16 @@ function App() {
     if (!supabase) return;
     let alive = true;
     Promise.all([
-      supabase.from('recode_events').select('id,name,starts_at,venue,registration_open').eq('slug','recode-1-0').maybeSingle(),
+      supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open').eq('slug','recode-1-0').maybeSingle(),
       supabase.from('recode_skill_options').select('id,name,category').eq('active',true).order('sort_order'),
-    ]).then(([eventResult, skillResult]) => {
+      supabase.from('recode_programme_items').select('id,title,description,starts_at,ends_at,location').eq('published',true).order('sort_order'),
+      supabase.from('recode_speakers').select('id,full_name,title,bio,photo_path').eq('published',true).order('sort_order'),
+    ]).then(([eventResult, skillResult, programmeResult, speakerResult]) => {
       if (!alive) return;
       if (eventResult.data) setEventInfo(eventResult.data as EventInfo);
       if (skillResult.data?.length) setSkills(skillResult.data as Skill[]);
+      if (programmeResult.data) setProgramme(programmeResult.data as ProgrammeItem[]);
+      if (speakerResult.data) setSpeakers(speakerResult.data as Speaker[]);
     });
     return () => { alive = false; };
   }, []);
@@ -128,8 +136,10 @@ function App() {
       </section>
 
       <section className="schedule-section section-pad" id="schedule">
-        <div className="section-kicker">04 / THE GATHERING</div><div className="schedule-layout"><div><h2>One day can<br/>change your <em>trajectory.</em></h2><p>Save the date. More programme details, facilitator announcements and venue information will be shared with registered participants.</p><button className="button button-dark" onClick={()=>setRegisterOpen(true)}>Join Recode 1.0 <ArrowUpRight size={17}/></button></div><div className="event-ticket"><div className="ticket-top"><span>RECODE / 1.0</span><span>ADMIT ONE</span></div><div className="ticket-date">11<span>DEC</span></div><div className="ticket-bottom"><div><span>DATE</span><strong>11 December 2026</strong></div><div><span>TIME</span><strong>9:00 AM WAT</strong></div><div><span>LOCATION</span><strong>To be announced</strong></div></div><div className="ticket-barcode">|||| || ||| || |||| | ||| ||</div></div></div>
+        <div className="section-kicker">04 / THE GATHERING</div><div className="schedule-layout"><div><h2>One day can<br/>change your <em>trajectory.</em></h2><p>Save the date. {programme.length?'Explore the programme below.':'Programme timings and facilitator announcements will be shared as they are confirmed.'}</p><button className="button button-dark" onClick={()=>setRegisterOpen(true)}>Join Recode 1.0 <ArrowUpRight size={17}/></button></div><div className="event-ticket"><div className="ticket-top"><span>RECODE / 1.0</span><span>ADMIT ONE</span></div><div className="ticket-date">{new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(eventDate)}<span>{new Intl.DateTimeFormat('en-NG',{month:'short',timeZone:'Africa/Lagos'}).format(eventDate).toUpperCase()}</span></div><div className="ticket-bottom"><div><span>DATE</span><strong>{dateLabel}</strong></div><div><span>TIME</span><strong>{new Intl.DateTimeFormat('en-NG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Lagos'}).format(eventDate)} WAT</strong></div><div><span>LOCATION</span><strong>{eventInfo?.venue||'To be announced'}</strong></div></div><div className="ticket-barcode">|||| || ||| || |||| | ||| ||</div></div></div>
+        {programme.length>0&&<div className="programme-list">{programme.map((item,i)=><article className="programme-row" key={item.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{item.title}</strong><p>{item.description}</p></div><time>{item.starts_at?new Intl.DateTimeFormat('en-NG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Lagos'}).format(new Date(item.starts_at)):'Time TBA'}</time></article>)}</div>}
       </section>
+      <section className="speakers-section section-pad"><div className="section-kicker">05 / PEOPLE WHO INSPIRE</div><div className="speakers-heading"><h2>Learn from<br/><em>the doers.</em></h2><p>Meet the people sharing their experience, ideas and practical insight at Recode 1.0.</p></div>{speakers.length? <div className="speaker-grid">{speakers.map(s=><article className="speaker-card" key={s.id}>{s.photo_path&&supabase&&<img src={supabase.storage.from('recode-profile-photos').getPublicUrl(s.photo_path).data.publicUrl} alt={s.full_name}/>}<strong>{s.full_name}</strong><span>{s.title||'Facilitator'}</span><p>{s.bio}</p></article>)}</div>:<div className="speaker-coming">FACILITATORS & SPEAKERS WILL BE ANNOUNCED SOON.</div>}</section>
 
       <section className="final-cta"><div className="section-kicker">YOUR NEXT CHAPTER STARTS HERE</div><h2>Ready to make<br/><em>something happen?</em></h2><p>Bring your curiosity. We'll bring the room, the tools and the energy.</p><button className="button button-light" onClick={()=>setRegisterOpen(true)}>Register for Recode <ArrowUpRight size={18}/></button><span className="cta-ghost">R.</span></section>
     </main>
