@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import AdminWorkspace from './components/AdminWorkspace';
+import ParticipantPass from './components/ParticipantPass';
 
 type Skill = { id: string; name: string; category?: string };
 type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; registration_open: boolean };
@@ -45,6 +46,7 @@ function App() {
 
   const eventDate = useMemo(() => new Date(eventInfo?.starts_at ?? '2026-12-11T09:00:00+01:00'), [eventInfo]);
   const dateLabel = new Intl.DateTimeFormat('en-NG', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Africa/Lagos' }).format(eventDate);
+  if (window.location.pathname.startsWith('/pass/')) return <ParticipantPass token={decodeURIComponent(window.location.pathname.split('/')[2] ?? '')}/>;
 
   async function handleAdminLogin(e: FormEvent) {
     e.preventDefault();
