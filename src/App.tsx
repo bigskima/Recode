@@ -45,7 +45,7 @@ function App() {
       supabase.from('recode_skill_options').select('id,name,category').eq('active',true).order('sort_order'),
       supabase.from('recode_programme_items').select('id,title,description,starts_at,ends_at,location').eq('published',true).order('sort_order'),
       supabase.from('recode_speakers').select('id,full_name,title,bio,photo_path').eq('published',true).order('sort_order'),
-    ]).then(([eventResult, skillResult, programmeResult, speakerResult]) => {
+    ]).then(async ([eventResult, skillResult, programmeResult, speakerResult]) => {
       if (!alive) return;
       if (eventResult.data) {
         setEventInfo(eventResult.data as EventInfo);
