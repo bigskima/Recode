@@ -23,6 +23,8 @@ function App() {
   const [notice, setNotice] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [adminCreate, setAdminCreate] = useState(false);
+  const [adminWorkspace, setAdminWorkspace] = useState(false);
   const [adminBusy, setAdminBusy] = useState(false);
   const countdown = useCountdown(eventInfo?.starts_at ?? '2026-12-11T09:00:00+01:00');
 
@@ -47,10 +49,22 @@ function App() {
     e.preventDefault();
     if (!supabase) { setNotice('Connect the Supabase environment variables to sign in.'); return; }
     setAdminBusy(true);
+    if (adminCreate) {
+      const { data, error } = await supabase.auth.signUp({ email: adminEmail, password: adminPassword });
+      if (error) { setAdminBusy(false); setNotice(error.message); return; }
+      if (data.session) {
+        const { data: boot, error: bootError } = await supabase.rpc('bootstrap_recode_owner');
+        setAdminBusy(false);
+        if (bootError || !boot?.success) { setNotice(boot?.error || bootError?.message || 'Owner setup could not be completed.'); return; }
+        setAdminOpen(false); setAdminWorkspace(true); return;
+      }
+      setAdminBusy(false); setNotice('Check your email to confirm your account, then return here to sign in.');
+      return;
+    }
     const { error } = await supabase.auth.signInWithPassword({ email: adminEmail, password: adminPassword });
     setAdminBusy(false);
     if (error) setNotice(error.message);
-    else { setAdminOpen(false); setNotice('Signed in. Admin workspace is being prepared.'); }
+    else { setAdminOpen(false); setAdminWorkspace(true); }
   }
 
   return <div className="site-shell">
@@ -119,8 +133,9 @@ function App() {
 
     <footer className="footer"><a className="brand brand-footer" href="#home"><span className="brand-mark">R<span>.</span></span><span className="brand-name">RECODE <small>1.0</small></span></a><span>LEARN. BUILD. BECOME.</span><div><a href="mailto:hello@recode.ng"><Mail size={16}/></a><a href="#home"><Instagram size={16}/></a><a href="#home"><Linkedin size={16}/></a></div><small>© 2026 RECODE 1.0. ALL RIGHTS RESERVED.</small><button className="admin-link" onClick={()=>setAdminOpen(true)}><LockKeyhole size={12}/> ORGANISER ACCESS</button></footer>
 
+    {adminWorkspace && <AdminWorkspace onClose={()=>setAdminWorkspace(false)} onNotice={setNotice}/>}
     {registerOpen && <RegistrationModal skills={skills} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
-    {adminOpen && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setAdminOpen(false)}}><form className="admin-modal" onSubmit={handleAdminLogin}><button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button><span className="section-kicker">RECODE / ORGANISER</span><LockKeyhole size={30}/><h2>Welcome back.</h2><p>Sign in to manage registrations and event operations.</p><label>Email address<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="Your password"/></label><button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:'Sign in'} <ArrowRight size={16}/></button></form></div>}
+    {adminOpen && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setAdminOpen(false)}}><form className="admin-modal" onSubmit={handleAdminLogin}><button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button><span className="section-kicker">RECODE / ORGANISER</span><LockKeyhole size={30}/><h2>{adminCreate?'Set up owner access.':'Welcome back.'}</h2><p>{adminCreate?'Create the first organiser account using the approved owner email.':'Sign in to manage registrations and event operations.'}</p><label>Email address<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="Your password"/></label><button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminCreate?'Create owner account':'Sign in'} <ArrowRight size={16}/></button><button type="button" className="admin-toggle" onClick={()=>setAdminCreate(!adminCreate)}>{adminCreate?'Already have access? Sign in':'First time? Set up owner access'}</button></form></div>}
     {notice && <div className="toast" role="status">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
   </div>;
 }
@@ -138,22 +153,19 @@ function RegistrationModal({skills,onClose,onNotice}:{skills:Skill[];onClose:()=
     if(!supabase){onNotice('The registration service is being connected. Please check back shortly.');return;}
     if(!form.primary_skill_id){onNotice('Please select your primary learning track.');return;}
     setBusy(true);
-    let photoPath:string|undefined;
-    if(photo){
-      const safeName=photo.name.replace(/[^a-zA-Z0-9.-]/g,'-');
-      const path=`public/${crypto.randomUUID()}-${safeName}`;
-      const {error:uploadError}=await supabase.storage.from('recode-profile-photos').upload(path,photo,{upsert:false,contentType:photo.type});
-      if(uploadError){setBusy(false);onNotice('Photo upload failed. You can submit without a photo.');return;}
-      photoPath=path;
-    }
-    const {data,error}=await supabase.functions.invoke('recode-register',{body:{...form,other_skill_ids:otherSkills,photo_path:photoPath}});
+    if(photo){setBusy(false);onNotice('Photo upload is being finalised. Please submit without a photo for now.');return;}
+    const {data,error}=await supabase.rpc('register_recode_participant',{
+      p_full_name:form.full_name,p_email:form.email,p_phone:form.phone,p_department:form.department,
+      p_institution:form.institution,p_skill_level:form.skill_level,p_primary_skill_id:form.primary_skill_id,
+      p_other_skill_ids:otherSkills,p_expectations:form.expectations,p_photo_path:null
+    });
     setBusy(false);
     if(error||!data?.success){onNotice(data?.error||error?.message||'Registration could not be completed. Please try again.');return;}
     setDone(true);
   }
-  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your registration has been received. Keep an eye on your inbox for the next update.':'Tell us a little about yourself. Your next chapter starts with one step.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
-    {done?<div className="success-panel"><div className="success-icon"><Check size={28}/></div><h3>Welcome to Recode.</h3><p>We’ve received your details. Your confirmation and personal event pass will be sent to your email.</p><button className="button button-dark" onClick={onClose}>Back to the experience <ArrowRight size={16}/></button></div>:
-    <form onSubmit={submit} className="registration-form"><div className="form-row"><label>Full name *<input required value={form.full_name} onChange={e=>update('full_name',e.target.value)} placeholder="Your full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label></div><div className="form-row"><label>Phone number *<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234 800 000 0000"/></label><label>Department / field *<input required value={form.department} onChange={e=>update('department',e.target.value)} placeholder="e.g. Computer Science"/></label></div><label>Institution <span className="optional">OPTIONAL</span><input value={form.institution} onChange={e=>update('institution',e.target.value)} placeholder="School, organisation or community"/></label><div className="form-row"><label>Experience level *<select value={form.skill_level} onChange={e=>update('skill_level',e.target.value)}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>Primary learning track *<select required value={form.primary_skill_id} onChange={e=>update('primary_skill_id',e.target.value)}><option value="">Choose your focus</option>{skills.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="skill-picker"><span className="field-title">Other interests <span className="optional">SELECT ALL THAT APPLY</span></span><div className="skill-chips">{skills.filter(s=>s.id!==form.primary_skill_id).map(s=><button type="button" className={otherSkills.includes(s.id)?'skill-chip selected':'skill-chip'} onClick={()=>toggle(s.id)} key={s.id}>{otherSkills.includes(s.id)&&<Check size={12}/>} {s.name}</button>)}</div></div><label>What do you hope to gain from Recode? *<textarea required rows={3} value={form.expectations} onChange={e=>update('expectations',e.target.value)} placeholder="Tell us what you’re excited to learn, create or discover..."/></label><label className="photo-upload"><Camera size={19}/><span><strong>Add a profile photo</strong><small>Optional · JPG or PNG · up to 5MB</small></span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPhoto(e.target.files?.[0]??null)}/><span className="upload-action">{photo?photo.name:'Choose photo'}</span></label><button className="button button-dark full" disabled={busy}>{busy?<><LoaderCircle className="spin"/> Sending your registration</>:'Complete registration'} {!busy&&<ArrowUpRight size={17}/>}</button><p className="form-privacy">Your information is used only to coordinate Recode 1.0 and your participation.</p></form>}
+  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your application has been received and is awaiting organiser confirmation.':'Tell us a little about yourself. Your next chapter starts with one step.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
+    {done?<div className="success-panel"><div className="success-icon"><Check size={28}/></div><h3>Welcome to Recode.</h3><p>We’ve received your details. Your registration code is ready; your personal event QR pass will be issued once an organiser confirms your place.</p><button className="button button-dark" onClick={onClose}>Back to the experience <ArrowRight size={16}/></button></div>:
+    <form onSubmit={submit} className="registration-form"><div className="form-row"><label>Full name *<input required value={form.full_name} onChange={e=>update('full_name',e.target.value)} placeholder="Your full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label></div><div className="form-row"><label>Phone number *<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234 800 000 0000"/></label><label>Department / field *<input required value={form.department} onChange={e=>update('department',e.target.value)} placeholder="e.g. Computer Science"/></label></div><label>Institution <span className="optional">OPTIONAL</span><input value={form.institution} onChange={e=>update('institution',e.target.value)} placeholder="School, organisation or community"/></label><div className="form-row"><label>Experience level *<select value={form.skill_level} onChange={e=>update('skill_level',e.target.value)}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>Primary learning track *<select required value={form.primary_skill_id} onChange={e=>update('primary_skill_id',e.target.value)}><option value="">Choose your focus</option>{skills.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="skill-picker"><span className="field-title">Other interests <span className="optional">SELECT ALL THAT APPLY</span></span><div className="skill-chips">{skills.filter(s=>s.id!==form.primary_skill_id).map(s=><button type="button" className={otherSkills.includes(s.id)?'skill-chip selected':'skill-chip'} onClick={()=>toggle(s.id)} key={s.id}>{otherSkills.includes(s.id)&&<Check size={12}/>} {s.name}</button>)}</div></div><label>What do you hope to gain from Recode? *<textarea required rows={3} value={form.expectations} onChange={e=>update('expectations',e.target.value)} placeholder="Tell us what you’re excited to learn, create or discover..."/></label><label className="photo-upload"><Camera size={19}/><span><strong>Add a profile photo</strong><small>Coming shortly · registration works without a photo</small></span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPhoto(e.target.files?.[0]??null)}/><span className="upload-action">{photo?photo.name:'Choose photo'}</span></label><button className="button button-dark full" disabled={busy}>{busy?<><LoaderCircle className="spin"/> Sending your registration</>:'Complete registration'} {!busy&&<ArrowUpRight size={17}/>}</button><p className="form-privacy">Your information is used only to coordinate Recode 1.0 and your participation.</p></form>}
   </div></div>;
 }
 
