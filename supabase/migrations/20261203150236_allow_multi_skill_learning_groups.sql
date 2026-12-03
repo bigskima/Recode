@@ -1,0 +1,1 @@
+ALTER TABLE public.recode_group_members DROP CONSTRAINT IF EXISTS recode_group_members_participant_id_key;
