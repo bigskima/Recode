@@ -89,20 +89,35 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   return()=>{active=false;stopCamera?.();};
  },[scannerOpen]);
  const buildGroups=async()=>{
-  if(!supabase)return;setGroupsBusy(true);
+  if(!supabase||!eventId)return;
+  if(!window.confirm('Rebuild learning groups? Existing automatic group assignments will be replaced.'))return;
+  setGroupsBusy(true);
   const eligible=participants.filter(p=>p.registration_status==='confirmed'&&p.primary_skill_id);
   if(!eligible.length){onNotice('Confirm registrations before creating learning groups.');setGroupsBusy(false);return;}
-  const bySkill=new Map<string,Participant[]>();
-  eligible.forEach(p=>{const id=p.primary_skill_id!;bySkill.set(id,[...(bySkill.get(id)??[]),p]);});
+  const skillCounts=new Map<string,number>();
+  eligible.forEach(p=>{const id=p.primary_skill_id!;skillCounts.set(id,(skillCounts.get(id)??0)+1);});
+  const grouped=new Map<string,{skillId:string;level:string;members:Participant[]}>();
+  eligible.forEach(p=>{const skillId=p.primary_skill_id!;const level=p.skill_level;const key=skillId+'::'+level;const entry=grouped.get(key)??{skillId,level,members:[]};entry.members.push(p);grouped.set(key,entry);});
+  const {error:clearMembersError}=await supabase.from('recode_group_members').delete().neq('participant_id','00000000-0000-0000-0000-000000000000');
+  if(clearMembersError){onNotice(clearMembersError.message);setGroupsBusy(false);return;}
+  const {error:clearGroupsError}=await supabase.from('recode_learning_groups').delete().eq('event_id',eventId);
+  if(clearGroupsError){onNotice(clearGroupsError.message);setGroupsBusy(false);return;}
+  const popularThreshold=Math.max(3,Math.ceil(eligible.length*0.15));
   let made=0;
-  for(const [skillId,members] of bySkill){
-   const name=skillName(skillId);
-   const {data:group,error}=await supabase.from('recode_learning_groups').insert({event_id:(await supabase.from('recode_events').select('id').eq('slug','recode-1-0').single()).data?.id,name:name+' Studio',skill_id:skillId,description:'Collaborative learning group for '+name+'.',capacity:members.length}).select('id').single();
+  for(const entry of grouped.values()){
+   const name=skillName(entry.skillId);
+   const popular=(skillCounts.get(entry.skillId)??0)>=popularThreshold;
+   const {data:group,error}=await supabase.from('recode_learning_groups').insert({
+    event_id:eventId,name:name+' · '+entry.level,
+    skill_id:entry.skillId,
+    description:popular?'Shared learning session for a popular track, balanced by experience level.':'Focused small-group breakout for a specialist interest.',
+    capacity:entry.members.length
+   }).select('id').single();
    if(error||!group)continue;
-   const {error:memberError}=await supabase.from('recode_group_members').insert(members.map(p=>({group_id:group.id,participant_id:p.id})));
-   if(!memberError)made+=members.length;
+   const {error:memberError}=await supabase.from('recode_group_members').insert(entry.members.map(p=>({group_id:group.id,participant_id:p.id})));
+   if(!memberError)made+=entry.members.length;
   }
-  setGroupsBusy(false);onNotice('Learning groups created for '+made+' confirmed participants.');setTab('groups');
+  setGroupsBusy(false);onNotice('Experience-balanced learning groups created for '+made+' confirmed participants.');setTab('groups');
  };
  const saveEvent=async()=>{if(!supabase||!eventId)return;const {error}=await supabase.from('recode_events').update({venue:eventVenue,registration_open:registrationOpen}).eq('id',eventId);if(error)onNotice(error.message);else onNotice('Event settings saved.');};
  const addProgramme=async(e:FormEvent)=>{e.preventDefault();if(!supabase||!eventId||!programTitle.trim())return;const {error}=await supabase.from('recode_programme_items').insert({event_id:eventId,title:programTitle.trim(),description:programDescription.trim()||null,starts_at:programTime?new Date(programTime).toISOString():null,published:true,sort_order:programme.length+1});if(error)onNotice(error.message);else{setProgramTitle('');setProgramDescription('');setProgramTime('');onNotice('Programme item published.');await load();}};
@@ -113,7 +128,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='recode-1.0-registrations.csv';a.click();URL.revokeObjectURL(url);
  };
  const signOut=async()=>{await supabase?.auth.signOut();onClose();};
- const counts=skills.map(s=>({name:s.name,count:participants.filter(p=>p.primary_skill_id===s.id).length})).filter(s=>s.count).sort((a,b)=>b.count-a.count);
+ const counts=skills.map(s=>({name:s.name,count:participants.filter(p=>p.registration_status!=='cancelled'&&p.primary_skill_id===s.id).length})).filter(s=>s.count).sort((a,b)=>b.count-a.count);
  if(loading)return <div className="admin-workspace"><div className="admin-loading"><LoaderCircle className="spin"/> Loading organiser workspace…</div></div>;
  return <div className="admin-workspace"><header className="admin-top"><button className="admin-back" onClick={onClose}><ArrowLeft size={17}/> Back to site</button><div className="admin-brand">RECODE <span>ADMIN</span></div><div className="admin-user">{signedEmail}<button onClick={signOut} title="Sign out"><LogOut size={16}/></button></div></header>
  <div className="admin-main"><div className="admin-welcome"><div><span className="section-kicker">RECODE 1.0 / CONTROL ROOM</span><h1>Good to have you<br/>back<span>.</span></h1><p>One view of your people, programme and event day.</p></div><button className="admin-refresh" onClick={()=>void load()}><RefreshCw size={15}/> Refresh</button></div>
