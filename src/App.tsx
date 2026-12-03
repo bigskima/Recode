@@ -5,7 +5,7 @@ const AdminWorkspace = lazy(() => import('./components/AdminWorkspace'));
 const ParticipantPass = lazy(() => import('./components/ParticipantPass'));
 
 type Skill = { id: string; name: string; category?: string };
-type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean };
+type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean; flyer_theme?: string | null };
 type ProgrammeItem = { id:string; title:string; description:string|null; starts_at:string|null; ends_at:string|null; location:string|null };
 type Speaker = { id:string; full_name:string; title:string|null; bio:string|null; photo_path:string|null };
 const fallbackSkills = ['Web Development','Mobile App Development','UI/UX Design','Graphic Design','Artificial Intelligence','Data Analysis','Cybersecurity','Cloud Computing','Digital Marketing','Product Management','Other'];
@@ -39,7 +39,7 @@ function App() {
     if (!supabase) return;
     let alive = true;
     Promise.all([
-      supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open').eq('slug','recode-1-0').maybeSingle(),
+      supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open,flyer_theme').eq('slug','recode-1-0').maybeSingle(),
       supabase.from('recode_skill_options').select('id,name,category').eq('active',true).order('sort_order'),
       supabase.from('recode_programme_items').select('id,title,description,starts_at,ends_at,location').eq('published',true).order('sort_order'),
       supabase.from('recode_speakers').select('id,full_name,title,bio,photo_path').eq('published',true).order('sort_order'),
@@ -148,13 +148,13 @@ function App() {
     <footer className="footer"><a className="brand brand-footer" href="#home"><span className="brand-mark">R<span>.</span></span><span className="brand-name">RECODE <small>1.0</small></span></a><span>LEARN. BUILD. BECOME.</span><div><a href="mailto:hello@recode.ng"><Mail size={16}/></a><a href="#home"><Instagram size={16}/></a><a href="#home"><Linkedin size={16}/></a></div><small>© 2026 RECODE 1.0. ALL RIGHTS RESERVED.</small><button className="admin-link" onClick={()=>setAdminOpen(true)}><LockKeyhole size={12}/> ORGANISER ACCESS</button></footer>
 
     {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={closeAdminWorkspace} onNotice={setNotice}/></Suspense>}
-    {registerOpen && <RegistrationModal skills={skills} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
+    {registerOpen && <RegistrationModal skills={skills} flyerTheme={eventInfo?.flyer_theme??'dark-editorial'} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
     {adminOpen && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setAdminOpen(false)}}><form className="admin-modal" onSubmit={handleAdminLogin}><button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button><span className="section-kicker">RECODE / ORGANISER</span><LockKeyhole size={30}/><h2>{adminCreate?'Set up owner access.':'Welcome back.'}</h2><p>{adminCreate?'Create the first organiser account using the approved owner email.':'Sign in to manage registrations and event operations.'}</p><label>Email address<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="Your password"/></label><button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminCreate?'Create owner account':'Sign in'} <ArrowRight size={16}/></button><button type="button" className="admin-toggle" onClick={()=>setAdminCreate(!adminCreate)}>{adminCreate?'Already have access? Sign in':'First time? Set up owner access'}</button></form></div>}
     {notice && <div className="toast" role="status">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
   </div>;
 }
 
-function RegistrationModal({skills,onClose,onNotice}:{skills:Skill[];onClose:()=>void;onNotice:(s:string)=>void}) {
+function RegistrationModal({skills,flyerTheme,onClose,onNotice}:{skills:Skill[];flyerTheme:string;onClose:()=>void;onNotice:(s:string)=>void}) {
   const [form,setForm]=useState({full_name:'',email:'',phone:'',department:'',institution:'',skill_level:'Beginner',primary_skill_id:'',expectations:''});
   const [otherSkills,setOtherSkills]=useState<string[]>([]);
   const [photo,setPhoto]=useState<File|null>(null);
@@ -188,18 +188,19 @@ function RegistrationModal({skills,onClose,onNotice}:{skills:Skill[];onClose:()=
   async function downloadFlyer(){
     const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
     const ctx=canvas.getContext('2d');if(!ctx)return;
-    ctx.fillStyle='#191916';ctx.fillRect(0,0,1080,1350);
-    const glow=ctx.createRadialGradient(830,360,40,830,360,600);glow.addColorStop(0,'#a77b5e');glow.addColorStop(1,'#191916');ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1000);
-    ctx.fillStyle='#f2eee6';ctx.font='700 34px Manrope, sans-serif';ctx.fillText('RECODE',82,105);
-    ctx.fillStyle='#c59b7a';ctx.font='500 22px monospace';ctx.fillText('1.0  /  I WILL ATTEND',82,150);
+    const palette=flyerTheme==='warm-paper'?{bg:'#eee6d8',accent:'#93684c',text:'#29241f',glow:'#d4b99e',muted:'#756b60'}:flyerTheme==='bold-contrast'?{bg:'#171717',accent:'#e0a1a1',text:'#ffffff',glow:'#743f3f',muted:'#c5baba'}:{bg:'#191916',accent:'#c59b7a',text:'#f2eee6',glow:'#a77b5e',muted:'#d6cfc3'};
+    ctx.fillStyle=palette.bg;ctx.fillRect(0,0,1080,1350);
+    const glow=ctx.createRadialGradient(830,360,40,830,360,600);glow.addColorStop(0,palette.glow);glow.addColorStop(1,palette.bg);ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1000);
+    ctx.fillStyle=palette.text;ctx.font='700 34px Manrope, sans-serif';ctx.fillText('RECODE',82,105);
+    ctx.fillStyle=palette.accent;ctx.font='500 22px monospace';ctx.fillText('1.0  /  I WILL ATTEND',82,150);
     if(photo){try{const bitmap=await createImageBitmap(photo);ctx.save();ctx.beginPath();ctx.arc(790,440,235,0,Math.PI*2);ctx.clip();const scale=Math.max(470/bitmap.width,470/bitmap.height);const w=bitmap.width*scale,h=bitmap.height*scale;ctx.drawImage(bitmap,790-w/2,440-h/2,w,h);ctx.restore();bitmap.close();}catch{}}
-    else{ctx.fillStyle='#9a6b4b';ctx.beginPath();ctx.arc(790,440,235,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f2eee6';ctx.font='800 250px Manrope, sans-serif';ctx.fillText('R',700,530);}
-    ctx.fillStyle='#c49a7b';ctx.font='500 20px monospace';ctx.fillText('I’M SHOWING UP FOR',82,720);
-    ctx.fillStyle='#f2eee6';ctx.font='800 78px Manrope, sans-serif';const words=form.full_name.trim().split(' ');let line='',y=830;for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>800){ctx.fillText(line,82,y);line=word;y+=90;}else line=test;}if(line)ctx.fillText(line,82,y);
-    ctx.fillStyle='#d6cfc3';ctx.font='500 28px Manrope, sans-serif';ctx.fillText('A day to learn, build and become.',82,1035);
-    ctx.fillStyle='#c49a7b';ctx.font='500 24px monospace';ctx.fillText('11 DECEMBER 2026  ·  9:00 AM WAT',82,1160);
-    ctx.fillStyle='#8d887f';ctx.font='500 18px monospace';ctx.fillText('REGISTRATION '+registrationCode,82,1210);
-    ctx.fillStyle='#f2eee6';ctx.font='700 22px Manrope, sans-serif';ctx.fillText('RECODE YOUR FUTURE.',82,1280);
+    else{ctx.fillStyle=palette.accent;ctx.beginPath();ctx.arc(790,440,235,0,Math.PI*2);ctx.fill();ctx.fillStyle=palette.text;ctx.font='800 250px Manrope, sans-serif';ctx.fillText('R',700,530);}
+    ctx.fillStyle=palette.accent;ctx.font='500 20px monospace';ctx.fillText('I’M SHOWING UP FOR',82,720);
+    ctx.fillStyle=palette.text;ctx.font='800 78px Manrope, sans-serif';const words=form.full_name.trim().split(' ');let line='',y=830;for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>800){ctx.fillText(line,82,y);line=word;y+=90;}else line=test;}if(line)ctx.fillText(line,82,y);
+    ctx.fillStyle=palette.muted;ctx.font='500 28px Manrope, sans-serif';ctx.fillText('A day to learn, build and become.',82,1035);
+    ctx.fillStyle=palette.accent;ctx.font='500 24px monospace';ctx.fillText('11 DECEMBER 2026  ·  9:00 AM WAT',82,1160);
+    ctx.fillStyle=palette.muted;ctx.font='500 18px monospace';ctx.fillText('REGISTRATION '+registrationCode,82,1210);
+    ctx.fillStyle=palette.text;ctx.font='700 22px Manrope, sans-serif';ctx.fillText('RECODE YOUR FUTURE.',82,1280);
     canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='recode-i-will-attend.png';a.click();URL.revokeObjectURL(url);},'image/png');
   }
   return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your application has been received and is awaiting organiser confirmation.':'Tell us a little about yourself. Your next chapter starts with one step.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
