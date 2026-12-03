@@ -55,6 +55,7 @@ function App() {
 
   const eventDate = useMemo(() => new Date(eventInfo?.starts_at ?? '2026-12-11T09:00:00+01:00'), [eventInfo]);
   const dateLabel = new Intl.DateTimeFormat('en-NG', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Africa/Lagos' }).format(eventDate);
+  const openRegistration = () => { if (eventInfo && !eventInfo.registration_open) { setNotice('Registration is currently closed.'); return; } setRegisterOpen(true); };
   if (window.location.pathname.startsWith('/pass/')) return <Suspense fallback={<div className="public-pass-page">Loading your pass…</div>}><ParticipantPass token={decodeURIComponent(window.location.pathname.split('/')[2] ?? '')}/></Suspense>;
 
   async function handleAdminLogin(e: FormEvent) {
@@ -86,7 +87,7 @@ function App() {
         <a href="#experience" onClick={() => setMenuOpen(false)}>The experience</a>
         <a href="#tracks" onClick={() => setMenuOpen(false)}>Learning tracks</a>
         <a href="#schedule" onClick={() => setMenuOpen(false)}>Programme</a>
-        <button className="nav-cta" onClick={() => { setRegisterOpen(true); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
+        <button className="nav-cta" onClick={() => { openRegistration(); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
       </nav>
       <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
@@ -98,7 +99,7 @@ function App() {
           <div className="eyebrow"><span className="eyebrow-dot"></span> THE NEXT GENERATION STARTS HERE</div>
           <h1>Don't just<br/><em>learn</em> tech.<br/><span>Recode</span> your future.</h1>
           <p className="hero-intro">A hands-on bootcamp for curious minds ready to turn ideas into real-world skills. Find your people, build something meaningful, and take your next step.</p>
-          <div className="hero-actions"><button className="button button-light" onClick={() => setRegisterOpen(true)}>I'm in <ArrowUpRight size={18}/></button><a className="text-link" href="#experience">Explore the experience <ArrowDown size={15}/></a></div>
+          <div className="hero-actions"><button className="button button-light" onClick={openRegistration}>I'm in <ArrowUpRight size={18}/></button><a className="text-link" href="#experience">Explore the experience <ArrowDown size={15}/></a></div>
           <div className="hero-meta"><span><CalendarDays size={15}/>{dateLabel}</span><span><MapPin size={15}/>{eventInfo?.venue || 'Venue details coming soon'}</span></div>
         </div>
         <div className="hero-art" aria-label="Abstract 3D creative technology artwork">
