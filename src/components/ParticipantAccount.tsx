@@ -101,7 +101,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
     photoBlob=data??null;
    }
    let flyerPartners:RecodeFlyerPartner[]=[];
-   if(supabase){const {data:eventRow}=await supabase.from('recode_events').select('id').eq('slug','recode-1-0').maybeSingle();if(eventRow?.id){const {data:partnerRows}=await supabase.from('recode_partners').select('name,sponsor_tier,logo_path').eq('event_id',eventRow.id).eq('published',true).eq('show_on_flyer',true).order('sort_order').limit(3);flyerPartners=(partnerRows??[]).map(partner=>({name:partner.name,sponsorTier:partner.sponsor_tier,logoUrl:partner.logo_path?supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null}));}}
+   if(supabase){const {data:eventRow}=await supabase.from('recode_events').select('id').eq('slug','recode-1-0').maybeSingle();if(eventRow?.id){const {data:partnerRows}=await supabase.from('recode_partners').select('name,sponsor_tier,logo_path').eq('event_id',eventRow.id).eq('published',true).eq('show_on_flyer',true).order('sort_order').limit(3);const partnerStorage=supabase.storage;flyerPartners=(partnerRows??[]).map(partner=>({name:partner.name,sponsorTier:partner.sponsor_tier,logoUrl:partner.logo_path?partnerStorage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null}));}}
    const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners});
    if(active)setFlyer(blob);
   })().catch(()=>{if(active)setNotice('Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
