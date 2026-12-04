@@ -1,12 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck, Handshake, ExternalLink, Share2 } from 'lucide-react';
 import { supabase } from './lib/supabase';
-import { createRecodeFlyerBlob } from './lib/recodeFlyer';
+import { createRecodeFlyerBlob, type RecodeFlyerPartner } from './lib/recodeFlyer';
+import SocialMediaIcons from './components/SocialMediaIcons';
 const AdminWorkspace = lazy(() => import('./components/AdminWorkspace'));
 const ParticipantAccount = lazy(() => import('./components/ParticipantAccount'));
 
 type Skill = { id: string; name: string; category?: string };
-type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean; flyer_theme?: string | null };
+type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean; flyer_theme?: string | null; social_links?: Record<string,string|null> | null };
 type ProgrammeItem = { id:string; title:string; description:string|null; starts_at:string|null; ends_at:string|null; location:string|null };
 type Speaker = { id:string; full_name:string; title:string|null; bio:string|null; photo_path:string|null };
 type EventMedia = { id:string; title:string; alt_text:string; description:string|null; image_path:string; sort_order:number };
@@ -33,6 +34,7 @@ function App() {
   const [speakers,setSpeakers]=useState<Speaker[]>([]);
   const [eventMedia,setEventMedia]=useState<EventMedia[]>([]);
   const [partners,setPartners]=useState<Partner[]>([]);
+  const [socialLinks,setSocialLinks]=useState<Record<string,string|null>>({});
   const [notice, setNotice] = useState('');
   const [adminEmail, setAdminEmail] = useState('okonkwonath1@gmail.com');
   const [adminPassword, setAdminPassword] = useState('');
@@ -48,7 +50,7 @@ function App() {
     const client = supabase;
     let alive = true;
     Promise.all([
-      supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open,flyer_theme').eq('slug','recode-1-0').maybeSingle(),
+      supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open,flyer_theme,social_links').eq('slug','recode-1-0').maybeSingle(),
       supabase.from('recode_skill_options').select('id,name,category').eq('active',true).order('sort_order'),
       supabase.from('recode_programme_items').select('id,title,description,starts_at,ends_at,location').eq('published',true).order('sort_order'),
       supabase.from('recode_speakers').select('id,full_name,title,bio,photo_path').eq('published',true).order('sort_order'),
@@ -56,6 +58,7 @@ function App() {
       if (!alive) return;
       if (eventResult.data) {
         setEventInfo(eventResult.data as EventInfo);
+        setSocialLinks(eventResult.data.social_links ?? {});
         const { data: mediaData } = await client.from('recode_event_media').select('id,title,alt_text,description,image_path,sort_order').eq('event_id', eventResult.data.id).eq('published', true).order('sort_order');
         if (alive && mediaData) setEventMedia(mediaData as EventMedia[]);
         const { data: partnerData } = await client.from('recode_partners').select('id,name,partner_type,tagline,description,logo_path,website_url,learning_url,referral_label,sponsor_tier,show_on_site,show_on_flyer,published,sort_order').eq('event_id', eventResult.data.id).eq('published', true).or('show_on_site.eq.true,show_on_flyer.eq.true').order('sort_order');
