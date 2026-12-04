@@ -27,7 +27,7 @@ export async function createRecodeFlyerBlob({fullName,venue='Mass Comm Departmen
  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas is not available.');
  const logo=await imageFrom('/cot-family-logo.png');
  const start=new Date(startsAt),end=new Date(start);end.setDate(end.getDate()+2);
- const day=n=>new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(n);
+ const day=(n:Date)=>new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(n);
  const month=new Intl.DateTimeFormat('en-NG',{month:'long',year:'numeric',timeZone:'Africa/Lagos'}).format(start).toUpperCase();
  const dates=day(start)+' — '+day(end)+' '+month;
  const base=ctx.createLinearGradient(0,0,W,H);base.addColorStop(0,C.deep);base.addColorStop(.48,C.orange);base.addColorStop(1,'#ff9c59');ctx.fillStyle=base;ctx.fillRect(0,0,W,H);
