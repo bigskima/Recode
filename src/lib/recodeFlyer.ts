@@ -64,6 +64,7 @@ export async function createRecodeFlyerBlob({
  if(!ctx)throw new Error('Canvas is not available in this browser.');
 
  const {orange,orangeDeep,amber,ink,inkSoft,paper,cream,muted}=PALETTE;
+ const siteLogo=await loadFlyerImage('/cot-family-logo.png');
  const start=new Date(startsAt),end=new Date(start);end.setDate(end.getDate()+2);
  const dateDay=(d:Date)=>new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(d);
  const monthYear=new Intl.DateTimeFormat('en-NG',{month:'long',year:'numeric',timeZone:'Africa/Lagos'}).format(start).toUpperCase();
@@ -85,18 +86,13 @@ export async function createRecodeFlyerBlob({
 
  // Border and editorial header.
  ctx.strokeStyle='rgba(255,247,237,.68)';ctx.lineWidth=2;roundedRect(ctx,24,24,1032,1302,26);ctx.stroke();
- ctx.fillStyle=paper;ctx.font='900 17px Manrope,Arial,sans-serif';ctx.fillText('LIFE OF FAITH',70,91);
- ctx.fillStyle='rgba(255,247,237,.78)';ctx.font='800 11px Manrope,Arial,sans-serif';ctx.fillText('CAMPUS FELLOWSHIP  ·  UNIZIK',72,116);
- if(hostLogo){
-  try{
-   const logo=await createImageBitmap(hostLogo);
-   roundedRect(ctx,868,56,140,92,17);ctx.fillStyle=paper;ctx.fill();
-   const scale=Math.min(116/logo.width,68/logo.height),w=logo.width*scale,h=logo.height*scale;
-   ctx.drawImage(logo,880+(116-w)/2,68+(68-h)/2,w,h);logo.close();
-  }catch{/* The text host identity remains visible if the optional logo cannot be read. */}
- }
- ctx.textAlign='right';ctx.fillStyle=paper;ctx.font='900 28px Manrope,Arial,sans-serif';ctx.fillText('RECODE',1007,198);
- ctx.fillStyle='rgba(255,247,237,.78)';ctx.font='800 11px Manrope,Arial,sans-serif';ctx.fillText('1.0  /  UNIZIK',1007,220);
+ // Use the exact Life Faith logo already served by the website as the primary flyer mark.
+ roundedRect(ctx,68,51,96,96,18);ctx.fillStyle=paper;ctx.fill();
+ if(siteLogo)ctx.drawImage(siteLogo,74,57,84,84);
+ ctx.fillStyle=paper;ctx.font='900 19px Manrope,Arial,sans-serif';ctx.fillText('LIFE OF FAITH',180,91);
+ ctx.fillStyle='rgba(255,247,237,.82)';ctx.font='800 11px Manrope,Arial,sans-serif';ctx.fillText('CAMPUS FELLOWSHIP  ·  UNIZIK',181,116);
+ ctx.textAlign='right';ctx.fillStyle=paper;ctx.font='900 28px Manrope,Arial,sans-serif';ctx.fillText('RECODE',1008,87);
+ ctx.fillStyle='rgba(255,247,237,.78)';ctx.font='800 11px Manrope,Arial,sans-serif';ctx.fillText('1.0  /  UNIZIK',1008,111);
  ctx.textAlign='left';
  ctx.strokeStyle='rgba(255,247,237,.52)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(70,164);ctx.lineTo(1010,164);ctx.stroke();
 
