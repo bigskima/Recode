@@ -271,13 +271,13 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
          {scanMessage&&<div className={scanError?'account-inline-error':'account-attendance-confirm'}>{scanError?null:<CheckCircle2 size={16}/>} {scanMessage}</div>}
         </div>
         <div className="account-pass-meta"><strong>{account.registration_code}</strong><span>Keep this registration code for reference</span></div>
-       </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your event pass is ready.</strong><span>We’ll keep your registration and skill preferences here.</span></div>}
+       </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your registration is saved.</strong><span>We’ll keep your registration and skill preferences here.</span></div>}
        {checkedIn&&account.attendance&&<div className="account-attendance-confirm"><CheckCircle2 size={16}/> Checked in {new Date(account.attendance.checked_in_at).toLocaleString('en-NG',{timeZone:account.event.timezone||'Africa/Lagos'})}</div>}
       </article>
       <article className="account-panel account-flyer-panel">
        <div className="account-panel-title"><span><Sparkles size={17}/> Share your RECODE moment</span><span className="account-free-label">YOUR PERSONAL FLYER</span></div>
        <div className="account-flyer-preview"><div>RECODE <small>1.0</small></div><strong>COUNT ME<br/><em>IN.</em></strong><span>{account.full_name}</span><small>11–13 DECEMBER 2026 · UNIZIK</small></div>
-       <p>Share your personalised “Count Me In” event pass directly to your favourite social apps. No need to save the image first on supported phones.</p>
+       <p>Share your personalised “Count Me In” event flyer directly to your favourite social apps. No need to save the image first on supported phones.</p>
        <div className="account-flyer-actions">
         <button className="button button-dark" disabled={!flyer||flyerBusy} onClick={()=>void shareFlyer()}>{flyerBusy?<RefreshCw className="spin"/>:<Share2 size={16}/>} Share flyer</button>
         <button className="export-btn" disabled={!flyer||flyerBusy} onClick={downloadFlyer}><Download size={15}/> Download</button>
