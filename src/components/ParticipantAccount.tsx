@@ -44,12 +44,12 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  const videoRef=useRef<HTMLVideoElement|null>(null);
 
  const loadAccount=useCallback(async()=>{
-  if(!supabase){setLoading(false);setError('The registration service is unavailable.');return;}
+  if(!supabase){setLoading(false);setError('Registration is temporarily unavailable. Please try again shortly.');return;}
   setLoading(true);setError('');
   const {data,error:accountError}=await supabase.rpc('get_my_recode_account');
   if(accountError||!data?.success){
    setAccount(null);
-   setError(data?.error||'We could not open this registration. Please use the email address you registered with.');
+   setError(data?.error||'We could not find your registration. Please sign in with the email address you used to register.');
    setLoading(false);
    return;
   }
@@ -62,7 +62,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  },[]);
 
  useEffect(()=>{
-  if(!supabase){setLoading(false);setError('The registration service is unavailable.');return;}
+  if(!supabase){setLoading(false);setError('Registration is temporarily unavailable. Please try again shortly.');return;}
   const client = supabase;
   let active=true;
   const initialize=async()=>{
@@ -127,7 +127,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    p_other_skill_ids:otherSkills.filter(id=>id!==primarySkill)
   });
   setSaving(false);
-  if(saveError||!data?.success){setNotice(data?.error||'Your preferences could not be saved. Please try again.');return;}
+  if(saveError||!data?.success){setNotice(data?.error||'Your skill choices could not be saved. Please try again.');return;}
   await loadAccount();
   setNotice('Your skill choices have been updated.');
  };
@@ -139,7 +139,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   const {data,error}=await supabase.rpc('checkin_my_recode_attendance',{p_qr_token:qrToken});
   setScanBusy(false);
   if(error||!data?.success){
-   setScanError(true);setScanMessage(data?.error||error?.message||'We could not validate your registration. Please try again.');
+   setScanError(true);setScanMessage(data?.error||error?.message||'We could not check you in. Please try again.');
    return;
   }
   setScanMessage(data.already_checked_in?`Your Day ${data.day_number} attendance was already recorded.`:`Your Day ${data.day_number} attendance has been recorded successfully.`);
