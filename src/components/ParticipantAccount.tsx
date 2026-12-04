@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowLeft, CalendarDays, Check, CheckCircle2, Clock3, Download, LogOut, Mail, MapPin, RefreshCw, Share2, ShieldCheck, Sparkles, UserRound, WalletCards } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -95,7 +95,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   return()=>{active=false;};
  },[account]);
 
- const requestAccess=async(e:React.FormEvent)=>{
+ const requestAccess=async(e:FormEvent)=>{
   e.preventDefault();
   if(!supabase)return;
   const value=email.trim().toLowerCase();
