@@ -19,7 +19,8 @@ export async function createRecodeFlyerBlob({fullName,venue='UNIZIK · AWKA',sta
  ctx.fillStyle=orange;ctx.font='700 23px Manrope,Arial,sans-serif';ctx.fillText('1.0',355,112);
  ctx.fillStyle=muted;ctx.font='600 16px Manrope,Arial,sans-serif';ctx.fillText('LIFE OF FAITH CAMPUS FELLOWSHIP',166,151);
  ctx.fillStyle=orange;ctx.font='700 16px Manrope,Arial,sans-serif';ctx.fillText('UNIZIK  /  LOFCAF',166,181);
- try{const response=await fetch('/cot-family-logo.png');if(response.ok){const logo=await createImageBitmap(await response.blob());ctx.drawImage(logo,88,76,62,62);logo.close();}}catch{}\n ctx.strokeStyle='rgba(242,238,230,.2)';ctx.beginPath();ctx.moveTo(90,220);ctx.lineTo(990,220);ctx.stroke();
+ try{const response=await fetch('/cot-family-logo.png');if(response.ok){const logo=await createImageBitmap(await response.blob());ctx.drawImage(logo,88,76,62,62);logo.close();}}catch{}
+ ctx.strokeStyle='rgba(242,238,230,.2)';ctx.beginPath();ctx.moveTo(90,220);ctx.lineTo(990,220);ctx.stroke();
  ctx.fillStyle=muted;ctx.font='700 17px Manrope,Arial,sans-serif';ctx.fillText('A NEW SKILL. A NEW POSSIBILITY.',90,290);
  ctx.fillStyle=paper;ctx.font='900 116px Manrope,Arial,sans-serif';ctx.fillText('COUNT ME',82,444);
  ctx.fillStyle=orange;ctx.font='900 154px Manrope,Arial,sans-serif';ctx.fillText('IN.',82,606);
