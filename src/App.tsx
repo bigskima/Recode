@@ -26,7 +26,7 @@ function useCountdown(target: string) {
 function App() {
   const isAdminRoute = window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [registerOpen, setRegisterOpen] = useState(false);
+  const [registerOpen, setRegisterOpen] = useState(() => new URLSearchParams(window.location.search).get('register') === '1');
   const [adminOpen, setAdminOpen] = useState(window.location.pathname.startsWith('/admin'));
   const [eventInfo, setEventInfo] = useState<EventInfo | null>(null);
   const [skills, setSkills] = useState<Skill[]>(fallbackSkills.map((name, i) => ({ id: String(i), name })));
@@ -372,7 +372,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
     });
     setBusy(false);
     if(error||!data?.success){onNotice(data?.error||error?.message||'Registration could not be completed. Please try again.');return;}
-    setRegistrationCode(data.registration_code||'');setDone(true);
+    setRegistrationCode(data.registration_code||'');setDone(true);window.location.assign('/my-registration');
   }
   useEffect(()=>{
     if(!done)return;
