@@ -29,7 +29,8 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  const [loading,setLoading]=useState(true);
  const [sending,setSending]=useState(false);
  const [saving,setSaving]=useState(false);
- const [linkSent,setLinkSent]=useState(false);\n const [password,setPassword]=useState('');
+ const [linkSent,setLinkSent]=useState(false);
+ const [password,setPassword]=useState('');
  const [notice,setNotice]=useState('');
  const [error,setError]=useState('');
  const [primarySkill,setPrimarySkill]=useState('');
