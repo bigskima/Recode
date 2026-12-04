@@ -57,6 +57,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
 
  useEffect(()=>{
   if(!supabase){setLoading(false);setError('The registration service is unavailable.');return;}
+  const client = supabase;
   let active=true;
   const initialize=async()=>{
    const {data:{session}}=await client.auth.getSession();
