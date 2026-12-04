@@ -334,7 +334,8 @@ function RegistrationModal({skills,eventInfo,onClose,onNotice}:{skills:Skill[];e
   async function submit(e:FormEvent) {
     e.preventDefault();
     if(!supabase){onNotice('The registration service is being connected. Please check back shortly.');return;}
-    if(!photo){onNotice('Please add your profile photo. It will appear in full on your personalised event pass.');return;}\n    if(form.password.length<8){onNotice('Choose a password with at least 8 characters.');return;}
+    if(!photo){onNotice('Please add your profile photo. It will appear in full on your personalised event pass.');return;}
+    if(form.password.length<8){onNotice('Choose a password with at least 8 characters.');return;}
     setBusy(true);
     const {data:accountData,error:accountError}=await supabase.functions.invoke('recode-register-account',{body:{email:form.email,password:form.password}});
     if(accountError||!accountData?.success){setBusy(false);onNotice(accountData?.error||'Your account could not be created. Please try again.');return;}
