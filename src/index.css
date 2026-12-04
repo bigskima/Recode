@@ -635,3 +635,13 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  .partner-directory-float-track{animation:none!important}
  .partner-float-mark,.partner-directory-card{transition:none!important}
 }
+
+
+/* Contrast repair: the contact/community section sits on charcoal like the rest of the page. */
+.contact-section .contact-grid>div:first-child>p{color:#d6cfc3!important}
+.contact-section .contact-details{border-top-color:rgba(242,238,230,.2)}
+.contact-section .contact-details span{color:#ff9a61!important}
+.contact-section .contact-details strong{color:#f2eee6!important}
+.contact-section .contact-details a{color:#ff9a61!important}
+.contact-section .contact-details a:hover{color:#ffd1b5!important}
+.contact-section .contact-grid>div:first-child .button-dark{color:#191916!important}
