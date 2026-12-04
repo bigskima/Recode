@@ -192,3 +192,120 @@ html,body{background:#191916;color:#f2eee6}
 .participant-detail-grid small,.participant-expectations small{color:#ed6b2e!important}
 .participant-expectations{border-color:rgba(242,238,230,.16)}
 .participant-expectations p{color:#d6cfc3!important}
+
+
+/* Participant accounts, event-day check-in and management overview. */
+.participant-account-page{min-height:100vh;background:#191916;color:#f2eee6;padding:0 22px 34px}
+.account-topbar{max-width:1120px;height:72px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(237,107,46,.28)}
+.account-back,.account-signout{display:inline-flex;align-items:center;gap:9px;color:#f2eee6;text-decoration:none;background:none;border:0;font-size:12px;font-weight:700}
+.account-back:hover,.account-signout:hover{color:#ed6b2e}
+.account-shell{width:min(1040px,100%);margin:0 auto;padding:38px 0 65px}
+.account-auth-card{width:min(560px,100%);margin:42px auto;background:#24231f;border:1px solid rgba(237,107,46,.34);border-radius:22px;padding:42px;box-shadow:0 25px 80px #0006}
+.account-brand-mark{font:900 66px/1 'Manrope';letter-spacing:-6px;color:#f2eee6;margin-bottom:25px}
+.account-brand-mark span{color:#ed6b2e}
+.account-auth-card h1,.account-heading h1{font:800 clamp(42px,6vw,66px)/1.02 'Manrope';letter-spacing:-.06em;color:#f2eee6;margin:18px 0}
+.account-auth-card h1 em,.account-heading h1 em{font-family:Georgia,serif;font-weight:400;color:#ed6b2e}
+.account-intro,.account-heading p{font-size:13px;line-height:1.8;color:#d6cfc3;max-width:570px}
+.account-login-form{display:flex;flex-direction:column;gap:15px;margin-top:28px}
+.account-login-form label,.account-primary-select{display:flex;flex-direction:column;gap:8px;font-size:11px;font-weight:700;color:#f2eee6}
+.account-login-form input,.account-primary-select select,.account-interest-chip{border:1px solid rgba(242,238,230,.2);background:#191916;color:#f2eee6;border-radius:9px;padding:13px;font:12px 'DM Sans'}
+.account-login-form input:focus,.account-primary-select select:focus{outline:2px solid #ed6b2e;outline-offset:2px}
+.account-link-sent,.account-footnote{display:flex;align-items:center;gap:9px;color:#d6cfc3;font-size:11px;line-height:1.6}
+.account-link-sent svg,.account-footnote svg{color:#ed6b2e;flex:none}
+.account-loading{display:flex;justify-content:center;align-items:center;gap:10px;padding:25px;color:#d6cfc3}
+.account-inline-error{background:rgba(185,80,60,.12);border:1px solid rgba(185,80,60,.45);color:#f4c2b7;padding:13px 15px;border-radius:10px;font-size:12px;line-height:1.6}
+.account-inline-error button{margin-left:10px;background:none;border:0;color:#ed6b2e;text-decoration:underline}
+.account-notice{margin:14px 0;background:rgba(237,107,46,.1);border:1px solid rgba(237,107,46,.35);border-radius:10px;color:#f2eee6;padding:13px 15px;font-size:12px;line-height:1.6}
+.account-footnote{margin-top:25px;align-items:flex-start}
+.account-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:12px 0 28px}
+.account-heading h1{margin-bottom:7px}
+.account-status,.account-checked-label,.account-notchecked-label,.account-free-label,.account-optional{font:700 9px 'DM Mono';letter-spacing:1px;color:#ed6b2e;border:1px solid rgba(237,107,46,.35);background:rgba(237,107,46,.1);padding:8px 10px;border-radius:999px;white-space:nowrap}
+.account-overview-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:15px;margin-bottom:15px}
+.account-panel{background:#24231f;color:#f2eee6;border:1px solid rgba(237,107,46,.25);border-radius:16px;padding:23px;min-width:0}
+.account-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.account-panel-title>span:first-child{display:inline-flex;align-items:center;gap:8px;font:700 12px 'Manrope';color:#f2eee6}
+.account-panel-title svg{color:#ed6b2e}
+.account-code{font:700 10px 'DM Mono';color:#ed6b2e}
+.account-registration-panel h2,.account-event-panel h2{font:700 23px 'Manrope';letter-spacing:-.04em;color:#f2eee6;margin:0 0 18px}
+.account-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 18px}
+.account-detail-grid>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.account-detail-grid small{font:700 8px 'DM Mono';letter-spacing:1px;color:#ed6b2e}
+.account-detail-grid strong{font:600 11px 'DM Sans';line-height:1.5;color:#f2eee6;overflow-wrap:anywhere}
+.account-event-meta{display:flex;align-items:flex-start;gap:11px;margin:15px 0;color:#f2eee6;font-size:12px;line-height:1.5}
+.account-event-meta>svg{color:#ed6b2e;flex:none;margin-top:2px}
+.account-event-meta span{display:flex;flex-direction:column;gap:4px}
+.account-event-meta small{font-size:10px;color:#c9c4b8}
+.account-preferences-panel{margin-bottom:15px}
+.account-preferences-panel>p,.account-pass-panel>p,.account-flyer-panel>p,.account-attendance-panel p{font-size:11px;line-height:1.7;color:#d6cfc3;margin:0 0 17px}
+.account-primary-select{max-width:500px;margin:18px 0}
+.account-interest-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.account-interest-chip{display:inline-flex;align-items:center;gap:6px;font-size:10px;padding:9px 12px;border:1px solid rgba(242,238,230,.2);background:#191916;color:#f2eee6;border-radius:999px}
+.account-interest-chip.selected{background:#ed6b2e;color:#191916;border-color:#ed6b2e}
+.account-lower-grid{align-items:stretch}
+.account-pass-panel,.account-flyer-panel{display:flex;flex-direction:column}
+.account-qr{display:flex;justify-content:center;background:#f2eee6;border-radius:12px;padding:16px;margin:5px auto 16px}
+.account-qr svg{max-width:100%;height:auto}
+.account-pass-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:13px;border-top:1px solid rgba(242,238,230,.14);margin-top:auto;font:700 10px 'DM Mono'}
+.account-pass-meta strong{color:#ed6b2e}
+.account-pass-meta a{color:#f2eee6;text-decoration:none}
+.account-pending-pass{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;padding:30px 15px;color:#d6cfc3}
+.account-pending-pass svg{color:#ed6b2e}
+.account-pending-pass strong{font-size:12px;color:#f2eee6}
+.account-pending-pass span{font-size:10px}
+.account-attendance-confirm{display:flex;align-items:center;gap:8px;background:rgba(237,107,46,.1);color:#f2eee6;padding:10px 12px;border-radius:8px;font-size:10px;margin-top:14px}
+.account-attendance-confirm svg{color:#ed6b2e}
+.account-flyer-preview{padding:24px;border:1px solid rgba(237,107,46,.44);border-radius:13px;background:radial-gradient(circle at 80% 15%,rgba(237,107,46,.2),transparent 40%),#191916;display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.account-flyer-preview>div{font:800 15px 'Manrope';letter-spacing:1px}
+.account-flyer-preview>div small{color:#ed6b2e}
+.account-flyer-preview>b,.account-flyer-preview>strong{font:900 clamp(29px,4vw,45px)/1 'Manrope';letter-spacing:-.05em;color:#f2eee6;margin:12px 0}
+.account-flyer-preview>strong em,.account-flyer-preview>b em{font-style:normal;color:#ed6b2e}
+.account-flyer-preview>span{font:700 11px 'Manrope';color:#f2eee6}
+.account-flyer-preview>small{font:700 8px 'DM Mono';letter-spacing:1px;color:#c9c4b8}
+.account-flyer-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto}
+.account-attendance-panel{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.account-attendance-panel p{margin:0;max-width:760px}
+.account-footer{width:min(1040px,100%);margin:auto;border-top:1px solid rgba(237,107,46,.25);padding:18px 0;color:#f2eee6;font:700 10px 'DM Mono';letter-spacing:1px;display:flex;justify-content:space-between;gap:10px}
+.account-footer span{color:#c9c4b8;font-size:9px}
+.registration-success-panel{align-items:center;text-align:center}
+.registration-success-flyer{width:min(400px,100%);margin:14px auto 20px;padding:22px;text-align:left;border:1px solid rgba(237,107,46,.5);border-radius:13px;background:radial-gradient(circle at 85% 0,rgba(237,107,46,.22),transparent 45%),#191916;display:flex;flex-direction:column;gap:7px}
+.registration-success-flyer>strong{font:800 15px 'Manrope';color:#f2eee6}
+.registration-success-flyer>strong span{color:#ed6b2e}
+.registration-success-flyer>b{font:900 43px/1 'Manrope';letter-spacing:-.05em;color:#f2eee6;margin:10px 0}
+.registration-success-flyer>b em{font-style:normal;color:#ed6b2e}
+.registration-success-flyer>small{font:700 8px 'DM Mono';color:#c9c4b8;letter-spacing:1px}
+.registration-success-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
+.registration-success-actions button{min-width:145px}
+
+.admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.management-overview{display:flex;flex-direction:column;gap:15px}
+.overview-columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.pipeline-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(242,238,230,.12);font-size:11px;color:#d6cfc3}
+.pipeline-row strong{color:#f2eee6;font:700 14px 'Manrope'}
+.overview-interest-row{display:grid;grid-template-columns:25px 1fr 35px;align-items:center;gap:10px;margin:14px 0}
+.overview-interest-row>span{font:10px 'DM Mono';color:#ed6b2e}
+.overview-interest-row>div strong{font:600 10px 'Manrope';color:#f2eee6}
+.overview-interest-row>b{text-align:right;font:700 12px 'Manrope';color:#f2eee6}
+.overview-interest-track{height:5px;margin-top:6px;background:rgba(242,238,230,.12);border-radius:99px;overflow:hidden}
+.overview-interest-track i{display:block;height:100%;background:#ed6b2e;border-radius:99px}
+.overview-attendance{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.overview-attendance h2{font:700 22px 'Manrope';margin:8px 0;color:#f2eee6}
+.overview-attendance p{font-size:11px;line-height:1.7;color:#d6cfc3;margin:0}
+.registration-status-filter{max-width:180px;background:#191916;color:#f2eee6;border:1px solid rgba(237,107,46,.35);padding:10px;font-size:10px;border-radius:8px}
+.attendance-tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.checkin-box,.manual-checkin-box{background:#24231f;border:1px solid rgba(237,107,46,.24);border-radius:13px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.checkin-box h3,.manual-checkin-box h3,.walkin-registration-box h3{display:flex;align-items:center;gap:9px;font:700 14px 'Manrope';color:#f2eee6;margin:0}
+.checkin-box>p,.manual-checkin-box>p,.walkin-registration-box p{font-size:10px;line-height:1.6;color:#d6cfc3;margin:0}
+.manual-checkin-box input,.walkin-form input,.walkin-form select{width:100%;background:#191916;color:#f2eee6;border:1px solid rgba(242,238,230,.2);border-radius:8px;padding:11px;font:11px 'DM Sans'}
+.manual-checkin-results{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto}
+.manual-checkin-result{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;background:#191916;border:1px solid rgba(242,238,230,.12);border-radius:9px}
+.manual-checkin-result>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.manual-checkin-result strong{font:700 11px 'Manrope';color:#f2eee6}
+.manual-checkin-result small{font-size:9px;color:#c9c4b8;overflow-wrap:anywhere}
+.walkin-registration-box{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;padding:20px;margin-bottom:20px;background:#24231f;border:1px solid rgba(237,107,46,.3);border-radius:13px}
+.walkin-registration-box h3{margin:9px 0}
+.walkin-form{display:flex;flex-direction:column;gap:13px}
+.walkin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.walkin-form label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:#f2eee6;font-weight:700}
+.admin-tabs{scrollbar-width:thin}
+@media(max-width:900px){.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.overview-columns{grid-template-columns:1fr}.walkin-registration-box{grid-template-columns:1fr}}
+@media(max-width:650px){.participant-account-page{padding:0 14px 24px}.account-auth-card{padding:28px 20px;margin:24px auto}.account-shell{padding:25px 0 40px}.account-heading{align-items:flex-start;flex-direction:column}.account-heading h1{font-size:48px}.account-overview-grid,.attendance-tools-grid{grid-template-columns:1fr}.account-detail-grid{grid-template-columns:1fr 1fr;gap:14px 10px}.account-panel{padding:18px}.account-footer{flex-direction:column}.account-attendance-panel,.overview-attendance{align-items:flex-start;flex-direction:column}.account-panel-title{align-items:flex-start;flex-direction:column}.account-interest-chips{gap:6px}.registration-success-flyer{padding:19px}.registration-success-flyer>b{font-size:37px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.walkin-form-grid{grid-template-columns:1fr}.manual-checkin-result{align-items:flex-start;flex-direction:column}.registration-status-filter{max-width:100%}}
