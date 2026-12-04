@@ -309,3 +309,31 @@ html,body{background:#191916;color:#f2eee6}
 .admin-tabs{scrollbar-width:thin}
 @media(max-width:900px){.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.overview-columns{grid-template-columns:1fr}.walkin-registration-box{grid-template-columns:1fr}}
 @media(max-width:650px){.participant-account-page{padding:0 14px 24px}.account-auth-card{padding:28px 20px;margin:24px auto}.account-shell{padding:25px 0 40px}.account-heading{align-items:flex-start;flex-direction:column}.account-heading h1{font-size:48px}.account-overview-grid,.attendance-tools-grid{grid-template-columns:1fr}.account-detail-grid{grid-template-columns:1fr 1fr;gap:14px 10px}.account-panel{padding:18px}.account-footer{flex-direction:column}.account-attendance-panel,.overview-attendance{align-items:flex-start;flex-direction:column}.account-panel-title{align-items:flex-start;flex-direction:column}.account-interest-chips{gap:6px}.registration-success-flyer{padding:19px}.registration-success-flyer>b{font-size:37px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.walkin-form-grid{grid-template-columns:1fr}.manual-checkin-result{align-items:flex-start;flex-direction:column}.registration-status-filter{max-width:100%}}
+
+/* Fix the event information ticket dimensions and mobile overflow. */
+.schedule-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;min-width:0}
+.schedule-layout>div,.event-ticket{min-width:0;max-width:100%}
+.event-ticket{width:100%;padding:26px 28px;overflow:hidden}
+.ticket-date{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:clamp(70px,8vw,105px);line-height:.9;letter-spacing:-6px;margin:24px 0 28px;min-height:0}
+.ticket-date span{font-size:13px;letter-spacing:2px;margin:0}
+.ticket-bottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-width:0}
+.ticket-bottom div{min-width:0}
+.ticket-bottom strong{overflow-wrap:anywhere;word-break:normal;line-height:1.5}
+.ticket-barcode{max-width:100%;overflow:hidden}
+.photo-upload-wrap{display:flex;flex-direction:column;gap:10px}
+.photo-upload-preview{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid rgba(237,107,46,.3);border-radius:9px;background:#24231f}
+.photo-upload-preview img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #ed6b2e}
+.photo-upload-preview span{font-size:10px;line-height:1.5;color:#d6cfc3;flex:1}
+.photo-upload-preview button{border:0;background:none;color:#ed6b2e;font-size:10px;font-weight:700}
+@media(max-width:700px){
+ .schedule-layout{grid-template-columns:minmax(0,1fr);gap:28px}
+ .schedule-layout>div{width:100%;min-width:0}
+ .event-ticket{width:100%;padding:22px 18px;box-shadow:6px 6px 0 rgba(237,107,46,.16)}
+ .ticket-date{font-size:clamp(64px,18vw,84px);letter-spacing:-4px;gap:8px;margin:20px 0 24px}
+ .ticket-date span{font-size:12px;letter-spacing:1.5px}
+ .ticket-bottom{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:17px}
+ .ticket-bottom strong{font-size:12px;max-width:100%}
+ .ticket-barcode{font-size:19px;letter-spacing:2px;margin-top:20px}
+ .photo-upload-preview{align-items:flex-start;flex-wrap:wrap}
+ .photo-upload-preview span{min-width:calc(100% - 85px)}
+}
