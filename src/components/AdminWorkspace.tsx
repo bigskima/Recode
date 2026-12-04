@@ -15,7 +15,7 @@ type AttendanceRow={participant_id:string;event_day_id:string;checked_in_at:stri
 type TestAttendanceRow={participant_id:string;event_day_id:string;checked_in_at:string;checkin_method:string};
 type EventDay={id:string;day_number:number;label:string;event_date:string;qr_token:string;test_qr_token:string};
 type InterestRow={participant_id:string;skill_id:string};
-type Tab = 'overview'|'registrations'|'interests'|'groups'|'attendance'|'programme'|'media'|'partners'|'social';
+type Tab = 'overview'|'registrations'|'interests'|'groups'|'attendance'|'testqr'|'programme'|'media'|'partners'|'social';
 export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNotice:(s:string)=>void}) {
  const [tab,setTab]=useState<Tab>('overview');
  const [participants,setParticipants]=useState<Participant[]>([]);
