@@ -19,7 +19,7 @@ function statusLabel(status:string){
  if(status==='confirmed')return 'Confirmed';
  if(status==='pending')return 'Registered';
  if(status==='cancelled')return 'Cancelled';
- return 'Registration update needed';
+ return 'Please contact the event team';
 }
 
 export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
@@ -264,7 +264,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
          {scanMessage&&<div className={scanError?'account-inline-error':'account-attendance-confirm'}>{scanError?null:<CheckCircle2 size={16}/>} {scanMessage}</div>}
         </div>
         <div className="account-pass-meta"><strong>{account.registration_code}</strong><span>Keep this code in case the event team needs to find your registration.</span></div>
-       </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your place is saved.</strong><span>We’ll keep your registration and skill preferences here.</span></div>}
+       </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your place is saved.</strong><span>We’ll keep your registration and skill choices here.</span></div>}
        <div className="participant-day-attendance">{(account.attendance_days??[]).map(day=><div className="participant-day-row" key={day.day_number}><div><strong>{day.label}</strong><small>{new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</small></div>{day.checked_in_at?<span className="account-checked-label">Present · {new Date(day.checked_in_at).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',timeZone:account.event.timezone||'Africa/Lagos'})}</span>:<span className="account-notchecked-label">Not recorded</span>}</div>)}</div>
       </article>
       <article className="account-panel account-flyer-panel">
