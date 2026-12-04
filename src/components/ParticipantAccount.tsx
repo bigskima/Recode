@@ -88,11 +88,20 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   let active=true;
   if(!account){setFlyer(null);return;}
   setFlyerBusy(true);
-  void createRecodeFlyerBlob({
-   fullName:account.full_name,
-   venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',
-   startsAt:account.event.starts_at
-  }).then(blob=>{if(active)setFlyer(blob);}).catch(()=>{if(active)setNotice('Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
+  void (async()=>{
+   let photoBlob:Blob|null=null;
+   if(account.photo_path&&supabase){
+    const {data}=await supabase.storage.from('recode-profile-photos').download(account.photo_path);
+    photoBlob=data??null;
+   }
+   const blob=await createRecodeFlyerBlob({
+    fullName:account.full_name,
+    venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',
+    startsAt:account.event.starts_at,
+    photo:photoBlob
+   });
+   if(active)setFlyer(blob);
+  })().catch(()=>{if(active)setNotice('Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
   return()=>{active=false;};
  },[account]);
 
