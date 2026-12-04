@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { BrowserQRCodeReader } from '@zxing/browser';
 import { ArrowLeft, CalendarDays, Camera, Check, CheckCircle2, Clock3, Download, LogOut, Mail, MapPin, RefreshCw, Share2, ShieldCheck, Sparkles, UserRound, WalletCards } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { createRecodeFlyerBlob } from '../lib/recodeFlyer';
+import { createRecodeFlyerBlob, type RecodeFlyerPartner } from '../lib/recodeFlyer';
 
 type SkillOption={id:string;name:string;category?:string};
 type AttendanceDay={day_number:number;label:string;event_date:string;checked_in_at:string|null;checkin_method:string|null};
@@ -100,12 +100,9 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
     const {data}=await supabase.storage.from('recode-profile-photos').download(account.photo_path);
     photoBlob=data??null;
    }
-   const blob=await createRecodeFlyerBlob({
-    fullName:account.full_name,
-    venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',
-    startsAt:account.event.starts_at,
-    photo:photoBlob
-   });
+   let flyerPartners:RecodeFlyerPartner[]=[];
+   if(supabase){const {data:eventRow}=await supabase.from('recode_events').select('id').eq('slug','recode-1-0').maybeSingle();if(eventRow?.id){const {data:partnerRows}=await supabase.from('recode_partners').select('name,sponsor_tier,logo_path').eq('event_id',eventRow.id).eq('published',true).eq('show_on_flyer',true).order('sort_order').limit(3);flyerPartners=(partnerRows??[]).map(partner=>({name:partner.name,sponsorTier:partner.sponsor_tier,logoUrl:partner.logo_path?supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null}));}}
+   const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners});
    if(active)setFlyer(blob);
   })().catch(()=>{if(active)setNotice('Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
   return()=>{active=false;};
@@ -272,7 +269,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
       </article>
       <article className="account-panel account-flyer-panel">
        <div className="account-panel-title"><span><Sparkles size={17}/> Share your RECODE moment</span><span className="account-free-label">YOUR PERSONAL FLYER</span></div>
-       <div className="account-flyer-preview"><div>RECODE <small>1.0</small></div><strong>COUNT ME<br/><em>IN.</em></strong><span>{account.full_name}</span><small>11–13 DECEMBER 2026 · UNIZIK</small></div>
+       <div className="account-flyer-preview"><div className="flyer-preview-brand">RECODE <small>1.0</small><span>LOFCAF · UNIZIK</span></div><div className="flyer-preview-title"><span>THREE DAYS · REAL SKILLS · ALL FREE</span><strong>COUNT ME<br/><em>IN.</em></strong></div><div className="flyer-preview-person"><span>THIS IS MY RECODE MOMENT</span><b>{account.full_name}</b><small>11—13 DECEMBER 2026 · UNIZIK</small></div></div>
        <p>Share your personalised “Count Me In” event flyer directly to your favourite social apps. No need to save the image first on supported phones.</p>
        <div className="account-flyer-actions">
         <button className="button button-dark" disabled={!flyer||flyerBusy} onClick={()=>void shareFlyer()}>{flyerBusy?<RefreshCw className="spin"/>:<Share2 size={16}/>} Share flyer</button>

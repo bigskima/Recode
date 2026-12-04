@@ -11,6 +11,10 @@
     {
       "source": "/my-registration",
       "destination": "/index.html"
+    },
+    {
+      "source": "/partners",
+      "destination": "/index.html"
     }
   ]
 }
