@@ -59,7 +59,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   if(!supabase){setLoading(false);setError('The registration service is unavailable.');return;}
   let active=true;
   const initialize=async()=>{
-   const {data:{session}}=await supabase.auth.getSession();
+   const {data:{session}}=await client.auth.getSession();
    if(!active)return;
    if(session?.user?.email){
     setSignedEmail(session.user.email);
@@ -69,7 +69,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    }
   };
   void initialize();
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
+  const {data:{subscription}}=client.auth.onAuthStateChange((_event,session)=>{
    if(!active)return;
    if(session?.user?.email){
     setSignedEmail(session.user.email);
