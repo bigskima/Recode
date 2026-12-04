@@ -124,3 +124,71 @@
 .brand-colour-note{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border:1px solid rgba(237,107,46,.35);background:#191916;color:#d6cfc3}
 .brand-colour-note strong{color:#ed6b2e}
 @media(max-width:600px){.admin-route-screen{padding:16px}.admin-route-card{padding:25px 20px}}
+
+/* Final RECODE palette: charcoal surfaces with the same original orange accent. */
+:root{font-family:'DM Sans',sans-serif;color:#f2eee6;background:#191916;--ink:#f2eee6;--paper:#191916;--brown:#ed6b2e;--muted:#d6cfc3;--line:rgba(242,238,230,.16)}
+html,body{background:#191916;color:#f2eee6}
+.site-shell{background:#191916;color:#f2eee6}
+.topbar,.nav-links,.nav-links.open{background:#191916!important;color:#f2eee6}
+.topbar .brand,.topbar .nav-links>a,.mobile-menu{color:#f2eee6}
+.topbar .nav-links>a:hover{color:#ed6b2e}
+.nav-cta,.button-dark,.button-light{background:#ed6b2e!important;color:#191916!important}
+.button-light:hover,.button-dark:hover,.nav-cta:hover{background:#f0834d!important}
+.hero,.manifesto-section,.final-cta,.countdown-section,.intro-section,.tracks-section,.schedule-section,.speakers-section,.gallery-section,.partners-section,.contact-section{background:#191916!important;color:#f2eee6}
+.countdown-section h2,.intro-section h2,.tracks-section h2,.schedule-section h2,.speakers-section h2,.gallery-section h2,.partners-section h2,.contact-section h2,.section-head h2,.final-cta h2{color:#f2eee6}
+.countdown-section .count-unit{background:#24231f;border:1px solid rgba(237,107,46,.32);padding:15px}
+.countdown-section .count-unit strong,.countdown-section .count-unit span{color:#f2eee6}
+.countdown-section .count-note,.intro-copy p,.section-head>p,.speakers-heading>p,.gallery-heading p,.partners-heading p,.contact-grid p,.schedule-layout>div>p{color:#d6cfc3}
+.section-kicker,.programme-row>span,.programme-row time,.ticket-date span{color:#ed6b2e}
+.tracks-section .tracks-foot>span{color:#d6cfc3}
+.track-grid .track-card{color:#f2eee6;border-color:rgba(242,238,230,.18)}
+.track-grid .track-card .track-number,.track-grid .track-card .track-arrow{color:#ed6b2e}
+.track-grid .track-card:hover{background:#ed6b2e;color:#191916}
+.track-grid .track-card:hover .track-number,.track-grid .track-card:hover .track-arrow{color:#191916}
+.event-ticket,.speaker-card,.partner-card,.partners-empty,.gallery-empty,.speaker-coming{background:#24231f!important;color:#f2eee6;border-color:rgba(237,107,46,.26)}
+.event-ticket .ticket-bottom,.event-ticket .ticket-top,.programme-row{border-color:rgba(242,238,230,.16)}
+.programme-row p,.speaker-card p,.partner-card p,.gallery-empty p,.partners-empty p{color:#d6cfc3}
+.speaker-card strong,.partner-card h3,.gallery-empty strong,.partners-empty strong{color:#f2eee6}
+.partner-logo,.partner-admin-logo{background:#191916}
+.partner-copy a,.partners-empty a,.partner-inquiry-link,.contact-details a{color:#ed6b2e}
+.final-cta{border-top:1px solid rgba(237,107,46,.45)}
+.final-cta h2 em{color:#ed6b2e}
+.final-cta .button-light{background:#ed6b2e;color:#191916}
+.footer{background:#11110f;color:#d6cfc3;border-top:1px solid rgba(237,107,46,.32)}
+@media(max-width:650px){.nav-links{background:#191916!important;border-color:rgba(237,107,46,.25);box-shadow:0 12px 25px #0008}.nav-links>a{color:#f2eee6}}
+
+.modal-backdrop{background:rgba(0,0,0,.84)}
+.register-modal,.admin-modal,.participant-detail-modal,.pass-modal{background:#191916!important;color:#f2eee6!important;border:1px solid rgba(237,107,46,.35);box-shadow:0 25px 90px #0009}
+.register-modal h2,.register-modal h3,.register-modal p,.admin-modal h2,.admin-modal p,.admin-modal label,.participant-detail-modal h2,.participant-detail-modal strong,.pass-modal h2,.pass-modal strong{color:#f2eee6}
+.register-modal input,.register-modal select,.register-modal textarea,.admin-modal input,.participant-detail-modal input{background:#24231f;color:#f2eee6;border:1px solid rgba(242,238,230,.2)}
+.register-modal .skill-chip{background:#24231f;color:#f2eee6;border-color:rgba(242,238,230,.2)}
+.register-modal .skill-chip.selected{background:#ed6b2e;color:#191916;border-color:#ed6b2e}
+.register-modal .form-privacy,.register-modal .optional{color:#d6cfc3}
+.register-modal .button-dark,.admin-modal .button-dark{background:#ed6b2e;color:#191916}
+.admin-modal .admin-toggle{color:#ed6b2e}
+.admin-route-screen{background:#191916}
+.admin-route-card{background:#191916;color:#f2eee6;border-color:rgba(237,107,46,.42)}
+.admin-route-card h2,.admin-route-card p,.admin-route-card label{color:#f2eee6}
+.admin-route-card .section-kicker,.admin-route-card .admin-toggle{color:#ed6b2e}
+.admin-route-card input{background:#24231f;color:#f2eee6;border-color:rgba(242,238,230,.2)}
+.admin-route-card .button-dark{background:#ed6b2e;color:#191916}
+
+.admin-workspace{background:#191916!important;color:#f2eee6!important}
+.admin-top{background:#11110f!important;border-bottom:1px solid rgba(237,107,46,.32)}
+.admin-brand span{color:#ed6b2e}
+.admin-welcome h1{color:#f2eee6!important}
+.admin-welcome p,.admin-user,.admin-stats small{color:#d6cfc3!important}
+.admin-refresh,.export-btn{border-color:rgba(237,107,46,.45)!important;color:#f2eee6!important;background:#24231f!important}
+.admin-stats>div,.admin-panel,.programme-admin-settings,.programme-admin-form,.participant-detail-modal,.checkin-box,.partner-admin-intro,.partner-create-form,.facilitator-admin-row,.gallery-admin-card{background:#24231f!important;color:#f2eee6!important;border-color:rgba(237,107,46,.25)!important}
+.admin-stats span,.admin-stats small,.admin-panel p,.participant-info span,.participant-info small,.partner-create-form small,.partner-admin-details small,.partner-admin-intro p{color:#d6cfc3!important}
+.admin-tabs{border-color:rgba(237,107,46,.35)}
+.admin-tabs button{color:#d6cfc3}
+.admin-tabs button.active,.admin-tabs button:hover{color:#ed6b2e;border-color:#ed6b2e}
+.panel-head h2,.admin-panel h2,.admin-panel h3,.admin-welcome h1,.admin-brand,.participant-info strong,.participant-detail-grid strong,.participant-detail-modal h2{color:#f2eee6}
+.participant-row,.attendance-record,.interest-row,.content-admin-list>div,.partner-admin-card{border-color:rgba(242,238,230,.16)!important}
+.status-pill{background:rgba(237,107,46,.14);color:#ed6b2e;border-color:rgba(237,107,46,.42)}
+.admin-search,.programme-admin-form input,.programme-admin-form select,.programme-admin-form textarea,.partner-create-form input:not([type=file]),.partner-create-form select,.partner-create-form textarea,.checkin-box input,.table-tools input{background:#191916!important;color:#f2eee6!important;border-color:rgba(242,238,230,.2)!important}
+.approve-btn,.pass-btn{background:#ed6b2e!important;color:#191916!important;border-color:#ed6b2e!important}
+.participant-detail-grid small,.participant-expectations small{color:#ed6b2e!important}
+.participant-expectations{border-color:rgba(242,238,230,.16)}
+.participant-expectations p{color:#d6cfc3!important}
