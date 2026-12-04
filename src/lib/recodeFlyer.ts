@@ -12,30 +12,18 @@ export async function createRecodeFlyerBlob({fullName,venue='UNIZIK · AWKA',sta
  const glow=ctx.createRadialGradient(880,310,20,880,310,680);glow.addColorStop(0,'rgba(237,107,46,.23)');glow.addColorStop(1,'rgba(25,25,22,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,1080,850);
  ctx.strokeStyle='rgba(237,107,46,.15)';ctx.lineWidth=1;
  for(let i=0;i<12;i++){ctx.beginPath();ctx.arc(860,330,170+i*34,0,Math.PI*2);ctx.stroke();}
- if(photo){
-  try{
-   const bitmap=await createImageBitmap(photo);
-   const cx=835,cy=485,r=112,scale=Math.max((r*2)/bitmap.width,(r*2)/bitmap.height),w=bitmap.width*scale,h=bitmap.height*scale;
-   ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();ctx.drawImage(bitmap,cx-w/2,cy-h/2,w,h);ctx.restore();bitmap.close();
-   ctx.strokeStyle=orange;ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,r+8,0,Math.PI*2);ctx.stroke();
-   ctx.strokeStyle='rgba(242,238,230,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,r+19,0,Math.PI*2);ctx.stroke();
-  }catch{
-   ctx.fillStyle='rgba(237,107,46,.18)';ctx.beginPath();ctx.arc(835,485,120,0,Math.PI*2);ctx.fill();
-  }
- }else{
-  ctx.fillStyle='rgba(242,238,230,.025)';ctx.font='900 520px Manrope,Arial,sans-serif';ctx.fillText('R',735,480);
- }
+ if(photo){try{const bitmap=await createImageBitmap(photo),x=660,y=250,w=330,h=510,scale=Math.max(w/bitmap.width,h/bitmap.height),sw=w/scale,sh=h/scale,sx=(bitmap.width-sw)/2,sy=(bitmap.height-sh)/2;ctx.save();roundedRect(ctx,x,y,w,h,28);ctx.clip();ctx.drawImage(bitmap,sx,sy,sw,sh,x,y,w,h);ctx.restore();bitmap.close();ctx.strokeStyle=orange;ctx.lineWidth=7;roundedRect(ctx,x-5,y-5,w+10,h+10,32);ctx.stroke();ctx.fillStyle='rgba(25,25,22,.72)';ctx.fillRect(x,y+430,w,80);ctx.fillStyle=paper;ctx.font='700 16px Manrope,Arial,sans-serif';ctx.fillText('RECODE 1.0 PARTICIPANT',x+20,y+476);}catch{ctx.fillStyle='rgba(237,107,46,.18)';roundedRect(ctx,660,250,330,510,28);ctx.fill();}}else{ctx.fillStyle='rgba(242,238,230,.025)';ctx.font='900 520px Manrope,Arial,sans-serif';ctx.fillText('R',735,480);}
  ctx.fillStyle=orange;ctx.fillRect(58,58,8,1234);
  ctx.strokeStyle='rgba(237,107,46,.45)';ctx.lineWidth=1;roundedRect(ctx,38,38,1004,1274,23);ctx.stroke();
- ctx.fillStyle=paper;ctx.font='800 43px Manrope,Arial,sans-serif';ctx.fillText('RECODE',90,112);
- ctx.fillStyle=orange;ctx.font='700 23px Manrope,Arial,sans-serif';ctx.fillText('1.0',278,112);
- ctx.fillStyle=muted;ctx.font='600 16px Manrope,Arial,sans-serif';ctx.fillText('LIFE OF FAITH CAMPUS FELLOWSHIP',90,151);
- ctx.fillStyle=orange;ctx.font='700 16px Manrope,Arial,sans-serif';ctx.fillText('UNIZIK  /  LOFCAF',90,181);
- ctx.strokeStyle='rgba(242,238,230,.2)';ctx.beginPath();ctx.moveTo(90,220);ctx.lineTo(990,220);ctx.stroke();
+ ctx.fillStyle=paper;ctx.font='800 43px Manrope,Arial,sans-serif';ctx.fillText('RECODE',166,112);
+ ctx.fillStyle=orange;ctx.font='700 23px Manrope,Arial,sans-serif';ctx.fillText('1.0',355,112);
+ ctx.fillStyle=muted;ctx.font='600 16px Manrope,Arial,sans-serif';ctx.fillText('LIFE OF FAITH CAMPUS FELLOWSHIP',166,151);
+ ctx.fillStyle=orange;ctx.font='700 16px Manrope,Arial,sans-serif';ctx.fillText('UNIZIK  /  LOFCAF',166,181);
+ try{const response=await fetch('/cot-family-logo.png');if(response.ok){const logo=await createImageBitmap(await response.blob());ctx.drawImage(logo,88,76,62,62);logo.close();}}catch{}\n ctx.strokeStyle='rgba(242,238,230,.2)';ctx.beginPath();ctx.moveTo(90,220);ctx.lineTo(990,220);ctx.stroke();
  ctx.fillStyle=muted;ctx.font='700 17px Manrope,Arial,sans-serif';ctx.fillText('A NEW SKILL. A NEW POSSIBILITY.',90,290);
- ctx.fillStyle=paper;ctx.font='900 116px Manrope,Arial,sans-serif';ctx.fillText('I WILL BE',82,444);
- ctx.fillStyle=orange;ctx.font='900 154px Manrope,Arial,sans-serif';ctx.fillText('THERE.',82,606);
- ctx.fillStyle=muted;ctx.font='600 20px Manrope,Arial,sans-serif';ctx.fillText('AND I’M BRINGING MY CURIOSITY.',90,662);
+ ctx.fillStyle=paper;ctx.font='900 116px Manrope,Arial,sans-serif';ctx.fillText('COUNT ME',82,444);
+ ctx.fillStyle=orange;ctx.font='900 154px Manrope,Arial,sans-serif';ctx.fillText('IN.',82,606);
+ ctx.fillStyle=muted;ctx.font='600 20px Manrope,Arial,sans-serif';ctx.fillText('I’M PART OF SOMETHING BIG.',90,662);
  const safeName=fullName.trim().toUpperCase();
  ctx.fillStyle=paper;ctx.font='800 47px Manrope,Arial,sans-serif';
  const maxWidth=880;let nameLines:string[]=[];let current='';
@@ -51,6 +39,6 @@ export async function createRecodeFlyerBlob({fullName,venue='UNIZIK · AWKA',sta
  ctx.fillStyle=orange;ctx.font='700 14px Manrope,Arial,sans-serif';ctx.fillText('PRACTICAL DIGITAL SKILLS  ·  LEARN BY DOING',112,1110);
  ctx.fillStyle=paper;ctx.font='700 19px Manrope,Arial,sans-serif';ctx.fillText('LEARN IT. CREATE IT. RECODE IT.',90,1220);
  ctx.fillStyle=muted;ctx.font='500 14px Manrope,Arial,sans-serif';ctx.fillText('SHARE THE MOMENT  /  RECODE 1.0',90,1260);
- ctx.fillStyle=orange;ctx.font='800 18px Manrope,Arial,sans-serif';ctx.textAlign='right';ctx.fillText('I’LL BE THERE →',990,1260);ctx.textAlign='left';
+ ctx.fillStyle=orange;ctx.font='800 18px Manrope,Arial,sans-serif';ctx.textAlign='right';ctx.fillText('COUNT ME IN →',990,1260);ctx.textAlign='left';
  return await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not create the RECODE flyer image.')),'image/png'));
 }
