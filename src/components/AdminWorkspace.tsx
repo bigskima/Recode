@@ -51,7 +51,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   const {data:admin}=await supabase.from('recode_admins').select('role').eq('user_id',user.id).maybeSingle();
   if(!admin){setLoading(false);onNotice('This account does not have administrator access.');return;}
   setRole(admin.role);
-  const [people,track,event,items,peopleSpeaking,attendanceResult,interestResult]=await Promise.all([
+  const [people,track,event,items,peopleSpeaking,attendanceResult,interestResult,testAttendanceResult]=await Promise.all([
    supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,registration_status,created_at,expectations,photo_path,is_walk_in').order('created_at',{ascending:false}),
    supabase.from('recode_skill_options').select('id,name').eq('active',true).order('sort_order'),
    supabase.from('recode_events').select('id,venue,registration_open,flyer_theme,social_links').eq('slug','recode-1-0').single(),
