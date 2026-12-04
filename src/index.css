@@ -645,3 +645,16 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 .contact-section .contact-details a{color:#ff9a61!important}
 .contact-section .contact-details a:hover{color:#ffd1b5!important}
 .contact-section .contact-grid>div:first-child .button-dark{color:#191916!important}
+
+
+/* Premium share-flyer / isolated test attendance presentation. */
+.pre-event-test-panel{margin:22px 0;padding:22px;border:1px solid rgba(239,113,54,.3);border-radius:18px;background:linear-gradient(145deg,rgba(239,113,54,.055),rgba(255,255,255,.015))}
+.pre-event-test-panel>.panel-head{align-items:flex-start}
+.pre-event-test-panel .panel-head p{max-width:620px}
+.test-qr-card{border-color:rgba(239,113,54,.35);background:linear-gradient(150deg,rgba(239,113,54,.08),rgba(255,255,255,.025))}
+.test-qr-card>small{color:var(--muted,#777);font-size:11px;text-align:center}
+.test-attendance-records{margin-top:22px;padding-top:18px;border-top:1px solid rgba(128,128,128,.18)}
+.test-scan-list{display:flex;flex-direction:column;gap:8px}
+.test-scan-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:12px 14px;border:1px solid rgba(128,128,128,.16);border-radius:12px;background:rgba(128,128,128,.035)}
+.test-scan-row strong{font-size:13px}.test-scan-row span,.test-scan-row time{color:var(--muted,#777);font-size:11px}
+@media(max-width:640px){.pre-event-test-panel{padding:14px}.test-scan-row{grid-template-columns:1fr auto;gap:5px 10px}.test-scan-row time{grid-column:1/-1}.pre-event-test-panel .event-day-qr-grid{grid-template-columns:1fr 1fr}}
