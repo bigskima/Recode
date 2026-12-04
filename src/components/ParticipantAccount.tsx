@@ -156,11 +156,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    stopCamera=()=>controls.stop();
    if(result&&active){
     const value=result.getText().trim();active=false;controls.stop();setScannerOpen(false);
-    if(value!=='RECODE-1.0-SELF-ATTENDANCE'){
-     setScanError(true);setScanMessage('That is not the official RECODE attendance poster QR. Please scan the event check-in poster.');
-    }else{
-     void recordMyAttendance();
-    }
+    void recordMyAttendance(value);
    }
   }).then(controls=>{if(!active)controls.stop();else stopCamera=()=>controls.stop();})
    .catch(()=>{if(active){setScannerOpen(false);setScanError(true);setScanMessage('Camera access was unavailable. Allow camera access and try again.');}});
