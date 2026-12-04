@@ -49,7 +49,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   const {data,error:accountError}=await supabase.rpc('get_my_recode_account');
   if(accountError||!data?.success){
    setAccount(null);
-   setError(data?.error||'We could not find your registration. Please sign in with the email address you used to register.');
+   setError((data?.error||'').toLowerCase().includes('could not find a recode registration')?'Your account is signed in, but a RECODE participant registration has not been saved for this email yet. Complete the registration form again using this same email.':(data?.error||'We could not find your registration. Please sign in with the email address you used to register.'));
    setLoading(false);
    return;
   }
@@ -208,6 +208,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
       
       {error&&<p className="account-inline-error">{error}</p>}
      </form>}
+     {error&&signedEmail&&<a className="button button-dark full" href="/?register=1">Complete my registration</a>}
      {notice&&<p className="account-notice">{notice}</p>}
      <p className="account-footnote"><ShieldCheck size={14}/> Your details are protected by your password.</p>
     </div>
