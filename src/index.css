@@ -339,3 +339,18 @@ html,body{background:#191916;color:#f2eee6}
 }
 
 .partner-marquee{overflow:hidden;position:relative;margin:34px 0 18px;padding:18px 0;border-top:1px solid rgba(237,107,46,.24);border-bottom:1px solid rgba(237,107,46,.24)}.partner-marquee-track{display:flex;align-items:center;gap:18px;width:max-content;animation:partnerDrift 34s linear infinite}.partner-marquee:hover .partner-marquee-track{animation-play-state:paused}.partner-marquee-item{width:210px;min-height:112px;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 20px;border:1px solid rgba(237,107,46,.2);border-radius:14px;background:#24231f;color:#f2eee6;text-decoration:none}.partner-marquee-item img{max-width:90px;max-height:52px;object-fit:contain}.partner-marquee-item strong{font:700 12px 'Manrope';text-align:center}.partner-show-all{display:flex;justify-content:flex-end;margin-top:18px}.partner-show-all a{display:inline-flex;align-items:center;gap:9px;color:#ed6b2e;text-decoration:none;font:700 11px 'Manrope';text-transform:uppercase;letter-spacing:1px}.partner-directory{min-height:60vh;padding:50px 22px;background:#191916;color:#f2eee6}.partner-directory-inner{width:min(1120px,100%);margin:auto}.partner-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}.partner-directory-card{padding:22px;border:1px solid rgba(237,107,46,.24);border-radius:16px;background:#24231f}.partner-directory-card img{width:100%;height:90px;object-fit:contain;margin-bottom:16px}.account-flyer-preview{background:radial-gradient(circle at 90% 5%,rgba(237,107,46,.25),transparent 38%),linear-gradient(145deg,#24231f,#191916 70%);min-height:190px;position:relative;overflow:hidden}.account-flyer-preview:after{content:'LOFCAF';position:absolute;right:12px;bottom:10px;color:rgba(237,107,46,.22);font:900 38px 'Manrope';letter-spacing:-2px}@keyframes partnerDrift{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(max-width:700px){.partner-directory-grid{grid-template-columns:1fr 1fr}.partner-marquee-item{width:170px}.account-flyer-preview{min-height:175px}}
+
+/* RECODE participant self-scan attendance */
+.account-self-scan{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 16px;border:1px solid rgba(237,107,46,.24);border-radius:16px;background:rgba(237,107,46,.045);text-align:center}
+.account-camera-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(237,107,46,.12);color:#ed6b2e}
+.account-self-scan>strong{font:800 17px 'Manrope';color:var(--ink,#24231f)}
+.account-self-scan>p{max-width:420px;margin:0;color:var(--muted,#777);font-size:13px;line-height:1.65}
+.account-self-scan .qr-video{width:min(100%,360px);max-height:300px;object-fit:cover;border-radius:14px;background:#111}
+.account-self-scan .account-inline-error,.account-self-scan .account-attendance-confirm{width:100%;justify-content:center}
+.event-poster-qr{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:18px 0 24px;padding:22px;border:1px solid rgba(237,107,46,.25);border-radius:16px;background:rgba(237,107,46,.055)}
+.event-poster-qr>div:first-child{max-width:560px}
+.event-poster-qr h3{margin:6px 0;font:800 20px 'Manrope'}
+.event-poster-qr p{margin:0 0 12px;color:var(--muted,#777);font-size:13px;line-height:1.6}
+.event-poster-qr strong{display:block;margin-bottom:14px;font-size:11px;letter-spacing:1px}
+.event-checkin-qr{flex:none;padding:10px;border-radius:12px;background:#fff}
+@media(max-width:640px){.event-poster-qr{align-items:flex-start;flex-direction:column}.event-checkin-qr{align-self:center}.account-self-scan{padding:18px 12px}}
