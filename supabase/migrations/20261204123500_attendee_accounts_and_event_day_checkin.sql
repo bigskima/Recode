@@ -254,19 +254,19 @@ BEGIN
   VALUES(v_event_id,p_participant_id,v_uid,v_method)
   ON CONFLICT(event_id,participant_id) DO NOTHING;
 
-  SELECT a.checked_in_at INTO v_checked_in_at
-  FROM public.recode_attendance a
-  WHERE a.event_id=v_event_id AND a.participant_id=p_participant_id;
+  INSERT INTO public.recode_attendance(event_id,participant_id,checked_in_by,checkin_method)
+  VALUES(v_event_id,p_participant_id,v_uid,v_method)
+  ON CONFLICT(event_id,participant_id) DO NOTHING
+  RETURNING checked_in_at INTO v_checked_in_at;
 
-  RETURN jsonb_build_object(
-    'success',true,
-    'already_checked_in',v_checked_in_at IS NOT NULL AND EXISTS (
-      SELECT 1 FROM public.recode_attendance a
-      WHERE a.event_id=v_event_id AND a.participant_id=p_participant_id
-        AND a.checked_in_at<v_checked_in_at
-    ),
-    'checked_in_at',v_checked_in_at
-  );
+  IF NOT FOUND THEN
+    SELECT a.checked_in_at INTO v_checked_in_at
+    FROM public.recode_attendance a
+    WHERE a.event_id=v_event_id AND a.participant_id=p_participant_id;
+    RETURN jsonb_build_object('success',true,'already_checked_in',true,'checked_in_at',v_checked_in_at);
+  END IF;
+
+  RETURN jsonb_build_object('success',true,'already_checked_in',false,'checked_in_at',v_checked_in_at);
 END;
 $function$;
 
@@ -335,6 +335,10 @@ BEGIN
   WHERE e.slug='recode-1-0'
   LIMIT 1;
 
+  IF v_event_id IS NULL THEN
+    RETURN jsonb_build_object('success',false,'error','The RECODE event could not be found.');
+  END IF;
+
   SELECT p.id,p.email,p.phone
     INTO v_participant_id,v_existing_email,v_existing_phone
   FROM public.recode_participants p
@@ -367,18 +371,22 @@ BEGIN
     )
     RETURNING id,registration_code INTO v_participant_id,v_registration_code;
 
-    IF p_primary_skill_id IS NOT NULL THEN
-      INSERT INTO public.recode_participant_interests(participant_id,skill_id,is_primary)
-      VALUES(v_participant_id,p_primary_skill_id,true)
-      ON CONFLICT(participant_id,skill_id) DO NOTHING;
-    END IF;
+  END IF;
 
+  DELETE FROM public.recode_participant_interests i
+  WHERE i.participant_id=v_participant_id;
+
+  IF p_primary_skill_id IS NOT NULL THEN
     INSERT INTO public.recode_participant_interests(participant_id,skill_id,is_primary)
-    SELECT v_participant_id,picked.skill_id,false
-    FROM unnest(v_other) picked(skill_id)
-    WHERE picked.skill_id IS DISTINCT FROM p_primary_skill_id
+    VALUES(v_participant_id,p_primary_skill_id,true)
     ON CONFLICT(participant_id,skill_id) DO NOTHING;
   END IF;
+
+  INSERT INTO public.recode_participant_interests(participant_id,skill_id,is_primary)
+  SELECT v_participant_id,picked.skill_id,false
+  FROM unnest(v_other) picked(skill_id)
+  WHERE picked.skill_id IS DISTINCT FROM p_primary_skill_id
+  ON CONFLICT(participant_id,skill_id) DO NOTHING;
 
   UPDATE public.recode_participants
   SET registration_status='confirmed',
