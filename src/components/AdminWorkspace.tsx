@@ -108,12 +108,11 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   onNotice(data.already_checked_in?name+' is already marked present for '+(selectedDay?.label??'this day')+'.':name+' marked present for '+(selectedDay?.label??'this day')+'.');
   await load();
  };
- const downloadDayQr=async(day:EventDay)=>{
-  const source=document.getElementById('recode-day-qr-'+day.day_number)?.querySelector('svg');
+ const downloadQrPoster=async(day:EventDay,test=false)=>{
+  const source=document.getElementById((test?'recode-test-day-qr-':'recode-day-qr-')+day.day_number)?.querySelector('svg');
   if(!source){onNotice('This day’s QR code is not ready yet.');return;}
   const svg=source.cloneNode(true) as SVGSVGElement;
-  svg.setAttribute('width','900');svg.setAttribute('height','900');
-  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  svg.setAttribute('width','900');svg.setAttribute('height','900');svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
   const svgMarkup=new XMLSerializer().serializeToString(svg);
   const image=new Image();
   image.onload=()=>{
@@ -123,19 +122,20 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
    ctx.fillStyle='#191916';ctx.fillRect(0,0,canvas.width,250);
    ctx.fillStyle='#ff9a61';ctx.font='800 28px Arial';ctx.textAlign='center';ctx.fillText('LIFE OF FAITH CAMPUS FELLOWSHIP · UNIZIK',600,78);
    ctx.fillStyle='#fff8ef';ctx.font='900 62px Arial';ctx.fillText('RECODE 1.0',600,158);
-   ctx.fillStyle='#d6cfc3';ctx.font='700 23px Arial';ctx.fillText('OFFICIAL EVENT ATTENDANCE',600,207);
-   ctx.fillStyle='#ed6b2e';ctx.font='900 66px Arial';ctx.fillText((day.label||('DAY '+day.day_number)).toUpperCase(),600,345);
+   ctx.fillStyle='#d6cfc3';ctx.font='700 23px Arial';ctx.fillText(test?'PRE-EVENT TEST SCAN · NOT OFFICIAL ATTENDANCE':'OFFICIAL EVENT ATTENDANCE',600,207);
+   ctx.fillStyle=test?'#b93619':'#ed6b2e';ctx.font='900 66px Arial';ctx.fillText((day.label||('DAY '+day.day_number)).toUpperCase()+(test?' · TEST':''),600,345);
    ctx.fillStyle='#28251f';ctx.font='700 30px Arial';
    const dateLabel=new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
    ctx.fillText(dateLabel,600,405);
-   ctx.fillStyle='#ffffff';ctx.fillRect(110,460,980,980);
-   ctx.drawImage(image,150,500,900,900);
-   ctx.fillStyle='#191916';ctx.font='800 27px Arial';ctx.fillText('SCAN THIS CODE FOR DAY '+day.day_number+' ONLY',600,1465);
-   canvas.toBlob(blob=>{if(!blob){onNotice('The QR poster could not be downloaded. Please try again.');return;}const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='recode-1.0-day-'+day.day_number+'-attendance-poster.png';link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');
+   ctx.fillStyle='#ffffff';ctx.fillRect(110,460,980,980);ctx.drawImage(image,150,500,900,900);
+   ctx.fillStyle='#191916';ctx.font='800 27px Arial';ctx.fillText(test?'TEST ONLY — DOES NOT COUNT AS EVENT ATTENDANCE':'SCAN THIS CODE FOR DAY '+day.day_number+' ONLY',600,1465);
+   canvas.toBlob(blob=>{if(!blob){onNotice('The QR poster could not be downloaded. Please try again.');return;}const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='recode-1.0-day-'+day.day_number+(test?'-TEST':'')+'-attendance-poster.png';link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');
   };
   image.onerror=()=>onNotice('The QR poster could not be prepared. Please try again.');
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgMarkup);
  };
+ const downloadDayQr=(day:EventDay)=>downloadQrPoster(day,false);
+ const downloadTestDayQr=(day:EventDay)=>downloadQrPoster(day,true);
  const submitWalkin=async(e:FormEvent)=>{
   e.preventDefault();
   if(!supabase)return;
@@ -264,7 +264,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  {tab==='attendance'&&<section className="admin-panel"><div className="panel-head"><div><h2>Event-day attendance</h2><p>Participants scan the QR for the current day from My Registration. Organisers can search registrations or add walk-ins here.</p></div><span className="checkin-tag"><QrCode size={15}/> SELF-SCAN CHECK-IN</span></div>
   <div className="attendance-day-tabs">{eventDays.map(day=><button type="button" key={day.id} className={selectedDayId===day.id?'attendance-day-tab active':'attendance-day-tab'} onClick={()=>setSelectedDayId(day.id)}><strong>{day.label}</strong><span>{new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short'})}</span><b>{attendanceRows.filter(row=>row.event_day_id===day.id).length}/{confirmed}</b></button>)}</div>
   <section className="admin-panel pre-event-test-panel"><div className="panel-head"><div><span className="section-kicker">SAFE TEST ENVIRONMENT</span><h3>Pre-event scan test</h3><p>Share these TEST QR codes with your test participants. They work before the event and save into a separate test list—not official attendance.</p></div><span className="checkin-tag">TEST ONLY</span></div>
-   <div className="event-day-qr-grid">{eventDays.map(day=><article className="event-day-qr-card test-qr-card" key={'test-'+day.id}><div><strong>{day.label} · TEST</strong><span>{new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</span></div><div className="event-checkin-qr"><QRCodeSVG value={'RECODE-TEST:'+day.test_qr_token} size={180} level="H" includeMargin/></div><small>Test scans are stored separately.</small></article>)}</div>
+   <div className="event-day-qr-grid">{eventDays.map(day=><article className="event-day-qr-card test-qr-card" key={'test-'+day.id}><div><strong>{day.label} · TEST</strong><span>{new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</span></div><div className="event-checkin-qr" id={'recode-test-day-qr-'+day.day_number}><QRCodeSVG value={'RECODE-TEST:'+day.test_qr_token} size={180} level="H" includeMargin/></div><small>Test scans are stored separately.</small><button type="button" className="export-btn" onClick={()=>void downloadTestDayQr(day)}><Download size={14}/> Download Day {day.day_number} TEST poster</button></article>)}</div>
    <div className="test-attendance-records"><div className="panel-head"><div><h3>Recorded test scans</h3><p>{testAttendanceRows.length} test scans · {new Set(testAttendanceRows.map(row=>row.participant_id)).size} unique test participants</p></div></div>
     {testAttendanceRows.length?<div className="test-scan-list">{testAttendanceRows.map(row=>{const person=participants.find(p=>p.id===row.participant_id);const day=eventDays.find(d=>d.id===row.event_day_id);return <div className="test-scan-row" key={row.event_day_id+'-'+row.participant_id}><strong>{person?.full_name??'Participant'}</strong><span>{day?.label??'Event day'} · {person?.registration_code??''}</span><time>{new Date(row.checked_in_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'})}</time></div>;})}</div>:<div className="empty-state">No test scans have been recorded yet. Scan one of the TEST QR codes using a participant account.</div>}
    </div>
