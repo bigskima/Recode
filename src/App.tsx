@@ -1,8 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck, Handshake, ExternalLink } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck, Handshake, ExternalLink, Share2 } from 'lucide-react';
 import { supabase } from './lib/supabase';
+import { createRecodeFlyerBlob } from './lib/recodeFlyer';
 const AdminWorkspace = lazy(() => import('./components/AdminWorkspace'));
 const ParticipantPass = lazy(() => import('./components/ParticipantPass'));
+const ParticipantAccount = lazy(() => import('./components/ParticipantAccount'));
 
 type Skill = { id: string; name: string; category?: string };
 type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean; flyer_theme?: string | null };
@@ -12,6 +14,7 @@ type EventMedia = { id:string; title:string; alt_text:string; description:string
 type Partner = { id:string; name:string; partner_type:string; tagline:string|null; description:string|null; logo_path:string|null; website_url:string|null; learning_url:string|null; referral_label:string|null; sponsor_tier:string; show_on_site:boolean; show_on_flyer:boolean; published:boolean; sort_order:number };
 const fallbackSkills = ['AI Video Creation','Smartphone Graphic Design','Social Media Ads','Content Creation & Video Editing','Smartphone Web Development'];
 const skillIcons = [Code2, Smartphone, Palette, Layers3, BrainCircuit, BarChart3, ShieldCheck, Cpu, Sparkles, Monitor, Zap];
+const RECODE_AUTH_REDIRECT = 'https://recode-1-0.vercel.app';
 
 function useCountdown(target: string) {
   const [now, setNow] = useState(Date.now());
@@ -21,6 +24,7 @@ function useCountdown(target: string) {
 }
 
 function App() {
+  const isAdminRoute = window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/');
   const [menuOpen, setMenuOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(window.location.pathname.startsWith('/admin'));
@@ -31,11 +35,12 @@ function App() {
   const [eventMedia,setEventMedia]=useState<EventMedia[]>([]);
   const [partners,setPartners]=useState<Partner[]>([]);
   const [notice, setNotice] = useState('');
-  const [adminEmail, setAdminEmail] = useState('skima714@gmail.com');
+  const [adminEmail, setAdminEmail] = useState('okonkwonath1@gmail.com');
   const [adminPassword, setAdminPassword] = useState('');
-  const [adminCreate, setAdminCreate] = useState(false);
+  const [adminRecovery, setAdminRecovery] = useState(false);
+  const [adminPasswordConfirm, setAdminPasswordConfirm] = useState('');
   const [adminWorkspace, setAdminWorkspace] = useState(false);
-  const closeAdminWorkspace = useCallback(() => setAdminWorkspace(false), []);
+  const closeAdminWorkspace = useCallback(() => { if (window.location.pathname.startsWith('/admin')) window.location.assign('/'); else setAdminWorkspace(false); }, []);
   const [adminBusy, setAdminBusy] = useState(false);
   const countdown = useCountdown(eventInfo?.starts_at ?? '2026-12-11T15:00:00+01:00');
 
@@ -64,40 +69,175 @@ function App() {
     return () => { alive = false; };
   }, []);
 
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase;
+    let active = true;
+    const hasRecoveryRedirect = () =>
+      window.location.hash.includes('type=recovery') ||
+      new URLSearchParams(window.location.search).get('type') === 'recovery';
+
+    const openRecoveryScreen = (email?: string | null) => {
+      if (window.location.pathname !== '/admin') {
+        window.history.replaceState({}, '', '/admin' + window.location.search + window.location.hash);
+      }
+      setAdminRecovery(true);
+      setAdminOpen(true);
+      setAdminWorkspace(false);
+      setAdminPassword('');
+      setAdminPasswordConfirm('');
+      if (email) setAdminEmail(email);
+    };
+
+    const recoveryRedirect = hasRecoveryRedirect();
+    if (recoveryRedirect) {
+      openRecoveryScreen();
+      void client.auth.getUser().then(({ data }) => {
+        if (active && data.user?.email) setAdminEmail(data.user.email);
+      });
+    }
+
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        openRecoveryScreen(session?.user?.email);
+      }
+    });
+
+    if (isAdminRoute && !recoveryRedirect) {
+      void (async () => {
+        const { data: { session } } = await client.auth.getSession();
+        if (!active || !session) return;
+        const { data: { user }, error: userError } = await client.auth.getUser();
+        if (!active || userError || !user) return;
+        const { data: allowedAdmin, error: adminError } = await client
+          .from('recode_admins').select('role').eq('user_id', user.id).maybeSingle();
+        if (!active) return;
+        if (allowedAdmin && !adminError) {
+          setAdminOpen(false);
+          setAdminWorkspace(true);
+        } else {
+          await client.auth.signOut();
+          if (active) {
+            setAdminOpen(true);
+            setNotice('This account does not have administrator access.');
+          }
+        }
+      })();
+    }
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [isAdminRoute]);
+
   const eventDate = useMemo(() => new Date(eventInfo?.starts_at ?? '2026-12-11T15:00:00+01:00'), [eventInfo]);
   const dateLabel = new Intl.DateTimeFormat('en-NG', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Africa/Lagos' }).format(eventDate);
   const openRegistration = () => { if (eventInfo && !eventInfo.registration_open) { setNotice('Registration is currently closed.'); return; } setRegisterOpen(true); };
+  if (window.location.pathname === '/my-registration') return <Suspense fallback={<div className="participant-account-page"><div className="account-loading">Opening your RECODE account…</div></div>}><ParticipantAccount skills={skills}/></Suspense>;
   if (window.location.pathname.startsWith('/pass/')) return <Suspense fallback={<div className="public-pass-page">Loading your pass…</div>}><ParticipantPass token={decodeURIComponent(window.location.pathname.split('/')[2] ?? '')}/></Suspense>;
+
+  async function requestAdminPasswordReset() {
+    if (!supabase) {
+      setNotice('Password recovery is temporarily unavailable. Please try again shortly.');
+      return;
+    }
+    const email = adminEmail.trim().toLowerCase();
+    if (!email) {
+      setNotice('Enter the administrator email address first.');
+      return;
+    }
+    setAdminBusy(true);
+    setNotice('');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: RECODE_AUTH_REDIRECT + '/admin'
+    });
+    setAdminBusy(false);
+    if (error) {
+      const message = error.message.toLowerCase().includes('rate limit')
+        ? 'A reset email was recently requested. Wait a little before requesting another, then check your inbox and spam folder.'
+        : 'We could not send the reset email: ' + error.message;
+      setNotice(message);
+      return;
+    }
+    setNotice('Password reset email requested for ' + email + '. Open the newest message and use the link to choose your password. Check Spam or Promotions if it is not in your inbox.');
+  }
 
   async function handleAdminLogin(e: FormEvent) {
     e.preventDefault();
-    if (!supabase) { setNotice('Connect the Supabase environment variables to sign in.'); return; }
+    if (!supabase) { setNotice('Administrator sign-in is temporarily unavailable. Please try again shortly.'); return; }
+    const email = adminEmail.trim().toLowerCase();
     setAdminBusy(true);
-    if (adminCreate) {
-      const { data, error } = await supabase.auth.signUp({ email: adminEmail, password: adminPassword, options: { emailRedirectTo: window.location.origin } });
-      if (error) { setAdminBusy(false); setNotice(error.message); return; }
-      if (data.session) {
-        const { data: boot, error: bootError } = await supabase.rpc('bootstrap_recode_owner');
+
+    if (adminRecovery) {
+      if (adminPassword.length < 8) {
         setAdminBusy(false);
-        if (bootError || !boot?.success) { setNotice(boot?.error || bootError?.message || 'Owner setup could not be completed.'); return; }
-        setAdminOpen(false); setAdminWorkspace(true); return;
+        setNotice('Choose a password with at least 8 characters.');
+        return;
       }
-      setAdminBusy(false); setNotice('Check your email to confirm your account, then return here to sign in.');
+      if (adminPassword !== adminPasswordConfirm) {
+        setAdminBusy(false);
+        setNotice('The new passwords do not match.');
+        return;
+      }
+      const { error } = await supabase.auth.updateUser({ password: adminPassword });
+      if (error) {
+        setAdminBusy(false);
+        setNotice('We could not update your password: ' + error.message + '. Request a fresh reset email and open the newest link.');
+        return;
+      }
+      await supabase.auth.signOut();
+      setAdminBusy(false);
+      setAdminRecovery(false);
+      setAdminPassword('');
+      setAdminPasswordConfirm('');
+      setNotice('Your password has been updated. Sign in with your new password.');
       return;
     }
-    const { error } = await supabase.auth.signInWithPassword({ email: adminEmail, password: adminPassword });
+
+
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password: adminPassword });
+    if (error) {
+      setAdminBusy(false);
+      const message = error.message.toLowerCase().includes('invalid login')
+        ? 'Email or password is incorrect. Use “Forgot password?” to reset it.'
+        : 'We could not sign you in. Check your details and try again.';
+      setNotice(message);
+      return;
+    }
+
+    if (email === 'emelieokonkwo16@gmail.com') {
+      await supabase.rpc('bootstrap_recode_owner');
+    }
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) {
+      await supabase.auth.signOut();
+      setAdminBusy(false);
+      setNotice('We could not verify your sign-in. Please try again.');
+      return;
+    }
+    const { data: allowedAdmin, error: adminError } = await supabase
+      .from('recode_admins').select('role').eq('user_id', user.id).maybeSingle();
     setAdminBusy(false);
-    if (error) setNotice(error.message);
-    else { await supabase.rpc('bootstrap_recode_owner'); setAdminOpen(false); setAdminWorkspace(true); }
+    if (adminError || !allowedAdmin) {
+      await supabase.auth.signOut();
+      setNotice('This account does not have administrator access.');
+      return;
+    }
+    setAdminOpen(false);
+    setAdminWorkspace(true);
   }
 
   return <div className="site-shell">
+    {!isAdminRoute && <>
     <header className="topbar">
       <a className="brand recode-brand" href="#home" aria-label="Recode 1.0 home"><img className="church-logo" src="/cot-family-logo.png" alt="Church of Transformation family logo"/><span className="brand-name">RECODE <small>1.0</small><i>LOFCAF · UNIZIK</i></span></a>
       <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
         <a href="#experience" onClick={() => setMenuOpen(false)}>The experience</a>
-        <a href="#tracks" onClick={() => setMenuOpen(false)}>Learning tracks</a>
+        <a href="#tracks" onClick={() => setMenuOpen(false)}>Skill areas</a>
         <a href="#schedule" onClick={() => setMenuOpen(false)}>Programme</a>
+        <a href="/my-registration" onClick={() => setMenuOpen(false)}>My registration</a>
         <a href="#partners" onClick={() => setMenuOpen(false)}>Partners</a>
         <button className="nav-cta" onClick={() => { openRegistration(); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
       </nav>
@@ -138,9 +278,9 @@ function App() {
       </section>
 
       <section className="tracks-section section-pad" id="tracks">
-        <div className="section-head"><div><div className="section-kicker">02 / WHAT YOU'LL LEARN</div><h2>Five skills.<br/><em>Fresh possibilities.</em></h2></div><p>Practical sessions designed around digital skills you can start using with the tools in your hands—including your smartphone.</p></div>
+        <div className="section-head"><div><div className="section-kicker">02 / WHAT YOU'LL LEARN</div><h2>Explore the skills.<br/><em>Find your direction.</em></h2></div><p>Register for RECODE first, then tell us which skill areas interest you. Choose a preferred area, select several interests or decide later.</p></div>
         <div className="track-grid">{skills.slice(0,8).map((skill,i)=>{const Icon=skillIcons[i%skillIcons.length];return <button className="track-card" key={skill.id} onClick={openRegistration}><span className="track-number">0{i+1}</span><Icon size={27} strokeWidth={1.5}/><strong>{skill.name}</strong><span className="track-arrow"><ArrowUpRight size={18}/></span></button>})}</div>
-        <div className="tracks-foot"><span>ALL FIVE TRAINING TRACKS ARE FREE.</span><button className="button button-dark" onClick={openRegistration}>Register for free <ArrowRight size={17}/></button></div>
+        <div className="tracks-foot"><span>ALL TRAINING IS FREE.</span><button className="button button-dark" onClick={openRegistration}>Register for free <ArrowRight size={17}/></button></div>
       </section>
 
       <section className="manifesto-section">
@@ -162,28 +302,37 @@ function App() {
       <section className="final-cta"><div className="section-kicker">11—13 DECEMBER 2026 · FREE ENTRY</div><h2>Don't just watch.<br/><em>Come and learn.</em></h2><p>Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><button className="button button-light" onClick={openRegistration}>Register for free <ArrowUpRight size={18}/></button><span className="cta-ghost">R.</span></section>
     </main>
 
-    <footer className="footer"><a className="brand brand-footer" href="#home"><img className="church-logo" src="/cot-family-logo.png" alt="Church logo"/><span className="brand-name">RECODE <small>1.0</small><i>HOSTED BY LOFCAF · UNIZIK</i></span></a><span>LEARN. CREATE. RECODE.</span><div><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a></div><small>© 2026 RECODE 1.0 · LIFE OF FAITH CAMPUS FELLOWSHIP, UNIZIK.</small><button className="admin-link" onClick={()=>setAdminOpen(true)}><LockKeyhole size={12}/> ORGANISER ACCESS</button></footer>
+    <footer className="footer"><a className="brand brand-footer" href="#home"><img className="church-logo" src="/cot-family-logo.png" alt="Church logo"/><span className="brand-name">RECODE <small>1.0</small><i>HOSTED BY LOFCAF · UNIZIK</i></span></a><span>LEARN. CREATE. RECODE.</span><div><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a></div><small>© 2026 RECODE 1.0 · LIFE OF FAITH CAMPUS FELLOWSHIP, UNIZIK.</small></footer>
+    </>}
 
     {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={closeAdminWorkspace} onNotice={setNotice}/></Suspense>}
-    {registerOpen && <RegistrationModal skills={skills} partners={partners} flyerTheme={eventInfo?.flyer_theme??'dark-editorial'} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
-    {adminOpen && <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setAdminOpen(false)}}><form className="admin-modal" onSubmit={handleAdminLogin}><button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button><span className="section-kicker">RECODE / ORGANISER</span><LockKeyhole size={30}/><h2>{adminCreate?'Set up owner access.':'Welcome back.'}</h2><p>{adminCreate?'Create the first organiser account using the approved owner email.':'Sign in to manage registrations and event operations.'}</p><label>Email address<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="Your password"/></label><button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminCreate?'Create owner account':'Sign in'} <ArrowRight size={16}/></button>{!adminCreate&&<><button type="button" className="admin-toggle" onClick={async()=>{if(!supabase||!adminEmail.trim()){setNotice('Enter the organiser email address first.');return;}const {error}=await supabase.auth.resend({type:'signup',email:adminEmail.trim(),options:{emailRedirectTo:window.location.origin+'/admin'}});setNotice(error?.message??'A fresh confirmation email has been requested. Open the newest email and use its link, then return here to sign in.');}}>Resend confirmation email</button><button type="button" className="admin-toggle" onClick={async()=>{if(!supabase||!adminEmail.trim()){setNotice('Enter the account email address first.');return;}const {error}=await supabase.auth.resetPasswordForEmail(adminEmail.trim(),{redirectTo:window.location.origin+'/admin'});setNotice(error?.message??'Password reset email requested. Open the newest email and follow its link to choose a new password.');}}>Forgot password? Send reset link</button></>}<button type="button" className="admin-toggle" onClick={()=>{setAdminCreate(!adminCreate);setAdminEmail(adminCreate?'skima714@gmail.com':'emelieokonkwo16@gmail.com');setNotice('')}}>{adminCreate?'Already have access? Sign in':'First time? Set up owner access'}</button></form></div>}
+    {registerOpen && <RegistrationModal skills={skills} eventInfo={eventInfo} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
+    {adminOpen && <div className={isAdminRoute ? 'admin-route-screen' : 'modal-backdrop'} onMouseDown={e=>{if(!isAdminRoute&&e.target===e.currentTarget)setAdminOpen(false)}}><form className={isAdminRoute ? 'admin-modal admin-route-card' : 'admin-modal'} onSubmit={handleAdminLogin}>{!isAdminRoute && <button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button>}<span className="section-kicker">RECODE / ADMIN</span><LockKeyhole size={30}/><h2>{adminRecovery?'Choose a new password.':'Welcome back.'}</h2><p>{adminRecovery?'Choose a new password for your administrator account.':'Sign in to manage registrations and programme activities.'}</p><label>Email address<input type="email" required disabled={adminRecovery} value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>{adminRecovery?'New password':'Password'}<input type="password" required minLength={8} value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder={adminRecovery?'At least 8 characters':'Your password'}/></label>{adminRecovery&&<label>Confirm new password<input type="password" required minLength={8} value={adminPasswordConfirm} onChange={e=>setAdminPasswordConfirm(e.target.value)} placeholder="Enter the new password again"/></label>}<button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminRecovery?'Update password':'Sign in'} <ArrowRight size={16}/></button>{!adminRecovery&&<button type="button" className="admin-toggle" disabled={adminBusy} onClick={()=>void requestAdminPasswordReset()}>Forgot your password? Send a reset link</button>}</form></div>}
     {notice && <div className="toast" role="status">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
   </div>;
 }
 
-function RegistrationModal({skills,partners,flyerTheme,onClose,onNotice}:{skills:Skill[];partners:Partner[];flyerTheme:string;onClose:()=>void;onNotice:(s:string)=>void}) {
+function RegistrationModal({skills,eventInfo,onClose,onNotice}:{skills:Skill[];eventInfo:EventInfo|null;onClose:()=>void;onNotice:(s:string)=>void}) {
   const [form,setForm]=useState({full_name:'',email:'',phone:'',department:'',institution:'',skill_level:'Beginner',primary_skill_id:'',expectations:''});
   const [otherSkills,setOtherSkills]=useState<string[]>([]);
   const [photo,setPhoto]=useState<File|null>(null);
+  const [photoPreview,setPhotoPreview]=useState<string|null>(null);
   const [busy,setBusy]=useState(false);
   const [done,setDone]=useState(false);
   const [registrationCode,setRegistrationCode]=useState('');
+  const [flyerBlob,setFlyerBlob]=useState<Blob|null>(null);
+  const [flyerPreparing,setFlyerPreparing]=useState(false);
+  useEffect(()=>{
+    if(!photo){setPhotoPreview(null);return;}
+    const url=URL.createObjectURL(photo);
+    setPhotoPreview(url);
+    return()=>URL.revokeObjectURL(url);
+  },[photo]);
   const update=(key:string,value:string)=>setForm(old=>({...old,[key]:value}));
   const toggle=(id:string)=>setOtherSkills(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
   async function submit(e:FormEvent) {
     e.preventDefault();
     if(!supabase){onNotice('The registration service is being connected. Please check back shortly.');return;}
-    if(!form.primary_skill_id){onNotice('Please select your primary learning track.');return;}
     setBusy(true);
     let photoPath:string|null=null;
     if(photo){
@@ -195,38 +344,56 @@ function RegistrationModal({skills,partners,flyerTheme,onClose,onNotice}:{skills
     }
     const {data,error}=await supabase.rpc('register_recode_participant',{
       p_full_name:form.full_name,p_email:form.email,p_phone:form.phone,p_department:form.department,
-      p_institution:form.institution,p_skill_level:form.skill_level,p_primary_skill_id:form.primary_skill_id,
+      p_institution:form.institution,p_skill_level:form.skill_level,p_primary_skill_id:form.primary_skill_id||null,
       p_other_skill_ids:otherSkills,p_expectations:form.expectations,p_photo_path:photoPath
     });
     setBusy(false);
     if(error||!data?.success){onNotice(data?.error||error?.message||'Registration could not be completed. Please try again.');return;}
     setRegistrationCode(data.registration_code||'');setDone(true);
   }
-  async function downloadFlyer(){
-    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1480;
-    const ctx=canvas.getContext('2d');if(!ctx)return;
-    const palette=flyerTheme==='warm-paper'?{bg:'#eee6d8',accent:'#ed6b2e',text:'#29241f',glow:'#f3b18b',muted:'#756b60'}:flyerTheme==='bold-contrast'?{bg:'#171717',accent:'#ff8248',text:'#ffffff',glow:'#743f3f',muted:'#c5baba'}:{bg:'#191916',accent:'#f0783d',text:'#f2eee6',glow:'#c95325',muted:'#d6cfc3'};
-    ctx.fillStyle=palette.bg;ctx.fillRect(0,0,1080,1480);
-    const glow=ctx.createRadialGradient(830,360,40,830,360,600);glow.addColorStop(0,palette.glow);glow.addColorStop(1,palette.bg);ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1050);
-    const loadImage=(src:string)=>new Promise<HTMLImageElement|null>(resolve=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=src;});
-    const hostLogo=await loadImage('/cot-family-logo.png');if(hostLogo)ctx.drawImage(hostLogo,82,52,76,76);
-    ctx.fillStyle=palette.text;ctx.font='700 34px Manrope, sans-serif';ctx.fillText('RECODE 1.0',178,105);
-    ctx.fillStyle=palette.accent;ctx.font='500 22px monospace';ctx.fillText('LOFCAF · UNIZIK  /  I WILL ATTEND',178,150);
-    if(photo){try{const bitmap=await createImageBitmap(photo);ctx.save();ctx.beginPath();ctx.arc(790,440,235,0,Math.PI*2);ctx.clip();const scale=Math.max(470/bitmap.width,470/bitmap.height);const w=bitmap.width*scale,h=bitmap.height*scale;ctx.drawImage(bitmap,790-w/2,440-h/2,w,h);ctx.restore();bitmap.close();}catch{}}
-    else{ctx.fillStyle=palette.accent;ctx.beginPath();ctx.arc(790,440,235,0,Math.PI*2);ctx.fill();ctx.fillStyle=palette.text;ctx.font='800 250px Manrope, sans-serif';ctx.fillText('R',700,530);}
-    ctx.fillStyle=palette.accent;ctx.font='500 20px monospace';ctx.fillText('I’M SHOWING UP FOR',82,720);
-    ctx.fillStyle=palette.text;ctx.font='800 78px Manrope, sans-serif';const words=form.full_name.trim().split(' ');let line='',y=830;for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>800){ctx.fillText(line,82,y);line=word;y+=90;}else line=test;}if(line)ctx.fillText(line,82,y);
-    ctx.fillStyle=palette.muted;ctx.font='500 28px Manrope, sans-serif';ctx.fillText('Three days of practical digital skills.',82,1035);
-    ctx.fillStyle=palette.accent;ctx.font='500 24px monospace';ctx.fillText('11—13 DECEMBER 2026  ·  UNIZIK',82,1160);
-    ctx.fillStyle=palette.muted;ctx.font='500 18px monospace';ctx.fillText('REGISTRATION '+registrationCode,82,1210);
-    ctx.fillStyle=palette.text;ctx.font='700 22px Manrope, sans-serif';ctx.fillText('ALL TRAINING IS FREE · LOFCAF UNIZIK',82,1280);
-    const flyerPartners=partners.filter(p=>p.show_on_flyer&&p.logo_path).slice(0,5);
-    if(flyerPartners.length){ctx.fillStyle=palette.accent;ctx.font='500 16px monospace';ctx.fillText('SUPPORTED BY',82,1350);const logos=await Promise.all(flyerPartners.map(p=>loadImage(supabase!.storage.from('recode-partner-logos').getPublicUrl(p.logo_path!).data.publicUrl)));let x=82;for(const logo of logos){if(!logo)continue;const ratio=Math.min(150/logo.width,58/logo.height);const w=logo.width*ratio,h=logo.height*ratio;ctx.fillStyle='#fff';ctx.fillRect(x,1370,164,70);ctx.drawImage(logo,x+(164-w)/2,1370+(70-h)/2,w,h);x+=184;}}
-    canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='recode-i-will-attend.png';a.click();URL.revokeObjectURL(url);},'image/png');
-  }
-  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your application has been received and is awaiting organiser confirmation.':'Tell us a little about yourself. Your next chapter starts with one step.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
-    {done?<div className="success-panel"><div className="success-icon"><Check size={28}/></div><h3>Welcome to Recode.</h3><p>We’ve received your details. Your registration code is <strong>{registrationCode}</strong>. Your personal event QR pass will be issued once an organiser confirms your place.</p><button className="button button-dark" onClick={()=>void downloadFlyer()}><Download size={16}/> Download my “I Will Attend” flyer</button><button className="under-link" onClick={onClose}>Back to the experience <ArrowRight size={16}/></button></div>:
-    <form onSubmit={submit} className="registration-form"><div className="form-row"><label>Full name *<input required value={form.full_name} onChange={e=>update('full_name',e.target.value)} placeholder="Your full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label></div><div className="form-row"><label>Phone number *<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234 800 000 0000"/></label><label>Department / field *<input required value={form.department} onChange={e=>update('department',e.target.value)} placeholder="e.g. Computer Science"/></label></div><label>Institution <span className="optional">OPTIONAL</span><input value={form.institution} onChange={e=>update('institution',e.target.value)} placeholder="School, organisation or community"/></label><div className="form-row"><label>Experience level *<select value={form.skill_level} onChange={e=>update('skill_level',e.target.value)}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>Primary learning track *<select required value={form.primary_skill_id} onChange={e=>update('primary_skill_id',e.target.value)}><option value="">Choose your focus</option>{skills.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="skill-picker"><span className="field-title">Other interests <span className="optional">SELECT ALL THAT APPLY</span></span><div className="skill-chips">{skills.filter(s=>s.id!==form.primary_skill_id).map(s=><button type="button" className={otherSkills.includes(s.id)?'skill-chip selected':'skill-chip'} onClick={()=>toggle(s.id)} key={s.id}>{otherSkills.includes(s.id)&&<Check size={12}/>} {s.name}</button>)}</div></div><label>What do you hope to gain from Recode? *<textarea required rows={3} value={form.expectations} onChange={e=>update('expectations',e.target.value)} placeholder="Tell us what you’re excited to learn, create or discover..."/></label><label className="photo-upload"><Camera size={19}/><span><strong>Add a profile photo</strong><small>Optional · JPG, PNG or WebP · up to 5MB</small></span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPhoto(e.target.files?.[0]??null)}/><span className="upload-action">{photo?photo.name:'Choose photo'}</span></label><button className="button button-dark full" disabled={busy}>{busy?<><LoaderCircle className="spin"/> Sending your registration</>:'Complete registration'} {!busy&&<ArrowUpRight size={17}/>}</button><p className="form-privacy">Your information is used only to coordinate Recode 1.0 and your participation.</p></form>}
+  useEffect(()=>{
+    if(!done)return;
+    let active=true;
+    setFlyerPreparing(true);
+    void createRecodeFlyerBlob({
+      fullName:form.full_name,
+      venue:eventInfo?.venue_address||eventInfo?.venue||'Mass Comm Department, Hall 2, UNIZIK',
+      startsAt:eventInfo?.starts_at||'2026-12-11T15:00:00+01:00',
+      photo
+    }).then(blob=>{if(active)setFlyerBlob(blob);}).catch(()=>{if(active)onNotice('Your “I will be there” flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerPreparing(false);});
+    return()=>{active=false;};
+  },[done,form.full_name,eventInfo,onNotice,photo]);
+
+  const downloadFlyer=()=>{
+    if(!flyerBlob)return;
+    const url=URL.createObjectURL(flyerBlob);
+    const a=document.createElement('a');a.href=url;a.download='recode-i-will-be-there.png';a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const shareFlyer=async()=>{
+    if(!flyerBlob)return;
+    const file=new File([flyerBlob],'recode-i-will-be-there.png',{type:'image/png'});
+    const shareData={title:'I will be there — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK. Join me for three days of practical digital skills training — all free.'};
+    try{
+      if(navigator.share&&navigator.canShare?.({files:[file]})){
+        await navigator.share({...shareData,files:[file]});
+      }else if(navigator.share){
+        await navigator.share({...shareData,url:window.location.origin});
+      }else if(navigator.clipboard){
+        await navigator.clipboard.writeText(window.location.origin);
+        onNotice('The RECODE link has been copied. This browser cannot share image files directly.');
+      }else{
+        onNotice('Direct image sharing is not supported here. Download the flyer instead.');
+      }
+    }catch(error){
+      if(error instanceof DOMException&&error.name==='AbortError')return;
+      onNotice('Sharing was not available. You can still download the flyer.');
+    }
+  };
+  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your registration has been received and is awaiting confirmation from the RECODE team.':'Tell us a little about yourself. You can register now and choose your skill interests whenever you’re ready.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
+    {done?<div className="success-panel registration-success-panel"><div className="success-icon"><Check size={28}/></div><span className="section-kicker">YOU’RE ON THE RECODE LIST</span><h3>Welcome to RECODE.</h3><p>Your registration code is <strong>{registrationCode}</strong>. Keep it safe. Your QR event pass will appear in your personal registration account once your place is confirmed.</p><div className="registration-success-flyer"><strong>RECODE <span>1.0</span></strong><b>I WILL BE<br/><em>THERE.</em></b><small>11–13 DECEMBER 2026 · UNIZIK</small></div><div className="registration-success-actions"><button className="button button-dark" disabled={!flyerBlob||flyerPreparing} onClick={()=>void shareFlyer()}>{flyerPreparing?<LoaderCircle className="spin"/>:<Share2 size={16}/>} Share my flyer</button><button className="export-btn" disabled={!flyerBlob||flyerPreparing} onClick={downloadFlyer}><Download size={15}/> Download</button></div><a className="under-link" href="/my-registration">Open my registration account <ArrowRight size={16}/></a><button className="under-link" onClick={onClose}>Back to the experience</button></div>:
+    <form onSubmit={submit} className="registration-form"><div className="form-row"><label>Full name *<input required value={form.full_name} onChange={e=>update('full_name',e.target.value)} placeholder="Your full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label></div><div className="form-row"><label>Phone number *<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234 800 000 0000"/></label><label>Department / field *<input required value={form.department} onChange={e=>update('department',e.target.value)} placeholder="e.g. Computer Science"/></label></div><label>Institution <span className="optional">OPTIONAL</span><input value={form.institution} onChange={e=>update('institution',e.target.value)} placeholder="School, organisation or community"/></label><div className="form-row"><label>Experience level *<select value={form.skill_level} onChange={e=>update('skill_level',e.target.value)}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>Preferred skill area <span className="optional">OPTIONAL</span><select value={form.primary_skill_id} onChange={e=>update('primary_skill_id',e.target.value)}><option value="">I’m still exploring</option>{skills.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="skill-picker"><span className="field-title">Other skill interests <span className="optional">OPTIONAL · SELECT ALL THAT APPLY</span></span><div className="skill-chips">{skills.filter(s=>s.id!==form.primary_skill_id).map(s=><button type="button" className={otherSkills.includes(s.id)?'skill-chip selected':'skill-chip'} onClick={()=>toggle(s.id)} key={s.id}>{otherSkills.includes(s.id)&&<Check size={12}/>} {s.name}</button>)}</div></div><label>What do you hope to gain from Recode? *<textarea required rows={3} value={form.expectations} onChange={e=>update('expectations',e.target.value)} placeholder="Tell us what you’re excited to learn, create or discover..."/></label><div className="photo-upload-wrap"><label className="photo-upload"><Camera size={19}/><span><strong>Add a profile photo</strong><small>Optional · JPG, PNG or WebP · up to 5MB</small></span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPhoto(e.target.files?.[0]??null)}/><span className="upload-action">{photo?'Change photo':'Choose photo'}</span></label>{photoPreview&&<div className="photo-upload-preview"><img src={photoPreview} alt="Your profile photo preview"/><span>This photo will appear on your “I will be there” flyer.</span><button type="button" onClick={()=>setPhoto(null)}>Remove photo</button></div>}</div><button className="button button-dark full" disabled={busy}>{busy?<><LoaderCircle className="spin"/> Sending your registration</>:'Complete registration'} {!busy&&<ArrowUpRight size={17}/>}</button><p className="form-privacy">Your information is used only to coordinate Recode 1.0 and your participation.</p></form>}
   </div></div>;
 }
 
