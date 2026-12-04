@@ -5,13 +5,13 @@ import { supabase } from '../lib/supabase';
 import { createRecodeFlyerBlob } from '../lib/recodeFlyer';
 
 type SkillOption={id:string;name:string;category?:string};
-type Attendance={checked_in_at:string;checkin_method:string}|null;
+type AttendanceDay={day_number:number;label:string;event_date:string;checked_in_at:string|null;checkin_method:string|null};
 type Interest={skill_id:string;name:string;is_primary:boolean};
 type AccountData={
  id:string;full_name:string;email:string;phone:string;department:string;institution:string|null;
  skill_level:string;primary_skill_id:string|null;other_skill_ids:string[];expectations:string;
  registration_code:string;registration_status:string;photo_path:string|null;is_walk_in:boolean;
- interests:Interest[];attendance:Attendance;
+ interests:Interest[];attendance_days:AttendanceDay[];
  event:{name:string;starts_at:string;timezone:string;venue:string|null;venue_address:string|null};
 };
 
@@ -136,16 +136,16 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  };
 
 
- const recordMyAttendance=useCallback(async()=>{
+ const recordMyAttendance=useCallback(async(qrToken:string)=>{
   if(!supabase)return;
   setScanBusy(true);setScanMessage('');setScanError(false);
-  const {data,error}=await supabase.rpc('checkin_my_recode_attendance');
+  const {data,error}=await supabase.rpc('checkin_my_recode_attendance',{p_qr_token:qrToken});
   setScanBusy(false);
   if(error||!data?.success){
    setScanError(true);setScanMessage(data?.error||error?.message||'We could not validate your registration. Please try again.');
    return;
   }
-  setScanMessage(data.already_checked_in?'Your attendance was already recorded. You are checked in.':'Your registration is verified and your attendance is now recorded.');
+  setScanMessage(data.already_checked_in?`Your Day ${data.day_number} attendance was already recorded.`:`Your Day ${data.day_number} attendance has been recorded successfully.`);
   await loadAccount();
  },[loadAccount]);
 
@@ -156,11 +156,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    stopCamera=()=>controls.stop();
    if(result&&active){
     const value=result.getText().trim();active=false;controls.stop();setScannerOpen(false);
-    if(value!=='RECODE-1.0-SELF-ATTENDANCE'){
-     setScanError(true);setScanMessage('That is not the official RECODE attendance poster QR. Please scan the event check-in poster.');
-    }else{
-     void recordMyAttendance();
-    }
+    void recordMyAttendance(value);
    }
   }).then(controls=>{if(!active)controls.stop();else stopCamera=()=>controls.stop();})
    .catch(()=>{if(active){setScannerOpen(false);setScanError(true);setScanMessage('Camera access was unavailable. Allow camera access and try again.');}});
@@ -195,7 +191,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   }
  };
 
- const checkedIn=Boolean(account?.attendance);
+ const checkedIn=Boolean(account?.attendance_days?.some(day=>day.checked_in_at));
 
  return <main className="participant-account-page">
   <div className="account-topbar">
@@ -263,8 +259,8 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
        {account.registration_status!=='cancelled'?<>
         <div className="account-self-scan">
          <div className="account-camera-mark"><Camera size={30}/></div>
-         <strong>Scan the event poster to confirm your attendance</strong>
-         <p>Open your camera here and scan the shared RECODE attendance QR displayed at the venue. Your signed-in account will be checked automatically.</p>
+         <strong>Scan today's RECODE attendance QR</strong>
+         <p>Open your camera here and scan the QR for the correct event day. Your signed-in account will be checked automatically, and each day's attendance is saved separately.</p>
          {scannerOpen&&<video ref={videoRef} className="qr-video" muted playsInline/>}
          <button className="button button-dark" onClick={()=>{setScanMessage('');setScanError(false);setScannerOpen(v=>!v);}} disabled={scanBusy}><Camera size={16}/>{scannerOpen?'Close camera':'Open camera to scan'}</button>
          {scanBusy&&<div className="account-loading"><RefreshCw className="spin"/> Validating your registration…</div>}
@@ -272,7 +268,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
         </div>
         <div className="account-pass-meta"><strong>{account.registration_code}</strong><span>Keep this registration code for reference</span></div>
        </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your registration is saved.</strong><span>We’ll keep your registration and skill preferences here.</span></div>}
-       {checkedIn&&account.attendance&&<div className="account-attendance-confirm"><CheckCircle2 size={16}/> Checked in {new Date(account.attendance.checked_in_at).toLocaleString('en-NG',{timeZone:account.event.timezone||'Africa/Lagos'})}</div>}
+       <div className="participant-day-attendance">{(account.attendance_days??[]).map(day=><div className="participant-day-row" key={day.day_number}><div><strong>{day.label}</strong><small>{new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</small></div>{day.checked_in_at?<span className="account-checked-label">Present · {new Date(day.checked_in_at).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',timeZone:account.event.timezone||'Africa/Lagos'})}</span>:<span className="account-notchecked-label">Not recorded</span>}</div>)}</div>
       </article>
       <article className="account-panel account-flyer-panel">
        <div className="account-panel-title"><span><Sparkles size={17}/> Share your RECODE moment</span><span className="account-free-label">YOUR PERSONAL FLYER</span></div>
@@ -285,8 +281,8 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
       </article>
      </div>
      <article className="account-panel account-attendance-panel">
-      <div className="account-panel-title"><span><CheckCircle2 size={17}/> Event-day attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{checkedIn?'PRESENT':'NOT CHECKED IN'}</span></div>
-      {checkedIn?<p>Your attendance has been recorded. Keep this account available in case the event team needs to verify your details.</p>:<p>On 11–13 December, scan the shared RECODE event poster QR using the camera above. If your phone cannot scan, give the team your registration code <strong>{account.registration_code}</strong> or the email/phone on your registration. They can find your details and record your attendance.</p>}
+      <div className="account-panel-title"><span><CheckCircle2 size={17}/> Three-day attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{(account.attendance_days??[]).filter(day=>day.checked_in_at).length}/3 DAYS RECORDED</span></div>
+      <p>Scan the QR displayed for each day you attend. Your Day 1, Day 2 and Day 3 records are kept separately. If your phone cannot scan, give the team your registration code <strong>{account.registration_code}</strong> so they can find your details and record that day's attendance.</p>
      </article>
     </>
    )}
