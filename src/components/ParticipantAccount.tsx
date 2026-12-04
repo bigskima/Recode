@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
-import { ArrowLeft, CalendarDays, Check, CheckCircle2, Clock3, Download, LogOut, Mail, MapPin, RefreshCw, Share2, ShieldCheck, Sparkles, UserRound, WalletCards } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { BrowserQRCodeReader } from '@zxing/browser';
+import { ArrowLeft, CalendarDays, Camera, Check, CheckCircle2, Clock3, Download, LogOut, Mail, MapPin, RefreshCw, Share2, ShieldCheck, Sparkles, UserRound, WalletCards } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { createRecodeFlyerBlob } from '../lib/recodeFlyer';
 
@@ -10,7 +10,7 @@ type Interest={skill_id:string;name:string;is_primary:boolean};
 type AccountData={
  id:string;full_name:string;email:string;phone:string;department:string;institution:string|null;
  skill_level:string;primary_skill_id:string|null;other_skill_ids:string[];expectations:string;
- registration_code:string;qr_token:string;registration_status:string;photo_path:string|null;is_walk_in:boolean;
+ registration_code:string;registration_status:string;photo_path:string|null;is_walk_in:boolean;
  interests:Interest[];attendance:Attendance;
  event:{name:string;starts_at:string;timezone:string;venue:string|null;venue_address:string|null};
 };
@@ -37,6 +37,11 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  const [otherSkills,setOtherSkills]=useState<string[]>([]);
  const [flyer,setFlyer]=useState<Blob|null>(null);
  const [flyerBusy,setFlyerBusy]=useState(false);
+ const [scannerOpen,setScannerOpen]=useState(false);
+ const [scanBusy,setScanBusy]=useState(false);
+ const [scanMessage,setScanMessage]=useState('');
+ const [scanError,setScanError]=useState(false);
+ const videoRef=useRef<HTMLVideoElement|null>(null);
 
  const loadAccount=useCallback(async()=>{
   if(!supabase){setLoading(false);setError('The registration service is unavailable.');return;}
@@ -130,6 +135,38 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   setNotice('Your skill preferences have been updated.');
  };
 
+
+ const recordMyAttendance=useCallback(async()=>{
+  if(!supabase)return;
+  setScanBusy(true);setScanMessage('');setScanError(false);
+  const {data,error}=await supabase.rpc('checkin_my_recode_attendance');
+  setScanBusy(false);
+  if(error||!data?.success){
+   setScanError(true);setScanMessage(data?.error||error?.message||'We could not validate your registration. Please try again.');
+   return;
+  }
+  setScanMessage(data.already_checked_in?'Your attendance was already recorded. You are checked in.':'Your registration is verified and your attendance is now recorded.');
+  await loadAccount();
+ },[loadAccount]);
+
+ useEffect(()=>{
+  if(!scannerOpen||!videoRef.current)return;
+  const reader=new BrowserQRCodeReader();let active=true;let stopCamera:(()=>void)|undefined;
+  reader.decodeFromVideoDevice(undefined,videoRef.current,(result,_error,controls)=>{
+   stopCamera=()=>controls.stop();
+   if(result&&active){
+    const value=result.getText().trim();active=false;controls.stop();setScannerOpen(false);
+    if(value!=='RECODE-1.0-SELF-ATTENDANCE'){
+     setScanError(true);setScanMessage('That is not the official RECODE attendance poster QR. Please scan the event check-in poster.');
+    }else{
+     void recordMyAttendance();
+    }
+   }
+  }).then(controls=>{if(!active)controls.stop();else stopCamera=()=>controls.stop();})
+   .catch(()=>{if(active){setScannerOpen(false);setScanError(true);setScanMessage('Camera access was unavailable. Allow camera access and try again.');}});
+  return()=>{active=false;stopCamera?.();};
+ },[scannerOpen,recordMyAttendance]);
+
  const downloadFlyer=()=>{
   if(!flyer||!account)return;
   const url=URL.createObjectURL(flyer);
@@ -158,7 +195,6 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   }
  };
 
- const passUrl=account?window.location.origin+'/pass/'+account.qr_token:'';
  const checkedIn=Boolean(account?.attendance);
 
  return <main className="participant-account-page">
@@ -172,7 +208,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      <div className="account-brand-mark">R<span>.</span></div>
      <span className="section-kicker">YOUR RECODE SPACE</span>
      <h1>Your registration,<br/><em>all in one place.</em></h1>
-     <p className="account-intro">Sign in with the email and password you created during registration. Your details, event QR pass and attendance record stay here.</p>
+     <p className="account-intro">Sign in with the email and password you created during registration. Your details and attendance record stay here.</p>
      {loading?<div className="account-loading"><RefreshCw className="spin"/> Checking your sign-in…</div>:<form onSubmit={requestAccess} className="account-login-form">
       <label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/></label><label>Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your account password" autoComplete="current-password"/></label>
       <button className="button button-dark full" disabled={sending}>{sending?<RefreshCw className="spin"/>:<Mail size={17}/>} Sign in to my account</button>
@@ -223,11 +259,18 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      </section>
      <div className="account-overview-grid account-lower-grid">
       <article className="account-panel account-pass-panel">
-       <div className="account-panel-title"><span><WalletCards size={17}/> Your event pass</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{checkedIn?'ATTENDANCE RECORDED':'READY FOR EVENT DAY'}</span></div>
+       <div className="account-panel-title"><span><WalletCards size={17}/> Attendance validation</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{checkedIn?'ATTENDANCE RECORDED':'READY TO VALIDATE'}</span></div>
        {account.registration_status!=='cancelled'?<>
-        <div className="account-qr"><QRCodeSVG value={passUrl} size={190} level="H" includeMargin/></div>
-        <p>Show this personal QR pass to the RECODE team when you arrive. They can scan it to record your attendance.</p>
-        <div className="account-pass-meta"><strong>{account.registration_code}</strong><a href={passUrl} target="_blank" rel="noreferrer">Open full pass</a></div>
+        <div className="account-self-scan">
+         <div className="account-camera-mark"><Camera size={30}/></div>
+         <strong>Scan the event poster to confirm your attendance</strong>
+         <p>Open your camera here and scan the shared RECODE attendance QR displayed at the venue. Your signed-in account will be checked automatically.</p>
+         {scannerOpen&&<video ref={videoRef} className="qr-video" muted playsInline/>}
+         <button className="button button-dark" onClick={()=>{setScanMessage('');setScanError(false);setScannerOpen(v=>!v);}} disabled={scanBusy}><Camera size={16}/>{scannerOpen?'Close camera':'Open camera to scan'}</button>
+         {scanBusy&&<div className="account-loading"><RefreshCw className="spin"/> Validating your registration…</div>}
+         {scanMessage&&<div className={scanError?'account-inline-error':'account-attendance-confirm'}>{scanError?null:<CheckCircle2 size={16}/>} {scanMessage}</div>}
+        </div>
+        <div className="account-pass-meta"><strong>{account.registration_code}</strong><span>Keep this registration code for reference</span></div>
        </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your event pass is ready.</strong><span>We’ll keep your registration and skill preferences here.</span></div>}
        {checkedIn&&account.attendance&&<div className="account-attendance-confirm"><CheckCircle2 size={16}/> Checked in {new Date(account.attendance.checked_in_at).toLocaleString('en-NG',{timeZone:account.event.timezone||'Africa/Lagos'})}</div>}
       </article>
@@ -243,7 +286,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      </div>
      <article className="account-panel account-attendance-panel">
       <div className="account-panel-title"><span><CheckCircle2 size={17}/> Event-day attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{checkedIn?'PRESENT':'NOT CHECKED IN'}</span></div>
-      {checkedIn?<p>Your attendance has been recorded. Keep this account available in case the event team needs to verify your details.</p>:<p>On 11–13 December, show the QR pass above at the check-in desk. If your phone cannot scan or display the code, give the team your registration code <strong>{account.registration_code}</strong> or the email/phone on your registration. They can find your details and record your attendance.</p>}
+      {checkedIn?<p>Your attendance has been recorded. Keep this account available in case the event team needs to verify your details.</p>:<p>On 11–13 December, scan the shared RECODE event poster QR using the camera above. If your phone cannot scan, give the team your registration code <strong>{account.registration_code}</strong> or the email/phone on your registration. They can find your details and record your attendance.</p>}
      </article>
     </>
    )}
