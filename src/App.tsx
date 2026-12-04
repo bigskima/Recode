@@ -363,7 +363,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
       const safeName=photo.name.replace(/[^a-zA-Z0-9.-]/g,'-');
       photoPath='participants/'+crypto.randomUUID()+'-'+safeName;
       const {error:uploadError}=await supabase.storage.from('recode-profile-photos').upload(photoPath,photo,{upsert:false,contentType:photo.type});
-      if(uploadError){setBusy(false);onNotice('Photo upload failed. Please try again or continue without a photo.');return;}
+      if(uploadError){setBusy(false);onNotice('Photo upload failed. Your account is ready; submit again to retry the upload and complete your registration.');return;}
     }
     const {data,error}=await supabase.rpc('register_recode_participant',{
       p_full_name:form.full_name,p_email:form.email,p_phone:form.phone,p_department:form.department,
