@@ -584,3 +584,54 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  .partner-collective-logo{width:58px;height:58px}
  .partner-collective-name{font-size:8px}
 }
+
+
+/* Partner directory: clear logo marks and a small, moving brand ribbon. */
+.partner-directory-float{
+ position:relative;overflow:hidden;width:100%;margin:0 0 25px;padding:13px 0;
+ border-top:1px solid rgba(255,154,97,.18);border-bottom:1px solid rgba(255,154,97,.18);
+ mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+}
+.partner-directory-float-track{
+ display:flex;align-items:center;gap:clamp(17px,3vw,34px);width:max-content;
+ padding:0 16px;animation:partnerDirectoryDrift 34s linear infinite;
+}
+.partner-directory-float:hover .partner-directory-float-track{animation-play-state:paused}
+.partner-float-mark{
+ display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;
+ overflow:hidden;background:#fffaf3;border:1px solid rgba(255,154,97,.58);
+ box-shadow:0 5px 18px rgba(0,0,0,.18);transition:transform .25s ease,box-shadow .25s ease;
+}
+.partner-float-mark:hover{transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 4px rgba(239,113,54,.14)}
+.partner-float-mark img{display:block;width:100%;height:100%;padding:7px;object-fit:contain}
+.partner-float-mark b{color:#20251f;font:900 14px Manrope,Arial,sans-serif}
+@keyframes partnerDirectoryDrift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.partner-directory-logo{
+ display:grid;place-items:center;flex:none;width:112px;height:112px;margin:0 auto 23px;
+ border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff 0,#fffaf3 62%,#f2e8dc 100%);
+ border:1px solid rgba(255,154,97,.38);overflow:hidden;
+ box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 0 0 5px rgba(255,255,255,.42);
+}
+.partner-directory-logo img{display:block;width:100%;height:100%;padding:17px;object-fit:contain;object-position:center}
+.partner-directory-logo>span{color:#20251f;font:900 30px Manrope,Arial,sans-serif;letter-spacing:-1.5px}
+.partner-directory-card{padding:25px 22px 24px;text-align:center;align-items:center;min-height:340px}
+.partner-directory-card .partner-tier{display:block;margin-bottom:3px}
+.partner-directory-card h2{overflow-wrap:anywhere}
+.partner-directory-card>strong,.partner-directory-card>p{width:100%}
+.partner-directory-card>p{font-size:13px;line-height:1.75}
+.partner-directory-card .partner-card-link{margin-top:auto}
+@media(max-width:640px){
+ .partner-directory-float{margin:0 -2px 19px;padding:10px 0}
+ .partner-float-mark{width:39px;height:39px}
+ .partner-float-mark img{padding:6px}
+ .partner-directory-grid{gap:12px;margin-top:6px}
+ .partner-directory-card{min-height:320px;padding:17px 13px 18px;border-radius:17px}
+ .partner-directory-logo{width:84px;height:84px;margin-bottom:17px}
+ .partner-directory-logo img{padding:13px}
+ .partner-directory-logo>span{font-size:24px}
+ .partner-directory-card h2{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .partner-directory-float-track{animation:none!important}
+ .partner-float-mark,.partner-directory-card{transition:none!important}
+}
