@@ -133,7 +133,7 @@ html,body{background:#191916;color:#f2eee6}
 .topbar .brand,.topbar .nav-links>a,.mobile-menu{color:#f2eee6}
 .topbar .nav-links>a:hover{color:#ed6b2e}
 .nav-cta,.button-dark,.button-light{background:#ed6b2e!important;color:#191916!important}
-.button-light:hover,.button-dark:hover,.nav-cta:hover{background:#f0834d!important}
+.button-light:hover,.button-dark:hover,.nav-cta:hover{background:#ed6b2e!important}
 .hero,.manifesto-section,.final-cta,.countdown-section,.intro-section,.tracks-section,.schedule-section,.speakers-section,.gallery-section,.partners-section,.contact-section{background:#191916!important;color:#f2eee6}
 .countdown-section h2,.intro-section h2,.tracks-section h2,.schedule-section h2,.speakers-section h2,.gallery-section h2,.partners-section h2,.contact-section h2,.section-head h2,.final-cta h2{color:#f2eee6}
 .countdown-section .count-unit{background:#24231f;border:1px solid rgba(237,107,46,.32);padding:15px}
