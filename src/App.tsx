@@ -343,7 +343,7 @@ function RegistrationModal({skills,partners,flyerTheme,onClose,onNotice}:{skills
   async function downloadFlyer(){
     const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1480;
     const ctx=canvas.getContext('2d');if(!ctx)return;
-    const palette={bg:'#191916',accent:'#ed6b2e',text:'#f2eee6',glow:'#c95325',muted:'#d6cfc3'};
+    const palette={bg:'#191916',accent:'#ed6b2e',text:'#f2eee6',glow:'#ed6b2e',muted:'#d6cfc3'};
     ctx.fillStyle=palette.bg;ctx.fillRect(0,0,1080,1480);
     const glow=ctx.createRadialGradient(830,360,40,830,360,600);glow.addColorStop(0,palette.glow);glow.addColorStop(1,palette.bg);ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1050);
     const loadImage=(src:string)=>new Promise<HTMLImageElement|null>(resolve=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=src;});
