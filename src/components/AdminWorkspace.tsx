@@ -4,7 +4,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { supabase } from '../lib/supabase';
 import { ArrowLeft, Copy, Eye, CalendarDays, Mic2, Users, CheckCircle2, Clock3, Search, Download, QrCode, Layers3, BarChart3, LogOut, RefreshCw, Check, X, LoaderCircle, ScanLine, ImagePlus, Upload, Trash2, ChevronUp, ChevronDown, Handshake, ExternalLink } from 'lucide-react';
 
-type Participant = { id:string; full_name:string; email:string; phone:string; department:string; institution:string|null; skill_level:string; primary_skill_id:string|null; registration_code:string; qr_token:string; registration_status:string; created_at:string; expectations:string; photo_path:string|null };
+type Participant = { id:string; full_name:string; email:string; phone:string; department:string; institution:string|null; skill_level:string; primary_skill_id:string|null; registration_code:string; qr_token:string; registration_status:string; created_at:string; expectations:string; photo_path:string|null; is_walk_in:boolean };
 type Skill = { id:string; name:string };
 type ProgrammeItem={id:string;title:string;description:string|null;starts_at:string|null;ends_at:string|null;location:string|null;published:boolean};
 type Speaker={id:string;full_name:string;title:string|null;bio:string|null;photo_path:string|null;published:boolean};
@@ -13,9 +13,9 @@ type Partner={id:string;name:string;partner_type:string;tagline:string|null;desc
 type LearningGroup={id:string;name:string;description:string|null;capacity:number|null;skill_id:string|null};
 type AttendanceRow={participant_id:string;checked_in_at:string;checkin_method:string};
 type InterestRow={participant_id:string;skill_id:string};
-type Tab = 'registrations'|'interests'|'groups'|'attendance'|'programme'|'media'|'partners';
+type Tab = 'overview'|'registrations'|'interests'|'groups'|'attendance'|'programme'|'media'|'partners';
 export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNotice:(s:string)=>void}) {
- const [tab,setTab]=useState<Tab>('registrations');
+ const [tab,setTab]=useState<Tab>('overview');
  const [participants,setParticipants]=useState<Participant[]>([]);
  const [skills,setSkills]=useState<Skill[]>([]);
  const [eventId,setEventId]=useState('');const [eventVenue,setEventVenue]=useState('');const [registrationOpen,setRegistrationOpen]=useState(true);const [flyerTheme,setFlyerTheme]=useState('dark-editorial');
@@ -27,6 +27,10 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  const [role,setRole]=useState('');
  const [loading,setLoading]=useState(true);
  const [search,setSearch]=useState('');
+ const [registrationFilter,setRegistrationFilter]=useState('all');
+ const [attendanceSearch,setAttendanceSearch]=useState('');
+ const [walkinForm,setWalkinForm]=useState({full_name:'',email:'',phone:'',department:'',institution:'',skill_level:'Beginner',primary_skill_id:''});
+ const [walkinBusy,setWalkinBusy]=useState(false);
  const [busyId,setBusyId]=useState('');
  const [scanToken,setScanToken]=useState('');
  const [scanBusy,setScanBusy]=useState(false);
@@ -49,7 +53,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   if(!admin){setLoading(false);onNotice('This account does not have administrator access.');return;}
   setRole(admin.role);
   const [people,track,event,items,peopleSpeaking,attendanceResult,interestResult]=await Promise.all([
-   supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,qr_token,registration_status,created_at,expectations,photo_path').order('created_at',{ascending:false}),
+   supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,qr_token,registration_status,created_at,expectations,photo_path,is_walk_in').order('created_at',{ascending:false}),
    supabase.from('recode_skill_options').select('id,name').eq('active',true).order('sort_order'),
    supabase.from('recode_events').select('id,venue,registration_open,flyer_theme').eq('slug','recode-1-0').single(),
    supabase.from('recode_programme_items').select('id,title,description,starts_at,ends_at,location,published').order('sort_order'),
@@ -79,10 +83,14 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   const names=interestRows.filter(row=>row.participant_id===participantId).map(row=>skillName(row.skill_id)).filter(name=>name!=='Not selected');
   return names.length?names.join(', '):'No skill preference yet';
  };
- const filtered=useMemo(()=>participants.filter(p=>[p.full_name,p.email,p.phone,p.registration_code].join(' ').toLowerCase().includes(search.toLowerCase())),[participants,search]);
+ const filtered=useMemo(()=>participants.filter(p=>[p.full_name,p.email,p.phone,p.registration_code,participantSkillNames(p.id)].join(' ').toLowerCase().includes(search.toLowerCase())&&(registrationFilter==='all'||p.registration_status===registrationFilter)),[participants,search,registrationFilter,interestRows,skills]);
+ const checkInMatches=useMemo(()=>attendanceSearch.trim().length<2?[]:participants.filter(p=>[p.full_name,p.email,p.phone,p.registration_code].join(' ').toLowerCase().includes(attendanceSearch.trim().toLowerCase())).slice(0,8),[participants,attendanceSearch]);
  const confirmed=participants.filter(p=>p.registration_status==='confirmed').length;
  const pending=participants.filter(p=>p.registration_status==='pending').length;
- const attended=new Set<string>();
+ const cancelled=participants.filter(p=>p.registration_status==='cancelled').length;
+ const checkedInIds=new Set(attendanceRows.map(row=>row.participant_id));
+ const noPreference=participants.filter(p=>p.registration_status!=='cancelled'&&!interestRows.some(row=>row.participant_id===p.id)&&!p.primary_skill_id).length;
+ const attendanceRate=confirmed?Math.round((attendanceRows.length/confirmed)*100):0;
  const approve=async(p:Participant)=>{
   if(!supabase)return;setBusyId(p.id);
   const {error}=await supabase.from('recode_participants').update({registration_status:'confirmed'}).eq('id',p.id);
