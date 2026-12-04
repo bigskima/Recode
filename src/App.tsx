@@ -14,6 +14,7 @@ type EventMedia = { id:string; title:string; alt_text:string; description:string
 type Partner = { id:string; name:string; partner_type:string; tagline:string|null; description:string|null; logo_path:string|null; website_url:string|null; learning_url:string|null; referral_label:string|null; sponsor_tier:string; show_on_site:boolean; show_on_flyer:boolean; published:boolean; sort_order:number };
 const fallbackSkills = ['AI Video Creation','Smartphone Graphic Design','Social Media Ads','Content Creation & Video Editing','Smartphone Web Development'];
 const skillIcons = [Code2, Smartphone, Palette, Layers3, BrainCircuit, BarChart3, ShieldCheck, Cpu, Sparkles, Monitor, Zap];
+const RECODE_AUTH_REDIRECT = 'https://recode-1-0.vercel.app';
 
 function useCountdown(target: string) {
   const [now, setNow] = useState(Date.now());
@@ -34,9 +35,8 @@ function App() {
   const [eventMedia,setEventMedia]=useState<EventMedia[]>([]);
   const [partners,setPartners]=useState<Partner[]>([]);
   const [notice, setNotice] = useState('');
-  const [adminEmail, setAdminEmail] = useState('skima714@gmail.com');
+  const [adminEmail, setAdminEmail] = useState('okonkwonath1@gmail.com');
   const [adminPassword, setAdminPassword] = useState('');
-  const [adminCreate, setAdminCreate] = useState(false);
   const [adminRecovery, setAdminRecovery] = useState(false);
   const [adminPasswordConfirm, setAdminPasswordConfirm] = useState('');
   const [adminWorkspace, setAdminWorkspace] = useState(false);
@@ -70,37 +70,53 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!isAdminRoute || !supabase) return;
+    if (!supabase) return;
+    const client = supabase;
     let active = true;
-    const recoveryRedirect = window.location.hash.includes('type=recovery');
-    if (recoveryRedirect) {
+    const hasRecoveryRedirect = () =>
+      window.location.hash.includes('type=recovery') ||
+      new URLSearchParams(window.location.search).get('type') === 'recovery';
+
+    const openRecoveryScreen = (email?: string | null) => {
+      if (window.location.pathname !== '/admin') {
+        window.history.replaceState({}, '', '/admin' + window.location.search + window.location.hash);
+      }
       setAdminRecovery(true);
-      void supabase.auth.getUser().then(({ data }) => {
+      setAdminOpen(true);
+      setAdminWorkspace(false);
+      setAdminPassword('');
+      setAdminPasswordConfirm('');
+      if (email) setAdminEmail(email);
+    };
+
+    const recoveryRedirect = hasRecoveryRedirect();
+    if (recoveryRedirect) {
+      openRecoveryScreen();
+      void client.auth.getUser().then(({ data }) => {
         if (active && data.user?.email) setAdminEmail(data.user.email);
       });
     }
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') {
-        setAdminRecovery(true);
-        setAdminCreate(false);
-        setAdminOpen(true);
-        setAdminWorkspace(false);
+        openRecoveryScreen(session?.user?.email);
       }
     });
-    if (!recoveryRedirect) {
+
+    if (isAdminRoute && !recoveryRedirect) {
       void (async () => {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await client.auth.getSession();
         if (!active || !session) return;
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        const { data: { user }, error: userError } = await client.auth.getUser();
         if (!active || userError || !user) return;
-        const { data: allowedAdmin, error: adminError } = await supabase
+        const { data: allowedAdmin, error: adminError } = await client
           .from('recode_admins').select('role').eq('user_id', user.id).maybeSingle();
         if (!active) return;
         if (allowedAdmin && !adminError) {
           setAdminOpen(false);
           setAdminWorkspace(true);
         } else {
-          await supabase.auth.signOut();
+          await client.auth.signOut();
           if (active) {
             setAdminOpen(true);
             setNotice('This account does not have administrator access.');
@@ -108,6 +124,7 @@ function App() {
         }
       })();
     }
+
     return () => {
       active = false;
       subscription.unsubscribe();
@@ -119,6 +136,32 @@ function App() {
   const openRegistration = () => { if (eventInfo && !eventInfo.registration_open) { setNotice('Registration is currently closed.'); return; } setRegisterOpen(true); };
   if (window.location.pathname === '/my-registration') return <Suspense fallback={<div className="participant-account-page"><div className="account-loading">Opening your RECODE account…</div></div>}><ParticipantAccount skills={skills}/></Suspense>;
   if (window.location.pathname.startsWith('/pass/')) return <Suspense fallback={<div className="public-pass-page">Loading your pass…</div>}><ParticipantPass token={decodeURIComponent(window.location.pathname.split('/')[2] ?? '')}/></Suspense>;
+
+  async function requestAdminPasswordReset() {
+    if (!supabase) {
+      setNotice('Password recovery is temporarily unavailable. Please try again shortly.');
+      return;
+    }
+    const email = adminEmail.trim().toLowerCase();
+    if (!email) {
+      setNotice('Enter the administrator email address first.');
+      return;
+    }
+    setAdminBusy(true);
+    setNotice('');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: RECODE_AUTH_REDIRECT + '/admin'
+    });
+    setAdminBusy(false);
+    if (error) {
+      const message = error.message.toLowerCase().includes('rate limit')
+        ? 'A reset email was recently requested. Wait a little before requesting another, then check your inbox and spam folder.'
+        : 'We could not send the reset email: ' + error.message;
+      setNotice(message);
+      return;
+    }
+    setNotice('Password reset email requested for ' + email + '. Open the newest message and use the link to choose your password. Check Spam or Promotions if it is not in your inbox.');
+  }
 
   async function handleAdminLogin(e: FormEvent) {
     e.preventDefault();
@@ -140,7 +183,7 @@ function App() {
       const { error } = await supabase.auth.updateUser({ password: adminPassword });
       if (error) {
         setAdminBusy(false);
-        setNotice('We could not update your password. Please request a new reset link and try again.');
+        setNotice('We could not update your password: ' + error.message + '. Request a fresh reset email and open the newest link.');
         return;
       }
       await supabase.auth.signOut();
@@ -152,52 +195,7 @@ function App() {
       return;
     }
 
-    if (adminCreate) {
-      if (email !== 'emelieokonkwo16@gmail.com') {
-        setAdminBusy(false);
-        setNotice('The main administrator account must use the approved programme email address.');
-        return;
-      }
-      if (adminPassword.length < 8) {
-        setAdminBusy(false);
-        setNotice('Choose a password with at least 8 characters.');
-        return;
-      }
-      if (adminPassword !== adminPasswordConfirm) {
-        setAdminBusy(false);
-        setNotice('The passwords do not match.');
-        return;
-      }
-      const { data, error } = await supabase.auth.signUp({
-        email, password: adminPassword,
-        options: { emailRedirectTo: window.location.origin + '/admin' }
-      });
-      if (error) {
-        setAdminBusy(false);
-        setNotice('We could not create this account. It may already exist; try signing in or resetting its password.');
-        return;
-      }
-      if (data.session) {
-        const { data: boot, error: bootError } = await supabase.rpc('bootstrap_recode_owner');
-        if (bootError || !boot?.success) {
-          await supabase.auth.signOut();
-          setAdminBusy(false);
-          setNotice(boot?.error || 'Administrator setup could not be completed. Please try again.');
-          return;
-        }
-        setAdminBusy(false);
-        setAdminOpen(false);
-        setAdminWorkspace(true);
-        return;
-      }
-      setAdminBusy(false);
-      setAdminCreate(false);
-      setAdminEmail(email);
-      setAdminPassword('');
-      setAdminPasswordConfirm('');
-      setNotice('Your account has been created. Check your email to confirm it, then return here to sign in.');
-      return;
-    }
+
 
     const { error } = await supabase.auth.signInWithPassword({ email, password: adminPassword });
     if (error) {
@@ -309,7 +307,7 @@ function App() {
 
     {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={closeAdminWorkspace} onNotice={setNotice}/></Suspense>}
     {registerOpen && <RegistrationModal skills={skills} eventInfo={eventInfo} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
-    {adminOpen && <div className={isAdminRoute ? 'admin-route-screen' : 'modal-backdrop'} onMouseDown={e=>{if(!isAdminRoute&&e.target===e.currentTarget)setAdminOpen(false)}}><form className={isAdminRoute ? 'admin-modal admin-route-card' : 'admin-modal'} onSubmit={handleAdminLogin}>{!isAdminRoute && <button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button>}<span className="section-kicker">RECODE / ADMIN</span><LockKeyhole size={30}/><h2>{adminRecovery?'Choose a new password.':adminCreate?'Create the main admin account.':'Welcome back.'}</h2><p>{adminRecovery?'Choose a new password for your administrator account.':adminCreate?'Set up the main administrator account for the RECODE programme.':'Sign in to manage registrations and programme activities.'}</p><label>Email address<input type="email" required disabled={adminRecovery} value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>{adminRecovery?'New password':'Password'}<input type="password" required minLength={8} value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder={adminRecovery?'At least 8 characters':'Your password'}/></label>{adminCreate&&<label>Confirm password<input type="password" required minLength={8} value={adminPasswordConfirm} onChange={e=>setAdminPasswordConfirm(e.target.value)} placeholder="Enter the password again"/></label>}{adminRecovery&&<label>Confirm new password<input type="password" required minLength={8} value={adminPasswordConfirm} onChange={e=>setAdminPasswordConfirm(e.target.value)} placeholder="Enter the new password again"/></label>}<button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminRecovery?'Update password':adminCreate?'Create admin account':'Sign in'} <ArrowRight size={16}/></button>{!adminCreate&&!adminRecovery&&<><button type="button" className="admin-toggle" onClick={async()=>{if(!supabase||!adminEmail.trim()){setNotice('Enter the organiser email address first.');return;}const {error}=await supabase.auth.resend({type:'signup',email:adminEmail.trim(),options:{emailRedirectTo:window.location.origin+'/admin'}});setNotice(error ? 'We could not send a confirmation email. Please try again.' : 'If this account needs confirmation, a fresh email has been requested.');}}>Resend confirmation email</button><button type="button" className="admin-toggle" onClick={async()=>{if(!supabase||!adminEmail.trim()){setNotice('Enter the account email address first.');return;}const {error}=await supabase.auth.resetPasswordForEmail(adminEmail.trim(),{redirectTo:window.location.origin+'/admin'});setNotice(error ? 'We could not send a password reset email. Please try again.' : 'Password reset email requested. Open the newest email to choose a new password.');}}>Forgot password? Send reset link</button></>}{!adminRecovery&&<button type="button" className="admin-toggle" onClick={()=>{setAdminCreate(!adminCreate);setAdminEmail(adminCreate?'skima714@gmail.com':'emelieokonkwo16@gmail.com');setAdminPassword('');setAdminPasswordConfirm('');setNotice('')}}>{adminCreate?'Already have access? Sign in':'First time? Create the main admin account'}</button>}</form></div>}
+    {adminOpen && <div className={isAdminRoute ? 'admin-route-screen' : 'modal-backdrop'} onMouseDown={e=>{if(!isAdminRoute&&e.target===e.currentTarget)setAdminOpen(false)}}><form className={isAdminRoute ? 'admin-modal admin-route-card' : 'admin-modal'} onSubmit={handleAdminLogin}>{!isAdminRoute && <button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button>}<span className="section-kicker">RECODE / ADMIN</span><LockKeyhole size={30}/><h2>{adminRecovery?'Choose a new password.':'Welcome back.'}</h2><p>{adminRecovery?'Choose a new password for your administrator account.':'Sign in to manage registrations and programme activities.'}</p><label>Email address<input type="email" required disabled={adminRecovery} value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>{adminRecovery?'New password':'Password'}<input type="password" required minLength={8} value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder={adminRecovery?'At least 8 characters':'Your password'}/></label>{adminRecovery&&<label>Confirm new password<input type="password" required minLength={8} value={adminPasswordConfirm} onChange={e=>setAdminPasswordConfirm(e.target.value)} placeholder="Enter the new password again"/></label>}<button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminRecovery?'Update password':'Sign in'} <ArrowRight size={16}/></button>{!adminRecovery&&<button type="button" className="admin-toggle" disabled={adminBusy} onClick={()=>void requestAdminPasswordReset()}>Forgot your password? Send a reset link</button>}</form></div>}
     {notice && <div className="toast" role="status">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
   </div>;
 }
