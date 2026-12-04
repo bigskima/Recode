@@ -17,7 +17,7 @@ type AccountData={
 
 function statusLabel(status:string){
  if(status==='confirmed')return 'Confirmed';
- if(status==='pending')return 'Awaiting confirmation';
+ if(status==='pending')return 'Registered';
  if(status==='cancelled')return 'Cancelled';
  return 'Registration update needed';
 }
@@ -29,7 +29,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  const [loading,setLoading]=useState(true);
  const [sending,setSending]=useState(false);
  const [saving,setSaving]=useState(false);
- const [linkSent,setLinkSent]=useState(false);
+ const [linkSent,setLinkSent]=useState(false);\n const [password,setPassword]=useState('');
  const [notice,setNotice]=useState('');
  const [error,setError]=useState('');
  const [primarySkill,setPrimarySkill]=useState('');
@@ -105,21 +105,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   return()=>{active=false;};
  },[account]);
 
- const requestAccess=async(e:FormEvent)=>{
-  e.preventDefault();
-  if(!supabase)return;
-  const value=email.trim().toLowerCase();
-  if(!value){setNotice('Enter the email address used for your RECODE registration.');return;}
-  setSending(true);setNotice('');setError('');
-  const {error:sendError}=await supabase.auth.signInWithOtp({
-   email:value,
-   options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+'/my-registration'}
-  });
-  setSending(false);
-  if(sendError){setNotice('We could not send your secure sign-in link. Check the email address and try again.');return;}
-  setLinkSent(true);
-  setNotice('Your secure sign-in link has been sent. Open it on this device to view your registration.');
- };
+ const requestAccess=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return;const value=email.trim().toLowerCase();if(!value||!password){setNotice('Enter your registration email and password.');return;}setSending(true);setNotice('');setError('');const {error:loginError}=await supabase.auth.signInWithPassword({email:value,password});setSending(false);if(loginError){setNotice('Email or password is incorrect. Use the password you created during registration.');return;}setLinkSent(false);};
 
  const signOut=async()=>{
   await supabase?.auth.signOut();
@@ -146,14 +132,14 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  const downloadFlyer=()=>{
   if(!flyer||!account)return;
   const url=URL.createObjectURL(flyer);
-  const a=document.createElement('a');a.href=url;a.download='recode-i-will-be-there.png';a.click();
+  const a=document.createElement('a');a.href=url;a.download='recode-count-me-in.png';a.click();
   URL.revokeObjectURL(url);
  };
 
  const shareFlyer=async()=>{
   if(!flyer||!account)return;
-  const file=new File([flyer],'recode-i-will-be-there.png',{type:'image/png'});
-  const shareData={title:'I will be there — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK. Join me for three days of practical digital skills training — all free.'};
+  const file=new File([flyer],'recode-count-me-in.png',{type:'image/png'});
+  const shareData={title:'Count Me In — RECODE 1.0',text:'I’m part of RECODE 1.0 at UNIZIK. Join me for three days of practical digital skills training — all free.'};
   try{
    if(navigator.share&&navigator.canShare?.({files:[file]})){
     await navigator.share({...shareData,files:[file]});
@@ -185,15 +171,15 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      <div className="account-brand-mark">R<span>.</span></div>
      <span className="section-kicker">YOUR RECODE SPACE</span>
      <h1>Your registration,<br/><em>all in one place.</em></h1>
-     <p className="account-intro">Open your personal RECODE account to review your details, update your skill interests, keep your event pass and share your “I will be there” flyer.</p>
+     <p className="account-intro">Sign in with the email and password you created during registration. Your details, event QR pass and attendance record stay here.</p>
      {loading?<div className="account-loading"><RefreshCw className="spin"/> Checking your sign-in…</div>:<form onSubmit={requestAccess} className="account-login-form">
-      <label>Email used for registration<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/></label>
-      <button className="button button-dark full" disabled={sending}>{sending?<RefreshCw className="spin"/>:<Mail size={17}/>} Send secure sign-in link</button>
-      {linkSent&&<p className="account-link-sent"><CheckCircle2 size={16}/> Check your inbox and open the link on this device.</p>}
+      <label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/></label><label>Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your account password" autoComplete="current-password"/></label>
+      <button className="button button-dark full" disabled={sending}>{sending?<RefreshCw className="spin"/>:<Mail size={17}/>} Sign in to my account</button>
+      
       {error&&<p className="account-inline-error">{error}</p>}
      </form>}
      {notice&&<p className="account-notice">{notice}</p>}
-     <p className="account-footnote"><ShieldCheck size={14}/> Only the verified email address connected to a registration can open its details.</p>
+     <p className="account-footnote"><ShieldCheck size={14}/> Your account is protected by the password you created.</p>
     </div>
    ):(
     <>
@@ -237,17 +223,17 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      <div className="account-overview-grid account-lower-grid">
       <article className="account-panel account-pass-panel">
        <div className="account-panel-title"><span><WalletCards size={17}/> Your event pass</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{checkedIn?'ATTENDANCE RECORDED':'READY FOR EVENT DAY'}</span></div>
-       {account.registration_status==='confirmed'?<>
+       {account.registration_status!=='cancelled'?<>
         <div className="account-qr"><QRCodeSVG value={passUrl} size={190} level="H" includeMargin/></div>
         <p>Show this personal QR pass to the RECODE team when you arrive. They can scan it to record your attendance.</p>
         <div className="account-pass-meta"><strong>{account.registration_code}</strong><a href={passUrl} target="_blank" rel="noreferrer">Open full pass</a></div>
-       </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your pass will be ready once your registration is confirmed.</strong><span>We’ll keep your registration and skill preferences here.</span></div>}
+       </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your event pass is ready.</strong><span>We’ll keep your registration and skill preferences here.</span></div>}
        {checkedIn&&account.attendance&&<div className="account-attendance-confirm"><CheckCircle2 size={16}/> Checked in {new Date(account.attendance.checked_in_at).toLocaleString('en-NG',{timeZone:account.event.timezone||'Africa/Lagos'})}</div>}
       </article>
       <article className="account-panel account-flyer-panel">
        <div className="account-panel-title"><span><Sparkles size={17}/> Share your RECODE moment</span><span className="account-free-label">YOUR PERSONAL FLYER</span></div>
-       <div className="account-flyer-preview"><div>RECODE <small>1.0</small></div><strong>I WILL BE<br/><em>THERE.</em></strong><span>{account.full_name}</span><small>11–13 DECEMBER 2026 · UNIZIK</small></div>
-       <p>Share your personalised “I will be there” flyer directly to your favourite social apps. No need to save the image first on supported phones.</p>
+       <div className="account-flyer-preview"><div>RECODE <small>1.0</small></div><strong>COUNT ME<br/><em>IN.</em></strong><span>{account.full_name}</span><small>11–13 DECEMBER 2026 · UNIZIK</small></div>
+       <p>Share your personalised “Count Me In” event pass directly to your favourite social apps. No need to save the image first on supported phones.</p>
        <div className="account-flyer-actions">
         <button className="button button-dark" disabled={!flyer||flyerBusy} onClick={()=>void shareFlyer()}>{flyerBusy?<RefreshCw className="spin"/>:<Share2 size={16}/>} Share flyer</button>
         <button className="export-btn" disabled={!flyer||flyerBusy} onClick={downloadFlyer}><Download size={15}/> Download</button>
