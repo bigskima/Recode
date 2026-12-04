@@ -10,7 +10,7 @@ type Interest={skill_id:string;name:string;is_primary:boolean};
 type AccountData={
  id:string;full_name:string;email:string;phone:string;department:string;institution:string|null;
  skill_level:string;primary_skill_id:string|null;other_skill_ids:string[];expectations:string;
- registration_code:string;qr_token:string;registration_status:string;is_walk_in:boolean;
+ registration_code:string;qr_token:string;registration_status:string;photo_path:string|null;is_walk_in:boolean;
  interests:Interest[];attendance:Attendance;
  event:{name:string;starts_at:string;timezone:string;venue:string|null;venue_address:string|null};
 };
