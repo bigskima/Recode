@@ -550,3 +550,37 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  .registration-success-flyer{min-height:205px;padding:18px}
 }
 @media(prefers-reduced-motion:reduce){.partner-motion-stage .partner-marquee-track{animation:none!important}.partner-motion-stage .partner-marquee-item{transition:none}}
+
+
+/* One consistent, compact partner treatment across the home experience. */
+.partner-collective{
+ display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;
+ gap:clamp(14px,2.4vw,30px);width:100%;margin:30px auto 8px;padding:8px 4px 4px;
+}
+.partner-collective-item{
+ display:flex;flex:0 1 92px;min-width:76px;max-width:104px;flex-direction:column;align-items:center;gap:9px;
+ padding:0;border:0!important;border-radius:0!important;background:transparent!important;
+ color:#fff8ef;text-decoration:none;box-shadow:none!important;transform:none;
+ transition:transform .22s ease;
+}
+.partner-collective-item:hover{transform:translateY(-4px);background:transparent!important}
+.partner-collective-logo{
+ display:grid;place-items:center;width:clamp(58px,6vw,72px);height:clamp(58px,6vw,72px);
+ border:1px solid rgba(255,157,80,.75);border-radius:50%;background:#fffaf3;overflow:hidden;
+ box-shadow:0 8px 22px rgba(0,0,0,.18);transition:box-shadow .22s ease,border-color .22s ease;
+}
+.partner-collective-item:hover .partner-collective-logo{
+ border-color:#ff9a61;box-shadow:0 0 0 5px rgba(239,113,54,.14),0 9px 25px rgba(0,0,0,.2);
+}
+.partner-collective-logo img{display:block;width:100%;height:100%;padding:9px;object-fit:contain}
+.partner-collective-logo b{color:#20251f;font:900 19px Manrope,Arial,sans-serif}
+.partner-collective-name{
+ display:block;width:100%;overflow:hidden;text-align:center;text-overflow:ellipsis;white-space:nowrap;
+ color:rgba(255,248,239,.84);font:700 9px/1.35 Manrope,Arial,sans-serif;
+}
+@media(max-width:640px){
+ .partner-collective{gap:15px 12px;margin:22px auto 5px;padding:4px 0}
+ .partner-collective-item{flex-basis:76px;min-width:68px;max-width:82px;gap:7px}
+ .partner-collective-logo{width:58px;height:58px}
+ .partner-collective-name{font-size:8px}
+}
