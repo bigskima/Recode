@@ -522,9 +522,9 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  content:"";position:absolute;z-index:-1;width:240px;height:240px;right:-100px;top:80px;border:1px solid rgba(255,247,237,.35);border-radius:50%;
  box-shadow:0 0 0 24px rgba(255,247,237,.055),0 0 0 50px rgba(255,247,237,.04),0 0 0 78px rgba(255,247,237,.025);
 }
-.flyer-preview-host{
- display:flex;flex-direction:column;gap:3px;color:#fff7ed;font:900 12px/1.15 Manrope,Arial,sans-serif;letter-spacing:1.1px;
-}
+.flyer-preview-host{display:flex;align-items:center;gap:10px;color:#fff7ed;font:900 12px/1.15 Manrope,Arial,sans-serif;letter-spacing:1.1px}
+.flyer-preview-host>img{width:44px;height:44px;flex:none;object-fit:contain;background:#fff7ed;border-radius:50%;padding:2px}
+.flyer-preview-host>span{display:flex;flex-direction:column;gap:3px}
 .flyer-preview-host small{color:rgba(255,247,237,.77);font:800 8px Manrope,Arial,sans-serif;letter-spacing:1px}
 .flyer-preview-brand{display:flex;align-items:baseline;gap:4px;color:#fff7ed;font:900 17px Manrope,Arial,sans-serif;letter-spacing:.8px}
 .flyer-preview-brand small{color:#ffe5ce;font-size:10px}
