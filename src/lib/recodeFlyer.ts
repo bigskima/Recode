@@ -32,7 +32,7 @@ export async function createRecodeFlyerBlob({fullName,venue='UNIZIK · AWKA',sta
  let nameY=760;for(const line of nameLines.slice(0,2)){ctx.fillText(line,90,nameY);nameY+=58;}
  ctx.fillStyle=orange;ctx.font='700 14px Manrope,Arial,sans-serif';ctx.fillText('MY FREE PLACE AT RECODE 1.0',90,nameY+8);
  roundedRect(ctx,78,900,920,238,18);ctx.fillStyle=panel;ctx.fill();
- ctx.fillStyle=orange;ctx.font='800 16px Manrope,Arial,sans-serif';ctx.fillText('11 — 13 DECEMBER 2026',112,957);
+ ctx.fillStyle=orange;ctx.font='800 16px Manrope,Arial,sans-serif';ctx.fillText('11 — 13 DECEMBER '+new Date(startsAt).getFullYear(),112,957);
  ctx.fillStyle=paper;ctx.font='800 34px Manrope,Arial,sans-serif';ctx.fillText('THREE DAYS. ALL FREE.',112,1013);
  ctx.fillStyle=muted;ctx.font='600 19px Manrope,Arial,sans-serif';
  const venueText=venue.length>54?venue.slice(0,51)+'…':venue;ctx.fillText(venueText.toUpperCase(),112,1070);
