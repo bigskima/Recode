@@ -35,6 +35,8 @@ function App() {
   const [adminEmail, setAdminEmail] = useState('skima714@gmail.com');
   const [adminPassword, setAdminPassword] = useState('');
   const [adminCreate, setAdminCreate] = useState(false);
+  const [adminRecovery, setAdminRecovery] = useState(false);
+  const [adminPasswordConfirm, setAdminPasswordConfirm] = useState('');
   const [adminWorkspace, setAdminWorkspace] = useState(false);
   const closeAdminWorkspace = useCallback(() => { if (window.location.pathname.startsWith('/admin')) window.location.assign('/'); else setAdminWorkspace(false); }, []);
   const [adminBusy, setAdminBusy] = useState(false);
@@ -65,6 +67,51 @@ function App() {
     return () => { alive = false; };
   }, []);
 
+  useEffect(() => {
+    if (!isAdminRoute || !supabase) return;
+    let active = true;
+    const recoveryRedirect = window.location.hash.includes('type=recovery');
+    if (recoveryRedirect) {
+      setAdminRecovery(true);
+      void supabase.auth.getUser().then(({ data }) => {
+        if (active && data.user?.email) setAdminEmail(data.user.email);
+      });
+    }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setAdminRecovery(true);
+        setAdminCreate(false);
+        setAdminOpen(true);
+        setAdminWorkspace(false);
+      }
+    });
+    if (!recoveryRedirect) {
+      void (async () => {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!active || !session) return;
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (!active || userError || !user) return;
+        const { data: allowedAdmin, error: adminError } = await supabase
+          .from('recode_admins').select('role').eq('user_id', user.id).maybeSingle();
+        if (!active) return;
+        if (allowedAdmin && !adminError) {
+          setAdminOpen(false);
+          setAdminWorkspace(true);
+        } else {
+          await supabase.auth.signOut();
+          if (active) {
+            setAdminOpen(true);
+            setNotice('This account does not have administrator access.');
+          }
+        }
+      })();
+    }
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [isAdminRoute]);
+
   const eventDate = useMemo(() => new Date(eventInfo?.starts_at ?? '2026-12-11T15:00:00+01:00'), [eventInfo]);
   const dateLabel = new Intl.DateTimeFormat('en-NG', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Africa/Lagos' }).format(eventDate);
   const openRegistration = () => { if (eventInfo && !eventInfo.registration_open) { setNotice('Registration is currently closed.'); return; } setRegisterOpen(true); };
@@ -76,10 +123,41 @@ function App() {
     const email = adminEmail.trim().toLowerCase();
     setAdminBusy(true);
 
+    if (adminRecovery) {
+      if (adminPassword.length < 8) {
+        setAdminBusy(false);
+        setNotice('Choose a password with at least 8 characters.');
+        return;
+      }
+      if (adminPassword !== adminPasswordConfirm) {
+        setAdminBusy(false);
+        setNotice('The new passwords do not match.');
+        return;
+      }
+      const { error } = await supabase.auth.updateUser({ password: adminPassword });
+      if (error) {
+        setAdminBusy(false);
+        setNotice('We could not update your password. Please request a new reset link and try again.');
+        return;
+      }
+      await supabase.auth.signOut();
+      setAdminBusy(false);
+      setAdminRecovery(false);
+      setAdminPassword('');
+      setAdminPasswordConfirm('');
+      setNotice('Your password has been updated. Sign in with your new password.');
+      return;
+    }
+
     if (adminCreate) {
       if (email !== 'emelieokonkwo16@gmail.com') {
         setAdminBusy(false);
         setNotice('The main administrator account must use the approved programme email address.');
+        return;
+      }
+      if (adminPassword.length < 8) {
+        setAdminBusy(false);
+        setNotice('Choose a password with at least 8 characters.');
         return;
       }
       const { data, error } = await supabase.auth.signUp({
@@ -88,7 +166,7 @@ function App() {
       });
       if (error) {
         setAdminBusy(false);
-        setNotice('We could not create the administrator account. Check the email and password, or try signing in if the account already exists.');
+        setNotice('We could not create this account. It may already exist; try signing in or resetting its password.');
         return;
       }
       if (data.session) {
@@ -107,7 +185,8 @@ function App() {
       setAdminBusy(false);
       setAdminCreate(false);
       setAdminEmail(email);
-      setNotice('Your account has been created. Check your email to confirm it, then sign in here.');
+      setAdminPassword('');
+      setNotice('Your account has been created. Check your email to confirm it, then return here to sign in.');
       return;
     }
 
@@ -115,15 +194,15 @@ function App() {
     if (error) {
       setAdminBusy(false);
       const message = error.message.toLowerCase().includes('invalid login')
-        ? 'Email or password is incorrect. Use “Forgot password?” if you need to reset it.'
+        ? 'Email or password is incorrect. Use “Forgot password?” to reset it.'
         : 'We could not sign you in. Check your details and try again.';
       setNotice(message);
       return;
     }
 
-    // The owner bootstrap is restricted to the approved owner email. Existing
-    // organisers continue through the administrator allow-list below.
-    await supabase.rpc('bootstrap_recode_owner');
+    if (email === 'emelieokonkwo16@gmail.com') {
+      await supabase.rpc('bootstrap_recode_owner');
+    }
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) {
       await supabase.auth.signOut();
@@ -131,10 +210,10 @@ function App() {
       setNotice('We could not verify your sign-in. Please try again.');
       return;
     }
-    const { data: admin, error: adminError } = await supabase
+    const { data: allowedAdmin, error: adminError } = await supabase
       .from('recode_admins').select('role').eq('user_id', user.id).maybeSingle();
     setAdminBusy(false);
-    if (adminError || !admin) {
+    if (adminError || !allowedAdmin) {
       await supabase.auth.signOut();
       setNotice('This account does not have administrator access.');
       return;
@@ -149,7 +228,7 @@ function App() {
       <a className="brand recode-brand" href="#home" aria-label="Recode 1.0 home"><img className="church-logo" src="/cot-family-logo.png" alt="Church of Transformation family logo"/><span className="brand-name">RECODE <small>1.0</small><i>LOFCAF · UNIZIK</i></span></a>
       <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
         <a href="#experience" onClick={() => setMenuOpen(false)}>The experience</a>
-        <a href="#tracks" onClick={() => setMenuOpen(false)}>Learning tracks</a>
+        <a href="#tracks" onClick={() => setMenuOpen(false)}>Skill areas</a>
         <a href="#schedule" onClick={() => setMenuOpen(false)}>Programme</a>
         <a href="#partners" onClick={() => setMenuOpen(false)}>Partners</a>
         <button className="nav-cta" onClick={() => { openRegistration(); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
@@ -191,9 +270,9 @@ function App() {
       </section>
 
       <section className="tracks-section section-pad" id="tracks">
-        <div className="section-head"><div><div className="section-kicker">02 / WHAT YOU'LL LEARN</div><h2>Five skills.<br/><em>Fresh possibilities.</em></h2></div><p>Register once for RECODE, then choose the skill areas you are most interested in. You can select more than one.</p></div>
+        <div className="section-head"><div><div className="section-kicker">02 / WHAT YOU'LL LEARN</div><h2>Explore the skills.<br/><em>Find your direction.</em></h2></div><p>Register for RECODE first, then tell us which skill areas interest you. Choose a preferred area, select several interests or decide later.</p></div>
         <div className="track-grid">{skills.slice(0,8).map((skill,i)=>{const Icon=skillIcons[i%skillIcons.length];return <button className="track-card" key={skill.id} onClick={openRegistration}><span className="track-number">0{i+1}</span><Icon size={27} strokeWidth={1.5}/><strong>{skill.name}</strong><span className="track-arrow"><ArrowUpRight size={18}/></span></button>})}</div>
-        <div className="tracks-foot"><span>ALL FIVE TRAINING TRACKS ARE FREE.</span><button className="button button-dark" onClick={openRegistration}>Register for free <ArrowRight size={17}/></button></div>
+        <div className="tracks-foot"><span>ALL TRAINING IS FREE.</span><button className="button button-dark" onClick={openRegistration}>Register for free <ArrowRight size={17}/></button></div>
       </section>
 
       <section className="manifesto-section">
@@ -220,7 +299,7 @@ function App() {
 
     {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={closeAdminWorkspace} onNotice={setNotice}/></Suspense>}
     {registerOpen && <RegistrationModal skills={skills} partners={partners} flyerTheme={eventInfo?.flyer_theme??'dark-editorial'} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
-    {adminOpen && <div className={isAdminRoute ? 'admin-route-screen' : 'modal-backdrop'} onMouseDown={e=>{if(!isAdminRoute&&e.target===e.currentTarget)setAdminOpen(false)}}><form className={isAdminRoute ? 'admin-modal admin-route-card' : 'admin-modal'} onSubmit={handleAdminLogin}>{!isAdminRoute && <button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button>}<span className="section-kicker">RECODE / ADMIN</span><LockKeyhole size={30}/><h2>{adminCreate?'Create the main admin account.':'Welcome back.'}</h2><p>{adminCreate?'Set up the main administrator account for the RECODE programme.':'Sign in to manage registrations and programme activities.'}</p><label>Email address<input type="email" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="Your password"/></label><button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminCreate?'Create admin account':'Sign in'} <ArrowRight size={16}/></button>{!adminCreate&&<><button type="button" className="admin-toggle" onClick={async()=>{if(!supabase||!adminEmail.trim()){setNotice('Enter the organiser email address first.');return;}const {error}=await supabase.auth.resend({type:'signup',email:adminEmail.trim(),options:{emailRedirectTo:window.location.origin+'/admin'}});setNotice(error ? 'We could not send a confirmation email. Please try again.' : 'If this account needs confirmation, a fresh email has been requested.');}}>Resend confirmation email</button><button type="button" className="admin-toggle" onClick={async()=>{if(!supabase||!adminEmail.trim()){setNotice('Enter the account email address first.');return;}const {error}=await supabase.auth.resetPasswordForEmail(adminEmail.trim(),{redirectTo:window.location.origin+'/admin'});setNotice(error ? 'We could not send a password reset email. Please try again.' : 'Password reset email requested. Open the newest email to choose a new password.');}}>Forgot password? Send reset link</button></>}<button type="button" className="admin-toggle" onClick={()=>{setAdminCreate(!adminCreate);setAdminEmail(adminCreate?'skima714@gmail.com':'emelieokonkwo16@gmail.com');setNotice('')}}>{adminCreate?'Already have access? Sign in':'First time? Create the main admin account'}</button></form></div>}
+    {adminOpen && <div className={isAdminRoute ? 'admin-route-screen' : 'modal-backdrop'} onMouseDown={e=>{if(!isAdminRoute&&e.target===e.currentTarget)setAdminOpen(false)}}><form className={isAdminRoute ? 'admin-modal admin-route-card' : 'admin-modal'} onSubmit={handleAdminLogin}>{!isAdminRoute && <button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button>}<span className="section-kicker">RECODE / ADMIN</span><LockKeyhole size={30}/><h2>{adminRecovery?'Choose a new password.':adminCreate?'Create the main admin account.':'Welcome back.'}</h2><p>{adminRecovery?'Choose a new password for your administrator account.':adminCreate?'Set up the main administrator account for the RECODE programme.':'Sign in to manage registrations and programme activities.'}</p><label>Email address<input type="email" required disabled={adminRecovery} value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>{adminRecovery?'New password':'Password'}<input type="password" required minLength={8} value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder={adminRecovery?'At least 8 characters':'Your password'}/></label>{adminRecovery&&<label>Confirm new password<input type="password" required minLength={8} value={adminPasswordConfirm} onChange={e=>setAdminPasswordConfirm(e.target.value)} placeholder="Enter the new password again"/></label>}<button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminRecovery?'Update password':adminCreate?'Create admin account':'Sign in'} <ArrowRight size={16}/></button>{!adminCreate&&!adminRecovery&&<><button type="button" className="admin-toggle" onClick={async()=>{if(!supabase||!adminEmail.trim()){setNotice('Enter the organiser email address first.');return;}const {error}=await supabase.auth.resend({type:'signup',email:adminEmail.trim(),options:{emailRedirectTo:window.location.origin+'/admin'}});setNotice(error ? 'We could not send a confirmation email. Please try again.' : 'If this account needs confirmation, a fresh email has been requested.');}}>Resend confirmation email</button><button type="button" className="admin-toggle" onClick={async()=>{if(!supabase||!adminEmail.trim()){setNotice('Enter the account email address first.');return;}const {error}=await supabase.auth.resetPasswordForEmail(adminEmail.trim(),{redirectTo:window.location.origin+'/admin'});setNotice(error ? 'We could not send a password reset email. Please try again.' : 'Password reset email requested. Open the newest email to choose a new password.');}}>Forgot password? Send reset link</button></>}{!adminRecovery&&<button type="button" className="admin-toggle" onClick={()=>{setAdminCreate(!adminCreate);setAdminEmail(adminCreate?'skima714@gmail.com':'emelieokonkwo16@gmail.com');setAdminPassword('');setNotice('')}}>{adminCreate?'Already have access? Sign in':'First time? Create the main admin account'}</button>}</form></div>}
     {notice && <div className="toast" role="status">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
   </div>;
 }
@@ -237,7 +316,6 @@ function RegistrationModal({skills,partners,flyerTheme,onClose,onNotice}:{skills
   async function submit(e:FormEvent) {
     e.preventDefault();
     if(!supabase){onNotice('The registration service is being connected. Please check back shortly.');return;}
-    if(!form.primary_skill_id){onNotice('Please select your primary learning track.');return;}
     setBusy(true);
     let photoPath:string|null=null;
     if(photo){
@@ -249,7 +327,7 @@ function RegistrationModal({skills,partners,flyerTheme,onClose,onNotice}:{skills
     }
     const {data,error}=await supabase.rpc('register_recode_participant',{
       p_full_name:form.full_name,p_email:form.email,p_phone:form.phone,p_department:form.department,
-      p_institution:form.institution,p_skill_level:form.skill_level,p_primary_skill_id:form.primary_skill_id,
+      p_institution:form.institution,p_skill_level:form.skill_level,p_primary_skill_id:form.primary_skill_id||null,
       p_other_skill_ids:otherSkills,p_expectations:form.expectations,p_photo_path:photoPath
     });
     setBusy(false);
@@ -278,9 +356,9 @@ function RegistrationModal({skills,partners,flyerTheme,onClose,onNotice}:{skills
     if(flyerPartners.length){ctx.fillStyle=palette.accent;ctx.font='500 16px monospace';ctx.fillText('SUPPORTED BY',82,1350);const logos=await Promise.all(flyerPartners.map(p=>loadImage(supabase!.storage.from('recode-partner-logos').getPublicUrl(p.logo_path!).data.publicUrl)));let x=82;for(const logo of logos){if(!logo)continue;const ratio=Math.min(150/logo.width,58/logo.height);const w=logo.width*ratio,h=logo.height*ratio;ctx.fillStyle='#fff';ctx.fillRect(x,1370,164,70);ctx.drawImage(logo,x+(164-w)/2,1370+(70-h)/2,w,h);x+=184;}}
     canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='recode-i-will-attend.png';a.click();URL.revokeObjectURL(url);},'image/png');
   }
-  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your application has been received and is awaiting organiser confirmation.':'Tell us a little about yourself. Your next chapter starts with one step.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
+  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your registration has been received and is awaiting confirmation from the RECODE team.':'Tell us a little about yourself. You can register now and choose your skill interests whenever you’re ready.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
     {done?<div className="success-panel"><div className="success-icon"><Check size={28}/></div><h3>Welcome to Recode.</h3><p>We’ve received your details. Your registration code is <strong>{registrationCode}</strong>. Your personal event QR pass will be issued once an organiser confirms your place.</p><button className="button button-dark" onClick={()=>void downloadFlyer()}><Download size={16}/> Download my “I Will Attend” flyer</button><button className="under-link" onClick={onClose}>Back to the experience <ArrowRight size={16}/></button></div>:
-    <form onSubmit={submit} className="registration-form"><div className="form-row"><label>Full name *<input required value={form.full_name} onChange={e=>update('full_name',e.target.value)} placeholder="Your full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label></div><div className="form-row"><label>Phone number *<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234 800 000 0000"/></label><label>Department / field *<input required value={form.department} onChange={e=>update('department',e.target.value)} placeholder="e.g. Computer Science"/></label></div><label>Institution <span className="optional">OPTIONAL</span><input value={form.institution} onChange={e=>update('institution',e.target.value)} placeholder="School, organisation or community"/></label><div className="form-row"><label>Experience level *<select value={form.skill_level} onChange={e=>update('skill_level',e.target.value)}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>Preferred skill area *<select required value={form.primary_skill_id} onChange={e=>update('primary_skill_id',e.target.value)}><option value="">Choose your preferred area</option>{skills.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="skill-picker"><span className="field-title">Other interests <span className="optional">SELECT ALL THAT APPLY</span></span><div className="skill-chips">{skills.filter(s=>s.id!==form.primary_skill_id).map(s=><button type="button" className={otherSkills.includes(s.id)?'skill-chip selected':'skill-chip'} onClick={()=>toggle(s.id)} key={s.id}>{otherSkills.includes(s.id)&&<Check size={12}/>} {s.name}</button>)}</div></div><label>What do you hope to gain from Recode? *<textarea required rows={3} value={form.expectations} onChange={e=>update('expectations',e.target.value)} placeholder="Tell us what you’re excited to learn, create or discover..."/></label><label className="photo-upload"><Camera size={19}/><span><strong>Add a profile photo</strong><small>Optional · JPG, PNG or WebP · up to 5MB</small></span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPhoto(e.target.files?.[0]??null)}/><span className="upload-action">{photo?photo.name:'Choose photo'}</span></label><button className="button button-dark full" disabled={busy}>{busy?<><LoaderCircle className="spin"/> Sending your registration</>:'Complete registration'} {!busy&&<ArrowUpRight size={17}/>}</button><p className="form-privacy">Your information is used only to coordinate Recode 1.0 and your participation.</p></form>}
+    <form onSubmit={submit} className="registration-form"><div className="form-row"><label>Full name *<input required value={form.full_name} onChange={e=>update('full_name',e.target.value)} placeholder="Your full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label></div><div className="form-row"><label>Phone number *<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234 800 000 0000"/></label><label>Department / field *<input required value={form.department} onChange={e=>update('department',e.target.value)} placeholder="e.g. Computer Science"/></label></div><label>Institution <span className="optional">OPTIONAL</span><input value={form.institution} onChange={e=>update('institution',e.target.value)} placeholder="School, organisation or community"/></label><div className="form-row"><label>Experience level *<select value={form.skill_level} onChange={e=>update('skill_level',e.target.value)}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>Preferred skill area <span className="optional">OPTIONAL</span><select value={form.primary_skill_id} onChange={e=>update('primary_skill_id',e.target.value)}><option value="">I’m still exploring</option>{skills.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="skill-picker"><span className="field-title">Other skill interests <span className="optional">OPTIONAL · SELECT ALL THAT APPLY</span></span><div className="skill-chips">{skills.filter(s=>s.id!==form.primary_skill_id).map(s=><button type="button" className={otherSkills.includes(s.id)?'skill-chip selected':'skill-chip'} onClick={()=>toggle(s.id)} key={s.id}>{otherSkills.includes(s.id)&&<Check size={12}/>} {s.name}</button>)}</div></div><label>What do you hope to gain from Recode? *<textarea required rows={3} value={form.expectations} onChange={e=>update('expectations',e.target.value)} placeholder="Tell us what you’re excited to learn, create or discover..."/></label><label className="photo-upload"><Camera size={19}/><span><strong>Add a profile photo</strong><small>Optional · JPG, PNG or WebP · up to 5MB</small></span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPhoto(e.target.files?.[0]??null)}/><span className="upload-action">{photo?photo.name:'Choose photo'}</span></label><button className="button button-dark full" disabled={busy}>{busy?<><LoaderCircle className="spin"/> Sending your registration</>:'Complete registration'} {!busy&&<ArrowUpRight size={17}/>}</button><p className="form-privacy">Your information is used only to coordinate Recode 1.0 and your participation.</p></form>}
   </div></div>;
 }
 
