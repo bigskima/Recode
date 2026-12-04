@@ -102,15 +102,39 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   setBusyId(p.id);const {error}=await supabase.from('recode_participants').update({registration_status:'cancelled'}).eq('id',p.id);setBusyId('');
   if(error)onNotice(error.message);else await load();
  };
+ const markAttendance=async(participantId:string,method:'qr'|'manual'='manual',name='This participant')=>{
+  if(!supabase)return;
+  const {data,error}=await supabase.rpc('admin_checkin_recode_participant',{p_participant_id:participantId,p_method:method});
+  if(error||!data?.success){onNotice(data?.error||error?.message||'Attendance could not be recorded.');return;}
+  onNotice(data.already_checked_in?name+' has already checked in.':name+' has been checked in successfully.');
+  await load();
+ };
+ const submitWalkin=async(e:FormEvent)=>{
+  e.preventDefault();
+  if(!supabase)return;
+  setWalkinBusy(true);
+  const {data,error}=await supabase.rpc('admin_add_walkin_and_checkin',{
+   p_full_name:walkinForm.full_name,p_email:walkinForm.email,p_phone:walkinForm.phone,
+   p_department:walkinForm.department,p_institution:walkinForm.institution||null,
+   p_skill_level:walkinForm.skill_level,p_primary_skill_id:walkinForm.primary_skill_id||null,p_other_skill_ids:[]
+  });
+  setWalkinBusy(false);
+  if(error||!data?.success){onNotice(data?.error||error?.message||'The on-site registration could not be saved.');return;}
+  setWalkinForm({full_name:'',email:'',phone:'',department:'',institution:'',skill_level:'Beginner',primary_skill_id:''});
+  setAttendanceSearch('');
+  onNotice(data.message||'On-site registration saved and attendance recorded.');
+  await load();
+ };
  const checkIn=async(tokenValue=scanToken)=>{
   if(!supabase||!tokenValue.trim())return;setScanBusy(true);setScanResult('');
   const rawToken=tokenValue.trim();const qrToken=rawToken.startsWith('http')?new URL(rawToken).pathname.split('/').filter(Boolean).pop()??rawToken:rawToken;
-  const {data:p,error}=await supabase.from('recode_participants').select('id,event_id,full_name,registration_status').eq('qr_token',qrToken).maybeSingle();
+  const {data:p,error}=await supabase.from('recode_participants').select('id,full_name,registration_status').eq('qr_token',qrToken).maybeSingle();
   if(error||!p){setScanResult('No matching participant pass was found.');setScanBusy(false);return;}
   if(p.registration_status!=='confirmed'){setScanResult('This registration is not confirmed yet.');setScanBusy(false);return;}
-  const {error:insertError}=await supabase.from('recode_attendance').insert({event_id:p.event_id,participant_id:p.id,checkin_method:'qr'});
-  if(insertError){setScanResult(insertError.code==='23505'?'This participant has already checked in.':insertError.message);setScanBusy(false);return;}
-  setScanResult(p.full_name+' checked in successfully.');setScanToken('');setScanBusy(false);await load();
+  const {data:result,error:insertError}=await supabase.rpc('admin_checkin_recode_participant',{p_participant_id:p.id,p_method:'qr'});
+  if(insertError||!result?.success){setScanResult(result?.error||insertError?.message||'Attendance could not be recorded.');setScanBusy(false);return;}
+  setScanResult(result.already_checked_in?p.full_name+' has already checked in.':p.full_name+' checked in successfully.');
+  setScanToken('');setScanBusy(false);await load();
  };
  useEffect(()=>{
   if(!scannerOpen||!videoRef.current)return;
