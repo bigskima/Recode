@@ -12,7 +12,8 @@ type Partner={id:string;name:string;partner_type:string;tagline:string|null;desc
 type SocialLinks={tiktok:string;facebook:string;youtube:string;twitter:string;instagram:string};
 type LearningGroup={id:string;name:string;description:string|null;capacity:number|null;skill_id:string|null};
 type AttendanceRow={participant_id:string;event_day_id:string;checked_in_at:string;checkin_method:string};
-type EventDay={id:string;day_number:number;label:string;event_date:string;qr_token:string};
+type TestAttendanceRow={participant_id:string;event_day_id:string;checked_in_at:string;checkin_method:string};
+type EventDay={id:string;day_number:number;label:string;event_date:string;qr_token:string;test_qr_token:string};
 type InterestRow={participant_id:string;skill_id:string};
 type Tab = 'overview'|'registrations'|'interests'|'groups'|'attendance'|'programme'|'media'|'partners'|'social';
 export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNotice:(s:string)=>void}) {
@@ -36,6 +37,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  const [selectedParticipant,setSelectedParticipant]=useState<Participant|null>(null);
  const [groupsBusy,setGroupsBusy]=useState(false);
  const [attendanceRows,setAttendanceRows]=useState<AttendanceRow[]>([]);
+ const [testAttendanceRows,setTestAttendanceRows]=useState<TestAttendanceRow[]>([]);
  const [eventDays,setEventDays]=useState<EventDay[]>([]);
  const [selectedDayId,setSelectedDayId]=useState('');
  const [interestRows,setInterestRows]=useState<InterestRow[]>([]);
@@ -49,22 +51,24 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   const {data:admin}=await supabase.from('recode_admins').select('role').eq('user_id',user.id).maybeSingle();
   if(!admin){setLoading(false);onNotice('This account does not have administrator access.');return;}
   setRole(admin.role);
-  const [people,track,event,items,peopleSpeaking,attendanceResult,interestResult]=await Promise.all([
+  const [people,track,event,items,peopleSpeaking,attendanceResult,interestResult,testAttendanceResult]=await Promise.all([
    supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,registration_status,created_at,expectations,photo_path,is_walk_in').order('created_at',{ascending:false}),
    supabase.from('recode_skill_options').select('id,name').eq('active',true).order('sort_order'),
    supabase.from('recode_events').select('id,venue,registration_open,flyer_theme,social_links').eq('slug','recode-1-0').single(),
    supabase.from('recode_programme_items').select('id,title,description,starts_at,ends_at,location,published').order('sort_order'),
    supabase.from('recode_speakers').select('id,full_name,title,bio,photo_path,published').order('sort_order'),
    supabase.from('recode_attendance').select('participant_id,event_day_id,checked_in_at,checkin_method').order('checked_in_at',{ascending:false}),
-   supabase.from('recode_participant_interests').select('participant_id,skill_id')
+   supabase.from('recode_participant_interests').select('participant_id,skill_id'),
+   supabase.from('recode_test_attendance').select('participant_id,event_day_id,checked_in_at,checkin_method').order('checked_in_at',{ascending:false})
   ]);
   if(people.error)onNotice(people.error.message);else setParticipants((people.data??[]) as Participant[]);
   if(track.data)setSkills(track.data as Skill[]);
-  if(event.data){setEventId(event.data.id);setEventVenue(event.data.venue??'');setRegistrationOpen(event.data.registration_open);setFlyerTheme('dark-editorial');const savedSocial=(event.data.social_links??{}) as Partial<SocialLinks>;setSocialLinks({tiktok:savedSocial.tiktok??'',facebook:savedSocial.facebook??'',youtube:savedSocial.youtube??'',twitter:savedSocial.twitter??'',instagram:savedSocial.instagram??''});const {data:dayData,error:dayError}=await supabase.from('recode_event_days').select('id,day_number,label,event_date,qr_token').eq('event_id',event.data.id).order('day_number');if(dayError)onNotice(dayError.message);else if(dayData){setEventDays(dayData as EventDay[]);setSelectedDayId(current=>current&&dayData.some(day=>day.id===current)?current:(dayData[0]?.id??''));}const {data:groupData}=await supabase.from('recode_learning_groups').select('id,name,description,capacity,skill_id').eq('event_id',event.data.id).order('name');if(groupData)setLearningGroups(groupData as LearningGroup[]);const {data:mediaData}=await supabase.from('recode_event_media').select('id,title,alt_text,description,image_path,sort_order,published').eq('event_id',event.data.id).order('sort_order');if(mediaData)setEventMedia(mediaData as EventMedia[]);}
+  if(event.data){setEventId(event.data.id);setEventVenue(event.data.venue??'');setRegistrationOpen(event.data.registration_open);setFlyerTheme('dark-editorial');const savedSocial=(event.data.social_links??{}) as Partial<SocialLinks>;setSocialLinks({tiktok:savedSocial.tiktok??'',facebook:savedSocial.facebook??'',youtube:savedSocial.youtube??'',twitter:savedSocial.twitter??'',instagram:savedSocial.instagram??''});const {data:dayData,error:dayError}=await supabase.from('recode_event_days').select('id,day_number,label,event_date,qr_token,test_qr_token').eq('event_id',event.data.id).order('day_number');if(dayError)onNotice(dayError.message);else if(dayData){setEventDays(dayData as EventDay[]);setSelectedDayId(current=>current&&dayData.some(day=>day.id===current)?current:(dayData[0]?.id??''));}const {data:groupData}=await supabase.from('recode_learning_groups').select('id,name,description,capacity,skill_id').eq('event_id',event.data.id).order('name');if(groupData)setLearningGroups(groupData as LearningGroup[]);const {data:mediaData}=await supabase.from('recode_event_media').select('id,title,alt_text,description,image_path,sort_order,published').eq('event_id',event.data.id).order('sort_order');if(mediaData)setEventMedia(mediaData as EventMedia[]);}
   if(items.data)setProgramme(items.data as ProgrammeItem[]);
   if(peopleSpeaking.data)setSpeakers(peopleSpeaking.data as Speaker[]);
   if(attendanceResult.data)setAttendanceRows(attendanceResult.data as AttendanceRow[]);
   if(interestResult.data)setInterestRows(interestResult.data as InterestRow[]);
+  if(testAttendanceResult.data)setTestAttendanceRows(testAttendanceResult.data as TestAttendanceRow[]);
   if(event.data){const {data:partnerData,error:partnerError}=await supabase.from('recode_partners').select('id,name,partner_type,tagline,description,logo_path,website_url,learning_url,referral_label,sponsor_tier,show_on_site,show_on_flyer,published,sort_order').eq('event_id',event.data.id).order('sort_order');if(partnerError)onNotice(partnerError.message);else setPartners((partnerData??[]) as Partner[]);}
   setLoading(false);
  },[onClose,onNotice]);
@@ -89,6 +93,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  const dayAttendanceRows=attendanceRows.filter(row=>row.event_day_id===selectedDayId);
  const checkedInIds=new Set(dayAttendanceRows.map(row=>row.participant_id));
  const noPreference=participants.filter(p=>p.registration_status!=='cancelled'&&!interestRows.some(row=>row.participant_id===p.id)&&!p.primary_skill_id).length;
+ const uniqueAttendees=new Set(attendanceRows.map(row=>row.participant_id)).size;
  const attendanceRate=confirmed?Math.round((attendanceRows.length/(confirmed*3))*100):0;
  const fullyAttendedCount=participants.filter(p=>eventDays.length===3&&eventDays.every(day=>attendanceRows.some(row=>row.participant_id===p.id&&row.event_day_id===day.id))).length;
  const cancel=async(p:Participant)=>{
@@ -103,12 +108,11 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   onNotice(data.already_checked_in?name+' is already marked present for '+(selectedDay?.label??'this day')+'.':name+' marked present for '+(selectedDay?.label??'this day')+'.');
   await load();
  };
- const downloadDayQr=async(day:EventDay)=>{
-  const source=document.getElementById('recode-day-qr-'+day.day_number)?.querySelector('svg');
+ const downloadQrPoster=async(day:EventDay,test=false)=>{
+  const source=document.getElementById((test?'recode-test-day-qr-':'recode-day-qr-')+day.day_number)?.querySelector('svg');
   if(!source){onNotice('This day’s QR code is not ready yet.');return;}
   const svg=source.cloneNode(true) as SVGSVGElement;
-  svg.setAttribute('width','900');svg.setAttribute('height','900');
-  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  svg.setAttribute('width','900');svg.setAttribute('height','900');svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
   const svgMarkup=new XMLSerializer().serializeToString(svg);
   const image=new Image();
   image.onload=()=>{
@@ -118,19 +122,20 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
    ctx.fillStyle='#191916';ctx.fillRect(0,0,canvas.width,250);
    ctx.fillStyle='#ff9a61';ctx.font='800 28px Arial';ctx.textAlign='center';ctx.fillText('LIFE OF FAITH CAMPUS FELLOWSHIP · UNIZIK',600,78);
    ctx.fillStyle='#fff8ef';ctx.font='900 62px Arial';ctx.fillText('RECODE 1.0',600,158);
-   ctx.fillStyle='#d6cfc3';ctx.font='700 23px Arial';ctx.fillText('OFFICIAL EVENT ATTENDANCE',600,207);
-   ctx.fillStyle='#ed6b2e';ctx.font='900 66px Arial';ctx.fillText((day.label||('DAY '+day.day_number)).toUpperCase(),600,345);
+   ctx.fillStyle='#d6cfc3';ctx.font='700 23px Arial';ctx.fillText(test?'PRE-EVENT TEST SCAN · NOT OFFICIAL ATTENDANCE':'OFFICIAL EVENT ATTENDANCE',600,207);
+   ctx.fillStyle=test?'#b93619':'#ed6b2e';ctx.font='900 66px Arial';ctx.fillText((day.label||('DAY '+day.day_number)).toUpperCase()+(test?' · TEST':''),600,345);
    ctx.fillStyle='#28251f';ctx.font='700 30px Arial';
    const dateLabel=new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
    ctx.fillText(dateLabel,600,405);
-   ctx.fillStyle='#ffffff';ctx.fillRect(110,460,980,980);
-   ctx.drawImage(image,150,500,900,900);
-   ctx.fillStyle='#191916';ctx.font='800 27px Arial';ctx.fillText('SCAN THIS CODE FOR DAY '+day.day_number+' ONLY',600,1465);
-   canvas.toBlob(blob=>{if(!blob){onNotice('The QR poster could not be downloaded. Please try again.');return;}const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='recode-1.0-day-'+day.day_number+'-attendance-poster.png';link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');
+   ctx.fillStyle='#ffffff';ctx.fillRect(110,460,980,980);ctx.drawImage(image,150,500,900,900);
+   ctx.fillStyle='#191916';ctx.font='800 27px Arial';ctx.fillText(test?'TEST ONLY — DOES NOT COUNT AS EVENT ATTENDANCE':'SCAN THIS CODE FOR DAY '+day.day_number+' ONLY',600,1465);
+   canvas.toBlob(blob=>{if(!blob){onNotice('The QR poster could not be downloaded. Please try again.');return;}const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='recode-1.0-day-'+day.day_number+(test?'-TEST':'')+'-attendance-poster.png';link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');
   };
   image.onerror=()=>onNotice('The QR poster could not be prepared. Please try again.');
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgMarkup);
  };
+ const downloadDayQr=(day:EventDay)=>downloadQrPoster(day,false);
+ const downloadTestDayQr=(day:EventDay)=>downloadQrPoster(day,true);
  const submitWalkin=async(e:FormEvent)=>{
   e.preventDefault();
   if(!supabase)return;
@@ -232,8 +237,10 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  {tab==='overview'&&<section className="management-overview">
   <div className="overview-columns">
    <article className="admin-panel overview-pipeline"><div className="panel-head"><div><h2>Registration overview</h2><p>See how your participant list is progressing.</p></div></div>
-    <div className="pipeline-row"><span>All registrations</span><strong>{participants.length}</strong></div>
-    <div className="pipeline-row"><span>Daily check-ins recorded</span><strong>{attendanceRows.length}</strong></div>
+    <div className="pipeline-row"><span>Total registered</span><strong>{confirmed}</strong></div>
+    <div className="pipeline-row"><span>Total attendees (unique)</span><strong>{uniqueAttendees}</strong></div>
+    <div className="pipeline-row"><span>Official daily check-ins</span><strong>{attendanceRows.length}</strong></div>
+    <div className="pipeline-row"><span>Pre-event test scans</span><strong>{testAttendanceRows.length}</strong></div>
     <div className="pipeline-row"><span>Daily records remaining</span><strong>{Math.max(0,confirmed*3-attendanceRows.length)}</strong></div>
     <div className="pipeline-row"><span>Cancelled registrations</span><strong>{cancelled}</strong></div>
     <div className="pipeline-row"><span>On-site registrations</span><strong>{participants.filter(p=>p.is_walk_in).length}</strong></div>
@@ -245,7 +252,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
     <button className="export-btn" onClick={()=>setTab('interests')}>View all interests <ArrowRight size={14}/></button>
    </article>
   </div>
-  <article className="admin-panel overview-attendance"><div><span className="section-kicker">EVENT DAY</span><h2>{attendanceRows.length} of {confirmed*3} possible daily check-ins recorded</h2><p>Three separate attendance records are tracked for every confirmed participant. Current overall completion: {attendanceRate}%.</p></div><button className="button button-dark" onClick={()=>setTab('attendance')}><QrCode size={16}/> Open attendance desk</button></article>
+  <article className="admin-panel overview-attendance"><div><span className="section-kicker">OFFICIAL EVENT ATTENDANCE</span><h2>{uniqueAttendees} attendees from {confirmed} registered participants</h2><p>{attendanceRows.length} daily check-ins recorded across three days. Test scans are excluded. Current overall completion: {attendanceRate}%.</p></div><button className="button button-dark" onClick={()=>setTab('attendance')}><QrCode size={16}/> Open attendance desk</button></article>
  </section>}
  {tab==='registrations'&&<section className="admin-panel"><div className="panel-head"><div><h2>Participant registrations</h2><p>Review participant applications and registration details.</p></div><button className="export-btn" onClick={exportCsv}><Download size={15}/> Download spreadsheet</button></div><div className="table-tools"><div className="admin-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, email, phone or skill"/></div><select className="registration-status-filter" value={registrationFilter} onChange={e=>setRegistrationFilter(e.target.value)}><option value="all">All registrations</option><option value="pending">Pending (legacy)</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select><span>{filtered.length} of {participants.length}</span></div><div className="participant-list">{filtered.map(p=><article className="participant-row" key={p.id}><div className="participant-avatar">{p.full_name.split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()}</div><div className="participant-info"><strong>{p.full_name}</strong><span>{p.email} · {p.phone}</span><small>{participantSkillNames(p.id)} · {p.skill_level}{p.is_walk_in?' · On-site':''}</small></div><span className={'status-pill '+p.registration_status}>{registrationStatusLabel(p.registration_status)}</span><div className="participant-actions"><button className="pass-btn" onClick={()=>setSelectedParticipant(p)}><Eye size={14}/> Details</button>{p.registration_status!=='cancelled'&&<button className="icon-action" title="Cancel registration" onClick={()=>void cancel(p)}><X size={15}/></button>}</div></article>)}{!filtered.length&&<div className="empty-state">No registrations found yet.</div>}</div></section>}
  {tab==='interests'&&<section className="admin-panel"><div className="panel-head"><div><h2>Skill interest overview</h2><p>See where participant curiosity is gathering.</p></div></div><div className="interest-list">{counts.map((s,i)=><div className="interest-row" key={s.name}><span>{String(i+1).padStart(2,'0')}</span><strong>{s.name}</strong><div className="interest-track"><i style={{width:(s.count/Math.max(1,confirmed,pending))*100+'%'}}/></div><b>{s.count}</b></div>)}</div></section>}
@@ -256,6 +263,12 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  {tab==='media'&&<section className="admin-panel media-library-panel"><div className="panel-head"><div><h2>Photos & visual identity</h2><p>Manage facilitator portraits and the photographs displayed on the public RECODE page.</p></div><span className="checkin-tag"><ImagePlus size={15}/> PHOTO COLLECTION</span></div><section className="media-manager-section"><div className="media-section-heading"><div><h3>Facilitator portraits</h3><p>Upload a clear head-and-shoulders photo for each teacher. The portrait appears beside their name on the public page.</p></div><span>{speakers.filter(s=>s.photo_path).length}/{speakers.length} portraits added</span></div><div className="facilitator-admin-list">{speakers.map(person=><article className="facilitator-admin-row" key={person.id}><div className="facilitator-admin-thumb">{person.photo_path?<img src={supabase?.storage.from('recode-event-media').getPublicUrl(person.photo_path).data.publicUrl} alt={person.full_name}/>:<span>{person.full_name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()}</span>}</div><div className="facilitator-admin-info"><strong>{person.full_name}</strong><small>{person.title||'Facilitator'}</small><div className="facilitator-admin-actions"><label className="media-upload-link"><Upload size={14}/>{person.photo_path?'Replace portrait':'Upload portrait'}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={photoBusyId===person.id} onChange={e=>{const f=e.target.files?.[0];if(f)void handleSpeakerPortrait(person,f);e.currentTarget.value='';}}/></label>{person.photo_path&&<button type="button" className="media-remove-link" disabled={photoBusyId===person.id} onClick={()=>void removeSpeakerPortrait(person)}><Trash2 size={13}/> Remove</button>}{photoBusyId===person.id&&<span className="media-uploading">Uploading…</span>}</div></div></article>)}</div></section><section className="media-manager-section"><div className="media-section-heading"><div><h3>Event photo wall</h3><p>Add workshop, campus, preparation and event-day images. Published photographs appear in the photo wall on the public website.</p></div><span>{eventMedia.length} photos</span></div><div className="media-upload-layout"><form className="media-upload-form" onSubmit={addGalleryImage}><label>Choose photo<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e=>setGalleryFile(e.target.files?.[0]??null)}/></label>{galleryFile&&<div className="selected-photo-name">{galleryFile.name}</div>}<label>Photo title<input required value={galleryTitle} onChange={e=>setGalleryTitle(e.target.value)} placeholder="e.g. Learning in action"/></label><label>Describe the image for accessibility<input required value={galleryAltText} onChange={e=>setGalleryAltText(e.target.value)} placeholder="Who or what is shown?"/></label><label>Caption (optional)<textarea rows={3} value={galleryDescription} onChange={e=>setGalleryDescription(e.target.value)} placeholder="A short caption"/></label><small>JPG, PNG or WebP · Maximum 8 MB per image.</small><button className="button button-dark" disabled={galleryBusy||!galleryFile}>{galleryBusy?<LoaderCircle className="spin"/>:<Upload size={15}/>} Publish photo</button></form><div className="gallery-admin-grid">{eventMedia.map((item,i)=><article className="gallery-admin-card" key={item.id}><img src={supabase?.storage.from('recode-event-media').getPublicUrl(item.image_path).data.publicUrl} alt={item.alt_text}/><div><strong>{item.title}</strong><small>{item.description||item.alt_text}</small><div className="gallery-admin-actions"><button type="button" disabled={i===0} onClick={()=>void moveGalleryImage(item,-1)} aria-label="Move photo earlier"><ChevronUp size={15}/></button><button type="button" disabled={i===eventMedia.length-1} onClick={()=>void moveGalleryImage(item,1)} aria-label="Move photo later"><ChevronDown size={15}/></button><button type="button" className="danger" onClick={()=>void deleteGalleryImage(item)} aria-label="Delete photo"><Trash2 size={14}/></button></div></div></article>)}{!eventMedia.length&&<div className="media-empty-state"><ImagePlus size={28}/><strong>No event photographs yet</strong><span>Upload the first photo to start the public gallery.</span></div>}</div></div></section></section>}
  {tab==='attendance'&&<section className="admin-panel"><div className="panel-head"><div><h2>Event-day attendance</h2><p>Participants scan the QR for the current day from My Registration. Organisers can search registrations or add walk-ins here.</p></div><span className="checkin-tag"><QrCode size={15}/> SELF-SCAN CHECK-IN</span></div>
   <div className="attendance-day-tabs">{eventDays.map(day=><button type="button" key={day.id} className={selectedDayId===day.id?'attendance-day-tab active':'attendance-day-tab'} onClick={()=>setSelectedDayId(day.id)}><strong>{day.label}</strong><span>{new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short'})}</span><b>{attendanceRows.filter(row=>row.event_day_id===day.id).length}/{confirmed}</b></button>)}</div>
+  <section className="admin-panel pre-event-test-panel"><div className="panel-head"><div><span className="section-kicker">SAFE TEST ENVIRONMENT</span><h3>Pre-event scan test</h3><p>Share these TEST QR codes with your test participants. They work before the event and save into a separate test list—not official attendance.</p></div><span className="checkin-tag">TEST ONLY</span></div>
+   <div className="event-day-qr-grid">{eventDays.map(day=><article className="event-day-qr-card test-qr-card" key={'test-'+day.id}><div><strong>{day.label} · TEST</strong><span>{new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</span></div><div className="event-checkin-qr" id={'recode-test-day-qr-'+day.day_number}><QRCodeSVG value={'RECODE-TEST:'+day.test_qr_token} size={180} level="H" includeMargin/></div><small>Test scans are stored separately.</small><button type="button" className="export-btn" onClick={()=>void downloadTestDayQr(day)}><Download size={14}/> Download Day {day.day_number} TEST poster</button></article>)}</div>
+   <div className="test-attendance-records"><div className="panel-head"><div><h3>Recorded test scans</h3><p>{testAttendanceRows.length} test scans · {new Set(testAttendanceRows.map(row=>row.participant_id)).size} unique test participants</p></div></div>
+    {testAttendanceRows.length?<div className="test-scan-list">{testAttendanceRows.map(row=>{const person=participants.find(p=>p.id===row.participant_id);const day=eventDays.find(d=>d.id===row.event_day_id);return <div className="test-scan-row" key={row.event_day_id+'-'+row.participant_id}><strong>{person?.full_name??'Participant'}</strong><span>{day?.label??'Event day'} · {person?.registration_code??''}</span><time>{new Date(row.checked_in_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'})}</time></div>;})}</div>:<div className="empty-state">No test scans have been recorded yet. Scan one of the TEST QR codes using a participant account.</div>}
+   </div>
+  </section>
   <div className="daily-attendance-summary"><strong>{selectedDay?.label??'Select a day'} attendance</strong><span>{dayAttendanceRows.length} present · {Math.max(0,confirmed-dayAttendanceRows.length)} not yet recorded</span></div>
   <div className="attendance-tools-grid">
    <div className="manual-checkin-box"><h3><Search size={19}/> Find a participant</h3><p>Use this only when a participant needs help. Most participants will scan the daily QR themselves from My Registration.</p><input value={attendanceSearch} onChange={e=>setAttendanceSearch(e.target.value)} placeholder="Search name, email, phone or registration code"/>{attendanceSearch.trim().length>=2&&<div className="manual-checkin-results">{checkInMatches.map(person=><div className="manual-checkin-result" key={person.id}><div><strong>{person.full_name}</strong><small>{person.email} · {person.phone}</small><small>{person.registration_code} · {registrationStatusLabel(person.registration_status)}</small></div>{checkedInIds.has(person.id)?<span className="account-checked-label">Present</span>:<button className="pass-btn" disabled={person.registration_status!=='confirmed'||!selectedDayId} onClick={()=>void markAttendance(person.id,person.full_name)}>{person.registration_status==='confirmed'?'Mark present':'Confirm first'}</button>}</div>)}{!checkInMatches.length&&<div className="empty-state">No matching participant found.</div>}</div>}</div>

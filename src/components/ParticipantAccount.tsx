@@ -36,6 +36,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  const [primarySkill,setPrimarySkill]=useState('');
  const [otherSkills,setOtherSkills]=useState<string[]>([]);
  const [flyer,setFlyer]=useState<Blob|null>(null);
+ const [flyerAssets,setFlyerAssets]=useState<{photo:Blob|null;partners:RecodeFlyerPartner[]}>({photo:null,partners:[]});
  const [flyerBusy,setFlyerBusy]=useState(false);
  const [scannerOpen,setScannerOpen]=useState(false);
  const [scanBusy,setScanBusy]=useState(false);
@@ -92,7 +93,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
 
  useEffect(()=>{
   let active=true;
-  if(!account){setFlyer(null);return;}
+  if(!account){setFlyer(null);setFlyerAssets({photo:null,partners:[]});return;}
   setFlyerBusy(true);
   void (async()=>{
    let photoBlob:Blob|null=null;
@@ -102,8 +103,9 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    }
    let flyerPartners:RecodeFlyerPartner[]=[];
    if(supabase){const {data:eventRow}=await supabase.from('recode_events').select('id').eq('slug','recode-1-0').maybeSingle();if(eventRow?.id){const {data:partnerRows}=await supabase.from('recode_partners').select('name,sponsor_tier,logo_path').eq('event_id',eventRow.id).eq('published',true).eq('show_on_flyer',true).order('sort_order').limit(3);const partnerStorage=supabase.storage;flyerPartners=(partnerRows??[]).map(partner=>({name:partner.name,sponsorTier:partner.sponsor_tier,logoUrl:partner.logo_path?partnerStorage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null}));}}
-   const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners});
-   if(active)setFlyer(blob);
+   const assets={photo:photoBlob,partners:flyerPartners};
+   const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners,shareUrl:window.location.origin});
+   if(active){setFlyerAssets(assets);setFlyer(blob);}
   })().catch(()=>{if(active)setNotice('Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
   return()=>{active=false;};
  },[account]);
@@ -133,13 +135,19 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  };
 
 
- const recordMyAttendance=useCallback(async(qrToken:string)=>{
+ const recordMyAttendance=useCallback(async(qrValue:string)=>{
   if(!supabase)return;
   setScanBusy(true);setScanMessage('');setScanError(false);
-  const {data,error}=await supabase.rpc('checkin_my_recode_attendance',{p_qr_token:qrToken});
+  const isTest=qrValue.startsWith('RECODE-TEST:');
+  const qrToken=isTest?qrValue.slice('RECODE-TEST:'.length):qrValue;
+  const {data,error}=await supabase.rpc(isTest?'checkin_my_recode_test_attendance':'checkin_my_recode_attendance',{p_qr_token:qrToken});
   setScanBusy(false);
   if(error||!data?.success){
    setScanError(true);setScanMessage(data?.error||error?.message||'We could not check you in. Please try again.');
+   return;
+  }
+  if(isTest){
+   setScanMessage(data.already_checked_in?`Your Day ${data.day_number} test scan was already recorded separately.`:`Your Day ${data.day_number} test scan was recorded successfully. This does not count as official event attendance.`);
    return;
   }
   setScanMessage(data.already_checked_in?`Your Day ${data.day_number} attendance was already recorded.`:`Your Day ${data.day_number} attendance has been recorded successfully.`);
@@ -169,18 +177,21 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
 
  const shareFlyer=async()=>{
   if(!flyer||!account)return;
-  const file=new File([flyer],'recode-count-me-in.png',{type:'image/png'});
-  const shareData={title:'Count Me In — RECODE 1.0',text:'I’m part of RECODE 1.0 at UNIZIK. Join me for three days of practical digital skills training — all free.'};
   try{
+   const shareUrl=window.location.origin;
+   const currentFlyer=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:flyerAssets.photo,partners:flyerAssets.partners,shareUrl});
+   setFlyer(currentFlyer);
+   const file=new File([currentFlyer],'recode-i-will-attend.png',{type:'image/png'});
+   const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of practical digital skills training, completely free. Join me: '+shareUrl,url:shareUrl};
    if(navigator.share&&navigator.canShare?.({files:[file]})){
     await navigator.share({...shareData,files:[file]});
    }else if(navigator.share){
-    await navigator.share({...shareData,url:window.location.origin});
+    await navigator.share(shareData);
    }else if(navigator.clipboard){
-    await navigator.clipboard.writeText(window.location.origin);
-    setNotice('The RECODE event link has been copied. Your browser does not support sharing image files directly.');
+    await navigator.clipboard.writeText(shareUrl);
+    setNotice('Your current RECODE link has been copied. Download the flyer to share the image separately.');
    }else{
-    setNotice('Direct image sharing is not supported in this browser. Use Download flyer instead.');
+    setNotice('Your current event link is '+shareUrl+'. Download the flyer to share the image separately.');
    }
   }catch(err){
    if(err instanceof DOMException&&err.name==='AbortError')return;
@@ -258,7 +269,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
         <div className="account-self-scan">
          <div className="account-camera-mark"><Camera size={30}/></div>
          <strong>Check in for today</strong>
-         <p>Use your camera to scan the code displayed for today. Your attendance will be recorded for this day only.</p>
+         <p>Use your camera to scan the official QR on the event day. For pre-event testing, scan a clearly labelled TEST QR supplied by an organiser; test scans are stored separately and never count as attendance.</p>
          {scannerOpen&&<video ref={videoRef} className="qr-video" muted playsInline/>}
          <button className="button button-dark" onClick={()=>{setScanMessage('');setScanError(false);setScannerOpen(v=>!v);}} disabled={scanBusy}><Camera size={16}/>{scannerOpen?'Close camera':'Open camera to scan'}</button>
          {scanBusy&&<div className="account-loading"><RefreshCw className="spin"/> Checking you in…</div>}

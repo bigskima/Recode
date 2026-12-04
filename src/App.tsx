@@ -396,24 +396,34 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
   };
 
   const shareFlyer=async()=>{
-    if(!flyerBlob)return;
-    const file=new File([flyerBlob],'recode-count-me-in.png',{type:'image/png'});
-    const shareData={title:'Count Me In — RECODE 1.0',text:'I’m part of RECODE 1.0 at UNIZIK. Join me for three days of practical digital skills training — all free.'};
+    setFlyerPreparing(true);
     try{
+      const shareUrl=window.location.origin;
+      const currentFlyer=await createRecodeFlyerBlob({
+        fullName:form.full_name,
+        venue:eventInfo?.venue_address||eventInfo?.venue||'Mass Comm Department, Hall 2, UNIZIK, Awka',
+        startsAt:eventInfo?.starts_at||'2026-12-11T15:00:00+01:00',
+        photo,
+        partners:flyerPartners,
+        shareUrl
+      });
+      setFlyerBlob(currentFlyer);
+      const file=new File([currentFlyer],'recode-i-will-attend.png',{type:'image/png'});
+      const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of practical digital skills training, completely free. Join me: '+shareUrl,url:shareUrl};
       if(navigator.share&&navigator.canShare?.({files:[file]})){
         await navigator.share({...shareData,files:[file]});
       }else if(navigator.share){
-        await navigator.share({...shareData,url:window.location.origin});
+        await navigator.share(shareData);
       }else if(navigator.clipboard){
-        await navigator.clipboard.writeText(window.location.origin);
-        onNotice('The RECODE link has been copied. This browser cannot share image files directly.');
+        await navigator.clipboard.writeText(shareUrl);
+        onNotice('Your current RECODE link has been copied. Download the flyer to share the image separately.');
       }else{
-        onNotice('Direct image sharing is not supported here. Download the flyer instead.');
+        onNotice('Your current event link is '+shareUrl+'. Download the flyer to share the image separately.');
       }
     }catch(error){
       if(error instanceof DOMException&&error.name==='AbortError')return;
-      onNotice('Sharing was not available. You can still download the flyer.');
-    }
+      onNotice('Sharing was not available. Please try again or download the flyer.');
+    }finally{setFlyerPreparing(false);}
   };
   return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your place is confirmed. Your participant account is ready.':'Tell us a little about yourself. You can register now and choose your skill interests whenever you’re ready.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
     {done?<div className="success-panel registration-success-panel"><div className="success-icon"><Check size={28}/></div><span className="section-kicker">YOU’RE ON THE RECODE LIST</span><h3>Welcome to RECODE.</h3><p>Your place is confirmed. Keep your registration code <strong>{registrationCode}</strong>. Sign in to My Registration on event day and scan that day's RECODE attendance QR to record your attendance. Repeat this on all three event days.</p><div className="registration-success-flyer"><div className="flyer-preview-host"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship logo"/><span>LIFE OF FAITH<small>CAMPUS FELLOWSHIP · UNIZIK</small></span></div><div className="flyer-preview-brand">RECODE <small>1.0</small></div><b>COUNT ME <em>IN.</em></b><strong>{form.full_name}</strong><small>11—13 DECEMBER 2026 · THREE DAYS · ALL FREE</small></div><div className="registration-success-actions"><button className="button button-dark" disabled={!flyerBlob||flyerPreparing} onClick={()=>void shareFlyer()}>{flyerPreparing?<LoaderCircle className="spin"/>:<Share2 size={16}/>} Share my flyer</button><button className="export-btn" disabled={!flyerBlob||flyerPreparing} onClick={downloadFlyer}><Download size={15}/> Download</button></div><a className="under-link" href="/my-registration">Open my registration <ArrowRight size={16}/></a><button className="under-link" onClick={onClose}>Back to the experience</button></div>:
