@@ -62,7 +62,8 @@ function App() {
   const isAdminRoute = window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/');
   const [menuOpen, setMenuOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(() => new URLSearchParams(window.location.search).get('register') === '1');
-  const [whatsappChoiceOpen,setWhatsappChoiceOpen]=useState(false);\n  const [flyerModal,setFlyerModal]=useState<'programme'|'partnership'|null>(null);
+  const [whatsappChoiceOpen,setWhatsappChoiceOpen]=useState(false);
+  const [flyerModal,setFlyerModal]=useState<'programme'|'partnership'|null>(null);
   const [adminOpen, setAdminOpen] = useState(window.location.pathname.startsWith('/admin'));
   const [eventInfo, setEventInfo] = useState<EventInfo | null>(null);
   const [skills, setSkills] = useState<Skill[]>(fallbackSkills.map((name, i) => ({ id: String(i), name })));
