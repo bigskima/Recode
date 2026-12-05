@@ -1056,3 +1056,37 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
     box-shadow:inset -18px -20px 45px rgba(5,29,32,.72),inset 8px 8px 20px rgba(224,255,248,.24),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(79,157,152,.18)!important;
   }
 }
+
+
+/* RECODE shareable flyer refresh: prevent brand collisions and keep every label readable. */
+.account-flyer-preview{position:relative;isolation:isolate;overflow:hidden;min-height:390px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr auto;align-items:center;gap:14px 18px;padding:clamp(18px,3vw,28px);border:1px solid rgba(255,154,97,.58);border-radius:18px;background:radial-gradient(ellipse at 88% 8%,rgba(237,107,46,.24),transparent 34%),linear-gradient(145deg,#252a24 0%,#151914 72%);box-shadow:0 18px 42px rgba(0,0,0,.24)}
+.account-flyer-preview:before{content:"";position:absolute;z-index:-1;right:-105px;top:55px;width:250px;height:250px;border:1px solid rgba(255,154,97,.22);border-radius:50%;box-shadow:0 0 0 24px rgba(237,107,46,.045),0 0 0 52px rgba(237,107,46,.03)}
+.account-flyer-preview .flyer-preview-host{grid-column:1;grid-row:1;display:flex;align-items:center;gap:10px;min-width:0}
+.account-flyer-preview .flyer-preview-host>img{width:48px;height:48px;flex:none;object-fit:contain;background:#fff7ed;border-radius:50%;padding:3px}
+.account-flyer-preview .flyer-preview-host>span{display:flex;flex-direction:column;gap:3px;color:#fff7ed;font:900 12px/1.2 Manrope,Arial,sans-serif;letter-spacing:.7px}
+.account-flyer-preview .flyer-preview-host small{color:rgba(255,247,237,.72);font:800 8px Manrope,Arial,sans-serif;letter-spacing:.8px}
+.account-flyer-preview .flyer-preview-brand{grid-column:2;grid-row:1;justify-self:end;align-self:center;white-space:nowrap;color:#fff7ed;font:900 20px/1 Manrope,Arial,sans-serif;letter-spacing:-.5px}
+.account-flyer-preview .flyer-preview-brand small{color:#ff9a61;font-size:11px}
+.account-flyer-preview .flyer-preview-title{grid-column:1/-1;grid-row:2;display:flex;flex-direction:column;gap:8px;min-width:0;margin:10px 0 0}
+.account-flyer-preview .flyer-preview-title>span{color:#ffb184;font:900 9px Manrope,Arial,sans-serif;letter-spacing:1.3px}
+.account-flyer-preview .flyer-preview-title strong{color:#fff7ed;font:900 clamp(40px,8vw,68px)/.92 Manrope,Arial,sans-serif;letter-spacing:-.075em;overflow-wrap:anywhere}
+.account-flyer-preview .flyer-preview-title em{color:#ff8a50;font-style:normal}
+.flyer-preview-skills{grid-column:1/-1;grid-row:3;display:flex;flex-direction:column;gap:8px;min-width:0}
+.flyer-preview-skills>span{color:#ffb184;font:900 8px Manrope,Arial,sans-serif;letter-spacing:1.3px}
+.flyer-preview-skills>div{display:flex;flex-wrap:wrap;gap:6px}
+.flyer-preview-skills small{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid rgba(255,247,237,.18);border-radius:99px;background:rgba(255,247,237,.08);color:#fff7ed;font:700 9px/1.2 Manrope,Arial,sans-serif}
+.account-flyer-preview .flyer-preview-person{grid-column:1/-1;grid-row:4;display:flex;flex-direction:column;gap:4px;align-self:end;min-width:0;padding-top:12px;border-top:1px solid rgba(255,247,237,.18)}
+.account-flyer-preview .flyer-preview-person>span{color:rgba(255,247,237,.64);font:800 8px Manrope,Arial,sans-serif;letter-spacing:1.2px}
+.account-flyer-preview .flyer-preview-person b{color:#fff7ed;font:900 16px Manrope,Arial,sans-serif;overflow-wrap:anywhere}
+.account-flyer-preview .flyer-preview-person small{color:rgba(255,247,237,.76);font:800 8px Manrope,Arial,sans-serif;letter-spacing:.35px}
+.flyer-preview-link{grid-column:1/-1;grid-row:5;display:block;width:100%;padding:9px 12px;border-radius:8px;background:#fff7ed;color:#8f341b;text-align:center;text-decoration:none;font:900 12px Manrope,Arial,sans-serif;letter-spacing:.5px}
+.account-flyer-panel>p{max-width:620px;color:rgba(255,247,237,.72);font-size:12px;line-height:1.65}
+.main-event-flyer-copy>p{max-width:440px;line-height:1.65}
+.main-flyer-skills{display:flex;flex-direction:column;gap:8px;margin:18px 0 12px}
+.main-flyer-skills>span{color:#ffad78;font:900 9px 'DM Mono',monospace;letter-spacing:1.4px}
+.main-flyer-skills>div{display:flex;flex-wrap:wrap;gap:6px}
+.main-flyer-skills>div>span{padding:6px 9px;border:1px solid rgba(255,247,237,.22);border-radius:99px;background:rgba(255,247,237,.07);color:#fff7ed;font:700 9px/1.2 Manrope,Arial,sans-serif}
+.main-flyer-public-link{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:0 0 16px;padding:9px 13px;border:1px solid rgba(255,154,97,.62);border-radius:7px;background:rgba(237,107,46,.18);color:#fff7ed;text-decoration:none;font:900 12px Manrope,Arial,sans-serif;letter-spacing:.55px}
+.main-flyer-bottom>small{max-width:100%;font-size:7px;line-height:1.6;letter-spacing:.55px}
+.main-flyer-bottom>a{display:inline-flex;align-self:flex-start;padding:7px 10px;border-radius:6px;background:#fff7ed;color:#9b371d;text-decoration:none;font:900 9px Manrope,Arial,sans-serif;letter-spacing:.45px}
+@media(max-width:640px){.account-flyer-preview{min-height:360px;grid-template-columns:minmax(0,1fr) auto;gap:12px 9px;padding:17px}.account-flyer-preview .flyer-preview-host>img{width:40px;height:40px}.account-flyer-preview .flyer-preview-host>span{font-size:10px}.account-flyer-preview .flyer-preview-host small{font-size:7px;letter-spacing:.45px}.account-flyer-preview .flyer-preview-brand{font-size:16px}.account-flyer-preview .flyer-preview-title strong{font-size:clamp(37px,10vw,52px)}.flyer-preview-skills small{font-size:8px;padding:5px 7px}.account-flyer-preview .flyer-preview-person b{font-size:14px}.flyer-preview-link{font-size:11px}.main-flyer-skills{margin:14px 0 10px}.main-flyer-skills>div>span{font-size:8px}.main-flyer-public-link{font-size:10px}}
