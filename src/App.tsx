@@ -63,7 +63,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(() => new URLSearchParams(window.location.search).get('register') === '1');
   const [whatsappChoiceOpen,setWhatsappChoiceOpen]=useState(false);
-  const [flyerModal,setFlyerModal]=useState<'programme'|'partnership'|null>(null);
+  const [flyerModal,setFlyerModal]=useState<'main'|'programme'|'partnership'|null>(null);
   const [adminOpen, setAdminOpen] = useState(window.location.pathname.startsWith('/admin'));
   const [eventInfo, setEventInfo] = useState<EventInfo | null>(null);
   const [skills, setSkills] = useState<Skill[]>(fallbackSkills.map((name, i) => ({ id: String(i), name })));
@@ -321,13 +321,20 @@ function App() {
         <div className="count-note"><span className="live-dot"></span> {countdown.passed ? 'RECODE 1.0 is underway' : 'Your next skill is closer than you think.'} · FREE ENTRY</div>
       </section>
 
-      {(eventInfo?.program_flyer_path || eventInfo?.partnership_flyer_path) && supabase && <section className="flyer-showcase-section section-pad" aria-labelledby="flyer-showcase-title">
+      {(eventInfo?.main_flyer_path || eventInfo?.program_flyer_path || eventInfo?.partnership_flyer_path) && supabase && <section className="flyer-showcase-section section-pad" aria-labelledby="flyer-showcase-title">
         <div className="flyer-showcase-heading">
           <span className="section-kicker">RECODE 1.0 · EVENT INFORMATION</span>
-          <h2 id="flyer-showcase-title">Everything you need to join us.</h2>
-          <p>Find the event programme and details on how you can support this year's experience.</p>
+          <h2 id="flyer-showcase-title">Event flyers &amp; details.</h2>
+          <p>Open the main invitation, event programme or partnership details.</p>
         </div>
         <div className="flyer-showcase-grid">
+          {eventInfo.main_flyer_path && <article className="flyer-showcase-card main-shareable-flyer-card">
+            <div className="flyer-showcase-card-heading"><span>SHARE THE INVITATION</span><h3>Main event flyer</h3><p>Share the official RECODE invitation.</p></div>
+            <button type="button" className="flyer-showcase-image main-shareable-flyer" onClick={()=>setFlyerModal('main')} aria-label="Open the main RECODE event flyer">
+              <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.main_flyer_path).data.publicUrl} alt="Main RECODE 1.0 event flyer"/>
+              <span>Open main flyer <ArrowUpRight size={15}/></span>
+            </button>
+          </article>}
           {eventInfo.program_flyer_path && <article className="flyer-showcase-card">
             <div className="flyer-showcase-card-heading"><span>FOR ATTENDEES</span><h3>Official event programme</h3><p>See what's planned across the three days and get the details you need.</p></div>
             <button type="button" className="flyer-showcase-image programme" onClick={()=>setFlyerModal('programme')} aria-label="View the official RECODE event programme">
@@ -428,8 +435,9 @@ function App() {
 
     {flyerModal && supabase && eventInfo && <div className="modal-backdrop flyer-view-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setFlyerModal(null);}}>
       <section className="flyer-view-modal" role="dialog" aria-modal="true" aria-labelledby="flyer-view-title">
-        <header><div><span className="section-kicker">RECODE 1.0 · EVENT INFORMATION</span><h2 id="flyer-view-title">{flyerModal==='programme'?'Official event programme':'Partnership opportunities'}</h2></div><button className="modal-close" onClick={()=>setFlyerModal(null)} aria-label="Close flyer"><X/></button></header>
-        <div className="flyer-view-image"><img src={supabase.storage.from('recode-event-media').getPublicUrl(flyerModal==='programme'?eventInfo.program_flyer_path||'':eventInfo.partnership_flyer_path||'').data.publicUrl} alt={flyerModal==='programme'?'Official RECODE event programme':'RECODE partnership opportunities flyer'}/></div>
+        <header><div><span className="section-kicker">RECODE 1.0 · EVENT INFORMATION</span><h2 id="flyer-view-title">{flyerModal==='programme'?'Official event programme':flyerModal==='main'?'Main event flyer':'Partnership opportunities'}</h2></div><button className="modal-close" onClick={()=>setFlyerModal(null)} aria-label="Close flyer"><X/></button></header>
+        <div className="flyer-view-image"><img src={supabase.storage.from('recode-event-media').getPublicUrl(flyerModal==='programme'?eventInfo.program_flyer_path||'':flyerModal==='main'?eventInfo.main_flyer_path||'':eventInfo.partnership_flyer_path||'').data.publicUrl} alt={flyerModal==='programme'?'Official RECODE event programme':flyerModal==='main'?'Main RECODE 1.0 event flyer':'RECODE partnership opportunities flyer'}/></div>
+        {flyerModal==='main'&&<div className="flyer-view-main-actions"><a className="button button-dark" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.main_flyer_path||'').data.publicUrl} target="_blank" rel="noreferrer" download>Open or download flyer <Download size={16}/></a></div>}
         {flyerModal==='partnership'&&<div className="flyer-view-partnership-actions"><PartnershipAccountDetails/><a className="button button-dark" href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Talk to us on WhatsApp <ArrowUpRight size={17}/></a></div>}
       </section>
     </div>}
