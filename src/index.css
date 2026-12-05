@@ -1147,3 +1147,38 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 /* The final orange invitation keeps its orange surface; dark copy restores contrast. */
 .final-cta .section-kicker,.final-cta p{color:#29180f}
 .final-cta h2 em{color:#fff8ef}
+
+
+/* Additional contrast audit: orange surfaces use dark ink for every readable label. */
+.tracks-section .track-card,
+.tracks-section .track-card .track-number,
+.tracks-section .track-card>svg,
+.tracks-section .track-card .track-arrow,
+.tracks-section .track-card strong{
+  color:#191916!important;
+}
+.tracks-section .track-card:hover{
+  background:linear-gradient(145deg,#ff8248 0%,#ed6b2e 100%)!important;
+  color:#191916!important;
+}
+.tracks-section .track-card:hover .track-number,
+.tracks-section .track-card:hover>svg,
+.tracks-section .track-card:hover .track-arrow,
+.tracks-section .track-card:hover strong{color:#191916!important}
+
+/* Registration success card: retain its orange field and use deep ink for the message. */
+.registration-success-flyer{color:#191916}
+.registration-success-flyer .flyer-preview-host,
+.registration-success-flyer .flyer-preview-brand,
+.registration-success-flyer>span,
+.registration-success-flyer>b,
+.registration-success-flyer>strong,
+.registration-success-flyer>small{color:#191916!important}
+.registration-success-flyer .flyer-preview-host small,
+.registration-success-flyer .flyer-preview-brand small{color:#3b2419!important}
+.registration-success-flyer>b em{color:#3b2419!important}
+
+/* Orange action surfaces and the final invitation button need dark, legible labels. */
+.partnership-account-details>button{color:#191916}
+.final-cta h2,.final-cta h2 em{color:#29180f!important}
+.final-cta .button-light{background:#fff8ef!important;color:#191916!important}
