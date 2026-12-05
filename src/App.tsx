@@ -286,23 +286,23 @@ function App() {
 
       {(eventInfo?.program_flyer_path || eventInfo?.partnership_flyer_path) && supabase && <section className="flyer-showcase-section section-pad" aria-labelledby="flyer-showcase-title">
         <div className="flyer-showcase-heading">
-          <span className="section-kicker">RECODE 1.0 · EVERYTHING YOU NEED TO KNOW</span>
-          <h2 id="flyer-showcase-title">Take a closer look.</h2>
-          <p>View the official programme or see how you can partner with us. Both flyers are right here, near the top of the page.</p>
+          <span className="section-kicker">RECODE 1.0 · EVENT INFORMATION</span>
+          <h2 id="flyer-showcase-title">Everything you need to join us.</h2>
+          <p>Find the event programme and details on how you can support this year's experience.</p>
         </div>
         <div className="flyer-showcase-grid">
           {eventInfo.program_flyer_path && <article className="flyer-showcase-card">
-            <div className="flyer-showcase-card-heading"><span>01 / FOR PARTICIPANTS</span><h3>Main programme flyer</h3><p>Explore the official event programme and key details.</p></div>
-            <a className="flyer-showcase-image programme" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} target="_blank" rel="noreferrer" aria-label="Open the official RECODE programme flyer">
-              <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} alt="Official RECODE 1.0 programme flyer"/>
-              <span>View full flyer <ArrowUpRight size={15}/></span>
+            <div className="flyer-showcase-card-heading"><span>FOR ATTENDEES</span><h3>Official event programme</h3><p>See what's planned across the three days and get the details you need.</p></div>
+            <a className="flyer-showcase-image programme" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} target="_blank" rel="noreferrer" aria-label="View the official RECODE event programme">
+              <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} alt="Official RECODE 1.0 event programme"/>
+              <span>View programme <ArrowUpRight size={15}/></span>
             </a>
           </article>}
           {eventInfo.partnership_flyer_path && <article className="flyer-showcase-card">
-            <div className="flyer-showcase-card-heading"><span>02 / FOR PARTNERS</span><h3>Partner with us</h3><p>Discover ways to support the RECODE 1.0 experience.</p></div>
-            <a className="flyer-showcase-image partnership" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} target="_blank" rel="noreferrer" aria-label="Open the RECODE partnership flyer">
-              <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} alt="RECODE partnership information flyer"/>
-              <span>View full flyer <ArrowUpRight size={15}/></span>
+            <div className="flyer-showcase-card-heading"><span>FOR ORGANISATIONS & SUPPORTERS</span><h3>Partnership opportunities</h3><p>Find out how your organisation or community can be part of RECODE 1.0.</p></div>
+            <a className="flyer-showcase-image partnership" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} target="_blank" rel="noreferrer" aria-label="Explore RECODE partnership opportunities">
+              <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} alt="RECODE 1.0 partnership opportunities"/>
+              <span>Explore partnerships <ArrowUpRight size={15}/></span>
             </a>
           </article>}
         </div>
