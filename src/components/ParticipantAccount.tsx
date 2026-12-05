@@ -31,6 +31,9 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  const [saving,setSaving]=useState(false);
  const [linkSent,setLinkSent]=useState(false);
  const [password,setPassword]=useState('');
+ const [recoveryMode,setRecoveryMode]=useState(false);
+ const [newPassword,setNewPassword]=useState('');
+ const [confirmPassword,setConfirmPassword]=useState('');
  const [notice,setNotice]=useState('');
  const [error,setError]=useState('');
  const [primarySkill,setPrimarySkill]=useState('');
@@ -43,6 +46,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  const [scanMessage,setScanMessage]=useState('');
  const [scanError,setScanError]=useState(false);
  const videoRef=useRef<HTMLVideoElement|null>(null);
+ const recoveryActiveRef=useRef(false);
 
  const loadAccount=useCallback(async()=>{
   if(!supabase){setLoading(false);setError('Registration is temporarily unavailable. Please try again shortly.');return;}
@@ -67,8 +71,11 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   const client = supabase;
   let active=true;
   const initialize=async()=>{
+   const recoveryRedirect=window.location.hash.includes('type=recovery')||new URLSearchParams(window.location.search).get('type')==='recovery';
+   if(recoveryRedirect){recoveryActiveRef.current=true;setRecoveryMode(true);}
    const {data:{session}}=await client.auth.getSession();
    if(!active)return;
+   if(recoveryRedirect){setEmail(session?.user?.email??'');setLoading(false);return;}
    if(session?.user?.email){
     setSignedEmail(session.user.email);
     await loadAccount();
@@ -77,8 +84,12 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    }
   };
   void initialize();
-  const {data:{subscription}}=client.auth.onAuthStateChange((_event,session)=>{
+  const {data:{subscription}}=client.auth.onAuthStateChange((event,session)=>{
    if(!active)return;
+   if(event==='PASSWORD_RECOVERY'){
+    recoveryActiveRef.current=true;setRecoveryMode(true);setEmail(session?.user?.email??'');setPassword('');setNotice('Choose a new password for your RECODE account.');setLoading(false);return;
+   }
+   if(recoveryActiveRef.current)return;
    if(session?.user?.email){
     setSignedEmail(session.user.email);
     window.setTimeout(()=>{if(active)void loadAccount();},0);
@@ -112,6 +123,28 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  },[account]);
 
  const requestAccess=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return;const value=email.trim().toLowerCase();if(!value||!password){setNotice('Enter your registration email and password.');return;}setSending(true);setNotice('');setError('');const {error:loginError}=await supabase.auth.signInWithPassword({email:value,password});setSending(false);if(loginError){setNotice('Email or password is incorrect. Use the password you created during registration.');return;}setLinkSent(false);};
+
+ const requestPasswordReset=async()=>{
+  if(!supabase){setNotice('Password recovery is temporarily unavailable. Please try again shortly.');return;}
+  const value=email.trim().toLowerCase();
+  if(!value){setNotice('Enter the email address you used to register first.');return;}
+  setSending(true);setNotice('');setError('');
+  const {error:resetError}=await supabase.auth.resetPasswordForEmail(value,{redirectTo:`${window.location.origin}/my-registration`});
+  setSending(false);
+  if(resetError){setNotice(resetError.message.toLowerCase().includes('rate limit')?'A recovery email was recently requested. Wait a little before trying again, then check your inbox and spam folder.':'We could not send the recovery email. Please check the address and try again.');return;}
+  setLinkSent(true);setNotice('If an account is registered with this email, a password reset link is on its way. Open the newest email to continue. Check Spam or Promotions if it is not in your inbox.');
+ };
+
+ const saveNewPassword=async(e:FormEvent)=>{
+  e.preventDefault();if(!supabase)return;
+  if(newPassword.length<8){setNotice('Choose a password with at least 8 characters.');return;}
+  if(newPassword!==confirmPassword){setNotice('The new passwords do not match.');return;}
+  setSending(true);setNotice('');
+  const {error:updateError}=await supabase.auth.updateUser({password:newPassword});
+  if(updateError){setSending(false);setNotice('We could not update your password. Request a fresh recovery email and open the newest link.');return;}
+  recoveryActiveRef.current=false;await supabase.auth.signOut();setSending(false);setRecoveryMode(false);setNewPassword('');setConfirmPassword('');setPassword('');setLinkSent(false);
+  setNotice('Your password has been changed. Sign in with your new password.');
+ };
 
  const signOut=async()=>{
   await supabase?.auth.signOut();
@@ -230,14 +263,20 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      <div className="account-brand-mark">R<span>.</span></div>
      <span className="section-kicker">YOUR REGISTRATION</span>
      <h1>Your place,<br/><em>all in one place.</em></h1>
-     <p className="account-intro">Sign in with the email and password you used when registering. You can view your details and the days you’ve attended here.</p>
-     {loading?<div className="account-loading"><RefreshCw className="spin"/> Signing you in…</div>:<form onSubmit={requestAccess} className="account-login-form">
+     <p className="account-intro">{recoveryMode?'Create a new password to regain access to your RECODE registration.':'Sign in with the email and password you used when registering. You can view your details and the days you’ve attended here.'}</p>
+     {loading?<div className="account-loading"><RefreshCw className="spin"/> Signing you in…</div>:recoveryMode?<form onSubmit={saveNewPassword} className="account-login-form">
+      <label>Email address<input type="email" value={email} readOnly autoComplete="email"/></label>
+      <label>New password<input type="password" required minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 8 characters" autoComplete="new-password"/></label>
+      <label>Confirm new password<input type="password" required minLength={8} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter the new password again" autoComplete="new-password"/></label>
+      <button className="button button-dark full" disabled={sending}>{sending?<RefreshCw className="spin"/>:<ShieldCheck size={17}/>} Save new password</button>
+     </form>:<form onSubmit={requestAccess} className="account-login-form">
       <label>Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/></label><label>Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your account password" autoComplete="current-password"/></label>
       <button className="button button-dark full" disabled={sending}>{sending?<RefreshCw className="spin"/>:<Mail size={17}/>} Sign in to my account</button>
-      
+      <button type="button" className="account-recovery-action" onClick={()=>void requestPasswordReset()} disabled={sending}>Forgot your password?</button>
       {error&&<p className="account-inline-error">{error}</p>}
      </form>}
-     {error&&signedEmail&&<a className="button button-dark full" href="/?register=1">Complete my registration</a>}
+     {recoveryMode&&<button type="button" className="account-recovery-action" onClick={()=>{recoveryActiveRef.current=false;void supabase?.auth.signOut();setRecoveryMode(false);setNewPassword('');setConfirmPassword('');setNotice('');}}>Back to sign in</button>}
+     {error&&signedEmail&&!recoveryMode&&<a className="button button-dark full" href="/?register=1">Complete my registration</a>}
      {notice&&<p className="account-notice">{notice}</p>}
      <p className="account-footnote"><ShieldCheck size={14}/> Your details are protected by your password.</p>
     </div>

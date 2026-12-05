@@ -210,6 +210,8 @@ html,body{background:#191916;color:#f2eee6}
 .account-login-form label,.account-primary-select{display:flex;flex-direction:column;gap:8px;font-size:11px;font-weight:700;color:#f2eee6}
 .account-login-form input,.account-primary-select select,.account-interest-chip{border:1px solid rgba(242,238,230,.2);background:#191916;color:#f2eee6;border-radius:9px;padding:13px;font:12px 'DM Sans'}
 .account-login-form input:focus,.account-primary-select select:focus{outline:2px solid #ed6b2e;outline-offset:2px}
+.account-recovery-action{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;border:0;background:transparent;color:#ed8a55;font:600 12px 'DM Sans';padding:5px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.account-recovery-action:disabled{opacity:.55;cursor:wait}
 .account-link-sent,.account-footnote{display:flex;align-items:center;gap:9px;color:#d6cfc3;font-size:11px;line-height:1.6}
 .account-link-sent svg,.account-footnote svg{color:#ed6b2e;flex:none}
 .account-loading{display:flex;justify-content:center;align-items:center;gap:10px;padding:25px;color:#d6cfc3}
