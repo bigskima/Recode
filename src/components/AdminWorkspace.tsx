@@ -235,7 +235,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   };
   const removeEventFlyer=async(kind:'artwork'|'main'|'programme'|'partnership')=>{
    if(!supabase||!eventId)return;
-   const oldPath=kind==='main'?mainFlyerPath:kind==='programme'?programFlyerPath:partnershipFlyerPath;
+   const oldPath=kind==='artwork'?eventArtworkPath:kind==='main'?mainFlyerPath:kind==='programme'?programFlyerPath:partnershipFlyerPath;
    const label=kind==='artwork'?'event artwork':kind==='main'?'main promotional flyer':kind==='programme'?'programme':'partnership';
    if(!oldPath||!window.confirm('Remove the current '+label+' image from the website?'))return;
    const values=kind==='artwork'?{event_artwork_path:null}:kind==='main'?{main_flyer_path:null}:kind==='programme'?{program_flyer_path:null}:{partnership_flyer_path:null};
