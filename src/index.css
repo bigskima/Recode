@@ -855,3 +855,46 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 .flyer-showcase-image img{display:block;width:auto;height:auto;max-width:100%;max-height:390px;object-fit:contain}
 .flyer-showcase-image>span{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:9px 11px;background:#fff7ed;color:#873b20;font-size:10px;font-weight:800}
 @media(max-width:650px){.flyer-showcase-section{padding:52px 20px 58px}.flyer-showcase-grid{grid-template-columns:1fr;gap:15px}.flyer-showcase-card{padding:14px}.flyer-showcase-card-heading h3{font-size:20px}.flyer-showcase-image{min-height:180px;max-height:390px}.flyer-showcase-image img{max-height:350px}}
+
+
+/* Compact countdown near the top: clear at a glance, never a full-screen feature. */
+.countdown-section{
+  display:grid;
+  grid-template-columns:minmax(155px,.72fr) minmax(0,1.7fr) auto;
+  align-items:center;
+  gap:clamp(16px,3vw,34px);
+  padding:20px 7.2%;
+  background:#211c18;
+  color:#fff7ed;
+  border-top:1px solid rgba(255,154,97,.25);
+  border-bottom:1px solid rgba(255,154,97,.25);
+}
+.countdown-section>div:first-child .section-kicker{
+  color:#ff9a61;
+  font-size:8px;
+  letter-spacing:1.4px;
+}
+.countdown-section h2{
+  margin:5px 0 0;
+  color:#fff7ed;
+  font:700 clamp(15px,1.8vw,20px)/1.1 'Manrope',Arial,sans-serif;
+  letter-spacing:-.035em;
+}
+.countdown-grid{gap:0;align-items:center}
+.count-unit{padding:0 clamp(9px,1.5vw,18px);border-left:1px solid rgba(255,247,237,.2);gap:2px}
+.count-unit:first-child{border-left:0}
+.count-unit strong{font:700 clamp(23px,3vw,34px)/1 'Manrope',Arial,sans-serif;letter-spacing:-1.8px;color:#ff9a61}
+.count-unit span,.count-note{font:800 8px 'DM Mono',monospace;letter-spacing:1.1px;color:rgba(255,247,237,.66)}
+.count-note{justify-content:flex-end;white-space:nowrap;font-size:8px}
+.count-note .live-dot{width:6px;height:6px;flex:none}
+@media(max-width:760px){
+  .countdown-section{grid-template-columns:1fr;gap:12px;padding:17px 6%}
+  .countdown-section>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .countdown-section h2{font-size:16px}
+  .countdown-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .count-unit{padding:0 8px}
+  .count-unit:first-child{padding-left:0}
+  .count-unit strong{font-size:clamp(24px,7vw,31px)}
+  .count-unit span{font-size:7px;letter-spacing:.8px}
+  .count-note{justify-content:flex-start;font-size:7px}
+}
