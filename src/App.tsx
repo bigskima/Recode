@@ -278,6 +278,12 @@ function App() {
         <div className="hero-bottom"><span>SCROLL TO DISCOVER</span><div className="scroll-line"></div><span>01 — 04</span></div>
       </section>
 
+      <section className="countdown-section">
+        <div><span className="section-kicker">11 — 13 DECEMBER 2026</span><h2>Three days to<br/>level up.</h2></div>
+        <div className="countdown-grid">{[['DAYS',countdown.days],['HOURS',countdown.hours],['MINUTES',countdown.minutes],['SECONDS',countdown.seconds]].map(([label,value])=><div className="count-unit" key={label}><strong>{String(value).padStart(2,'0')}</strong><span>{label}</span></div>)}</div>
+        <div className="count-note"><span className="live-dot"></span> {countdown.passed ? 'RECODE 1.0 is underway' : 'Your next skill is closer than you think.'} · FREE ENTRY</div>
+      </section>
+
       <section className="main-event-flyer-section section-pad" aria-labelledby="main-event-flyer-title">
         <div className="main-event-flyer-layout">
           <div className="main-event-flyer-copy">
@@ -329,11 +335,7 @@ function App() {
         </div>
       </section>}
 
-      <section className="countdown-section">
-        <div><span className="section-kicker">11 — 13 DECEMBER 2026</span><h2>Three days to<br/>level up.</h2></div>
-        <div className="countdown-grid">{[['DAYS',countdown.days],['HOURS',countdown.hours],['MINUTES',countdown.minutes],['SECONDS',countdown.seconds]].map(([label,value])=><div className="count-unit" key={label}><strong>{String(value).padStart(2,'0')}</strong><span>{label}</span></div>)}</div>
-        <div className="count-note"><span className="live-dot"></span> {countdown.passed ? 'RECODE 1.0 is underway' : 'Your next skill is closer than you think.'} · FREE ENTRY</div>
-      </section>
+
 
       <section className="intro-section section-pad" id="experience">
         <div className="section-kicker">01 / HOSTED BY LOFCAF · UNIZIK</div>
