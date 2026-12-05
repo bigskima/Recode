@@ -105,7 +105,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  const markAttendance=async(participantId:string,name='This participant')=>{
   if(!supabase||!selectedDayId){onNotice('Choose an event day first.');return;}
   const {data,error}=await supabase.rpc('admin_checkin_recode_participant',{p_participant_id:participantId,p_day_id:selectedDayId,p_method:'manual'});
-  if(error||!data?.success){onNotice(data?.error||error?.message||'Attendance could not be recorded.');return;}
+  if(error||!data?.success){onNotice('Attendance could not be recorded. Please check the selected day and try again.');return;}
   onNotice(data.already_checked_in?name+' is already marked present for '+(selectedDay?.label??'this day')+'.':name+' marked present for '+(selectedDay?.label??'this day')+'.');
   await load();
  };
@@ -149,10 +149,10 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
    p_skill_level:walkinForm.skill_level,p_primary_skill_id:walkinForm.primary_skill_id||null,p_other_skill_ids:[],p_day_id:selectedDayId||null
   });
   setWalkinBusy(false);
-  if(error||!data?.success){onNotice(data?.error||error?.message||'The on-site registration could not be saved.');return;}
+  if(error||!data?.success){onNotice('The on-site registration could not be saved. Please check the details and try again.');return;}
   setWalkinForm({full_name:'',email:'',phone:'',department:'',institution:'',skill_level:'Beginner',primary_skill_id:''});
   setAttendanceSearch('');
-  onNotice(data.message||'On-site registration saved and attendance recorded.');
+  onNotice('On-site registration saved and attendance recorded.');
   await load();
  };
  const buildGroups=async()=>{
@@ -185,9 +185,9 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   const eventGroupIds=learningGroups.map(group=>group.id);
   if(eventGroupIds.length){
    const {error:clearMembersError}=await supabase.from('recode_group_members').delete().in('group_id',eventGroupIds);
-   if(clearMembersError){onNotice(clearMembersError.message);setGroupsBusy(false);return;}
+   if(clearMembersError){onNotice('The group members could not be updated. Please try again.');setGroupsBusy(false);return;}
    const {error:clearGroupsError}=await supabase.from('recode_learning_groups').delete().eq('event_id',eventId);
-   if(clearGroupsError){onNotice(clearGroupsError.message);setGroupsBusy(false);return;}
+   if(clearGroupsError){onNotice('The learning groups could not be updated. Please try again.');setGroupsBusy(false);return;}
   }
   const popularThreshold=Math.max(3,Math.ceil(eligible.length*0.15));
   let assigned=0;
@@ -221,7 +221,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
    const path=(kind==='artwork'?'event-artwork':'flyers/'+kind)+'/'+eventId+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
    setFlyerUploadBusy(kind);
    const {error:uploadError}=await supabase.storage.from('recode-event-media').upload(path,file,{cacheControl:'31536000',upsert:false,contentType:file.type});
-   if(uploadError){setFlyerUploadBusy(null);onNotice('Image upload failed: '+uploadError.message);return;}
+   if(uploadError){setFlyerUploadBusy(null);onNotice('The event image could not be added. Please try again.');return;}
    const oldPath=kind==='artwork'?eventArtworkPath:kind==='main'?mainFlyerPath:kind==='programme'?programFlyerPath:partnershipFlyerPath;
    const values=kind==='artwork'?{event_artwork_path:path}:kind==='main'?{main_flyer_path:path}:kind==='programme'?{program_flyer_path:path}:{partnership_flyer_path:path};
    const updateResult=await supabase.from('recode_events').update(values).eq('id',eventId);
@@ -240,7 +240,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
    if(!oldPath||!window.confirm('Remove the current '+label+' image from the website?'))return;
    const values=kind==='artwork'?{event_artwork_path:null}:kind==='main'?{main_flyer_path:null}:kind==='programme'?{program_flyer_path:null}:{partnership_flyer_path:null};
    const updateResult=await supabase.from('recode_events').update(values).eq('id',eventId);
-   if(updateResult.error){onNotice(updateResult.error.message);return;}
+   if(updateResult.error){onNotice('The event image could not be removed. Please try again.');return;}
    if(kind==='artwork'){setEventArtworkPath('');setEventArtworkFile(null);}else if(kind==='main'){setMainFlyerPath('');setMainFlyerFile(null);}
    else if(kind==='programme'){setProgramFlyerPath('');setProgramFlyerFile(null);}
    else{setPartnershipFlyerPath('');setPartnershipFlyerFile(null);}
