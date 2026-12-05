@@ -3,7 +3,7 @@ type RecodeFlyerOptions={
  fullName:string;venue?:string;startsAt?:string;photo?:Blob|null;hostLogo?:Blob|null;
  partners?:RecodeFlyerPartner[];shareUrl?:string;
 };
-const C={orange:'#f15a24',deep:'#b93619',amber:'#ffb36f',ink:'#151915',ink2:'#202720',paper:'#fff8ef',muted:'#d9cec2'};
+const C={orange:'#f15a24',deep:'#b93619',amber:'#ff8248',ink:'#151915',ink2:'#202720',paper:'#fff8ef',muted:'#d9cec2'};
 function rr(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number){
  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
 }
@@ -15,6 +15,21 @@ function fit(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,max:num
 function imageFrom(url:string):Promise<HTMLImageElement|null>{return new Promise(resolve=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>resolve(i);i.onerror=()=>resolve(null);i.src=url;});}
 function cover(ctx:CanvasRenderingContext2D,img:CanvasImageSource,iw:number,ih:number,x:number,y:number,w:number,h:number){
  const scale=Math.max(w/iw,h/ih),sw=w/scale,sh=h/scale;ctx.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h);
+}
+async function drawPhotoCover(ctx:CanvasRenderingContext2D,photo:Blob,x:number,y:number,w:number,h:number){
+ try{
+  const bitmap=await createImageBitmap(photo);
+  cover(ctx,bitmap,bitmap.width,bitmap.height,x,y,w,h);
+  bitmap.close();
+  return;
+ }catch{
+  const objectUrl=URL.createObjectURL(photo);
+  try{
+   const image=await imageFrom(objectUrl);
+   if(!image)throw new Error('The profile image could not be decoded.');
+   cover(ctx,image,image.naturalWidth,image.naturalHeight,x,y,w,h);
+  }finally{URL.revokeObjectURL(objectUrl);}
+ }
 }
 function wrap(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,max:number,lineHeight:number,color:string,size:number,weight=700){
  ctx.fillStyle=color;ctx.font=`${weight} ${size}px Manrope,Arial,sans-serif`;ctx.textAlign='left';
@@ -44,7 +59,7 @@ export async function createRecodeFlyerBlob({fullName,venue='Mass Comm Departmen
  // Editorial hero panel.
  rr(ctx,58,218,964,650,30);const panel=ctx.createLinearGradient(58,218,1022,868);panel.addColorStop(0,'#121813');panel.addColorStop(.62,'#202720');panel.addColorStop(1,'#292b25');ctx.fillStyle=panel;ctx.fill();
  ctx.save();rr(ctx,58,218,964,650,30);ctx.clip();const pglow=ctx.createRadialGradient(850,410,12,850,420,430);pglow.addColorStop(0,'rgba(241,90,36,.34)');pglow.addColorStop(1,'rgba(241,90,36,0)');ctx.fillStyle=pglow;ctx.fillRect(500,218,522,650);ctx.restore();
- rr(ctx,88,258,290,42,21);ctx.fillStyle='rgba(241,90,36,.16)';ctx.fill();ctx.strokeStyle='rgba(255,179,111,.62)';ctx.stroke();
+ rr(ctx,88,258,290,42,21);ctx.fillStyle='rgba(241,90,36,.16)';ctx.fill();ctx.strokeStyle='rgba(255,130,72,.72)';ctx.stroke();
  ctx.fillStyle=C.amber;ctx.font='800 12px Manrope,Arial,sans-serif';ctx.fillText('MY RECODE MOMENT  /  2026',108,285);
  ctx.fillStyle=C.paper;ctx.font='900 88px Manrope,Arial,sans-serif';ctx.fillText('I WILL',88,432);
  ctx.fillStyle=C.paper;ctx.font='900 88px Manrope,Arial,sans-serif';ctx.fillText('ATTEND',88,532);
@@ -52,10 +67,10 @@ export async function createRecodeFlyerBlob({fullName,venue='Mass Comm Departmen
  ctx.fillStyle='rgba(255,248,239,.78)';ctx.font='800 13px Manrope,Arial,sans-serif';ctx.fillText('THREE DAYS TO LEARN. CREATE. BECOME.',98,728);
  // Participant portrait.
  const px=700,py=300,pw=260,ph=420;ctx.save();rr(ctx,px,py,pw,ph,24);ctx.clip();
- if(photo){try{const bitmap=await createImageBitmap(photo);cover(ctx,bitmap,bitmap.width,bitmap.height,px,py,pw,ph);bitmap.close();}catch{ctx.fillStyle=C.ink2;ctx.fillRect(px,py,pw,ph);}}
- else{const pg=ctx.createRadialGradient(px+130,py+150,8,px+130,py+190,310);pg.addColorStop(0,'rgba(255,179,111,.72)');pg.addColorStop(1,'rgba(241,90,36,.05)');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);ctx.strokeStyle='rgba(255,248,239,.35)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(px+130,py+180,48+i*35,0,Math.PI*2);ctx.stroke();}ctx.fillStyle='rgba(255,248,239,.24)';ctx.font='900 230px Manrope,Arial,sans-serif';ctx.fillText('R',px+48,py+280);}
+ if(photo){await drawPhotoCover(ctx,photo,px,py,pw,ph);}
+ else{const pg=ctx.createRadialGradient(px+130,py+150,8,px+130,py+190,310);pg.addColorStop(0,'rgba(255,130,72,.72)');pg.addColorStop(1,'rgba(241,90,36,.05)');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);ctx.strokeStyle='rgba(255,248,239,.35)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(px+130,py+180,48+i*35,0,Math.PI*2);ctx.stroke();}ctx.fillStyle='rgba(255,248,239,.24)';ctx.font='900 230px Manrope,Arial,sans-serif';ctx.fillText('R',px+48,py+280);}
  const shade=ctx.createLinearGradient(0,py+ph-120,0,py+ph);shade.addColorStop(0,'rgba(15,18,15,0)');shade.addColorStop(1,'rgba(15,18,15,.94)');ctx.fillStyle=shade;ctx.fillRect(px,py+ph-120,pw,120);ctx.restore();
- ctx.strokeStyle='rgba(255,179,111,.95)';ctx.lineWidth=4;rr(ctx,px,py,pw,ph,24);ctx.stroke();
+ ctx.strokeStyle='rgba(255,130,72,.95)';ctx.lineWidth=4;rr(ctx,px,py,pw,ph,24);ctx.stroke();
  ctx.fillStyle=C.paper;ctx.font='800 11px Manrope,Arial,sans-serif';ctx.fillText('RECODE 1.0  ·  PARTICIPANT',px+16,py+ph-23);
  // Name strip.
  rr(ctx,88,772,904,60,16);ctx.fillStyle='rgba(255,248,239,.09)';ctx.fill();ctx.fillStyle=C.amber;ctx.font='800 10px Manrope,Arial,sans-serif';ctx.fillText('THIS IS MY RECODE MOMENT',108,794);
