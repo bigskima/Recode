@@ -1056,3 +1056,94 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
     box-shadow:inset -18px -20px 45px rgba(5,29,32,.72),inset 8px 8px 20px rgba(224,255,248,.24),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(79,157,152,.18)!important;
   }
 }
+
+
+/* Shareable flyer polish: preserve the existing RECODE palette and repair only low-contrast text. */
+.flyer-showcase-image>span{
+  background:#ed6b2e;
+  color:#191916!important;
+  border-color:rgba(25,25,22,.24);
+  font-weight:900;
+}
+.flyer-showcase-image:hover>span{background:#ff8248;color:#191916!important}
+.flyer-view-main-actions{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:16px;
+}
+.flyer-view-main-actions .button-dark{
+  background:#ed6b2e!important;
+  color:#191916!important;
+}
+.flyer-view-main-actions .export-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:46px;
+  padding:12px 16px;
+  border:1px solid rgba(25,25,22,.28);
+  background:#fff8ef;
+  color:#191916;
+  font-size:11px;
+  font-weight:800;
+}
+@media(max-width:650px){
+  .flyer-view-main-actions{display:grid;grid-template-columns:1fr}
+  .flyer-view-main-actions>*{width:100%}
+}
+
+/* Generated participant flyer is the real preview, not a second text mock-up. */
+.account-flyer-preview{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:0;
+  padding:12px;
+  background:#151915;
+  border:1px solid rgba(237,107,46,.42);
+}
+.account-flyer-preview:after{display:none!important}
+.account-flyer-preview>img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:540px;
+  max-height:min(72vh,740px);
+  object-fit:contain;
+  border-radius:8px;
+}
+.account-flyer-placeholder{
+  display:flex;
+  min-height:240px;
+  width:100%;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  color:#fff8ef;
+  text-align:center;
+}
+.account-flyer-placeholder>svg{color:#ff8248}
+.account-flyer-placeholder>strong{font:800 14px 'Manrope',Arial,sans-serif;color:#fff8ef}
+.account-flyer-placeholder>span{font:800 9px 'DM Mono',monospace;letter-spacing:1px;color:#d9cec2}
+
+/* The original orange main-flyer artwork had cream labels on its brightest area.
+   Use the same dark ink as the original design for readable labels on orange. */
+.main-flyer-brand{color:#151915}
+.main-flyer-brand strong{color:#4b3025}
+.main-flyer-title>span{color:#2b1c16}
+.main-flyer-title>strong{color:#151915}
+.main-flyer-title>strong em{color:#3b1d13}
+.main-flyer-title>b{color:#2b1c16}
+.main-flyer-date{border-top-color:rgba(21,25,21,.42);border-bottom-color:rgba(21,25,21,.42)}
+.main-flyer-date>strong{color:#151915}
+.main-flyer-date>span{color:#342118}
+.main-flyer-bottom>strong,.main-flyer-bottom>small{color:#2b1c16}
+
+/* The final orange invitation keeps its orange surface; dark copy restores contrast. */
+.final-cta .section-kicker,.final-cta p{color:#29180f}
+.final-cta h2 em{color:#fff8ef}
