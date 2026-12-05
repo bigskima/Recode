@@ -286,11 +286,11 @@ function App() {
         <a href="#experience" onClick={() => setMenuOpen(false)}>The experience</a>
         <a href="#tracks" onClick={() => setMenuOpen(false)}>Skill areas</a>
         <a href="#schedule" onClick={() => setMenuOpen(false)}>Programme</a>
-        <a href="/my-registration" onClick={() => setMenuOpen(false)}>My registration</a>
+        <a href="/my-registration" onClick={() => setMenuOpen(false)}>My RECODE</a>
         <a href="#partners" onClick={() => setMenuOpen(false)}>Partners</a>
         <button className="nav-cta" onClick={() => { openRegistration(); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
       </nav>
-      <a className="topbar-account-link" href="/my-registration">My registration</a>
+      <a className="topbar-account-link" href="/my-registration">My RECODE</a>
       <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
 
