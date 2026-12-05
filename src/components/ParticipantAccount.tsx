@@ -270,7 +270,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
       </article>
      <div className="account-overview-grid">
       <article className="account-panel account-registration-panel">
-       <div className="account-panel-title"><span><UserRound size={17}/> Your details</span><span className="account-code">{account.registration_code}</span></div>
+       <div className="account-panel-title"><span><UserRound size={17}/> Your details</span><span className="account-code">CONFIRMATION · {account.registration_code}</span></div>
        <h2>{account.full_name}</h2>
        <div className="account-detail-grid">
         <div><small>EMAIL</small><strong>{account.email}</strong></div>
@@ -312,7 +312,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
          {scanBusy&&<div className="account-loading"><RefreshCw className="spin"/> Recording attendance…</div>}
          {scanMessage&&<div className={scanError?'account-inline-error':'account-attendance-confirm'}>{scanError?null:<CheckCircle2 size={16}/>} {scanMessage}</div>}
         </div>
-        <div className="account-pass-meta"><strong>{account.registration_code}</strong><span>Keep this code in case the event team needs to find your registration.</span></div>
+        <div className="account-pass-meta"><strong>{account.registration_code}</strong><span>Keep this confirmation number in case the event team needs to find your details.</span></div>
        </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your place is saved.</strong><span>We’ll keep your registration and skill choices here.</span></div>}
        <div className="participant-day-attendance">{(account.attendance_days??[]).map(day=><div className="participant-day-row" key={day.day_number}><div><strong>{day.label}</strong><small>{new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</small></div>{day.checked_in_at?<span className="account-checked-label">Present · {new Date(day.checked_in_at).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',timeZone:account.event.timezone||'Africa/Lagos'})}</span>:<span className="account-notchecked-label">Not recorded</span>}</div>)}</div>
       </article>
@@ -320,7 +320,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      </div>
      <article className="account-panel account-attendance-panel">
       <div className="account-panel-title"><span><CheckCircle2 size={17}/> Your attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{(account.attendance_days??[]).filter(day=>day.checked_in_at).length}/3 DAYS ATTENDED</span></div>
-      <p>Scan the attendance code shown for each day you attend. Your Day 1, Day 2 and Day 3 visits are recorded separately. If your phone cannot scan, give the team your registration code <strong>{account.registration_code}</strong> so they can find your details and record that day's attendance.</p>
+      <p>Scan the attendance code shown for each day you attend. Your Day 1, Day 2 and Day 3 visits are recorded separately. If your phone cannot scan, give the team your confirmation number <strong>{account.registration_code}</strong> so they can find your details and record that day's attendance.</p>
      </article>
     </>
    )}
