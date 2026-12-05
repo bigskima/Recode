@@ -7,14 +7,14 @@ const AdminWorkspace = lazy(() => import('./components/AdminWorkspace'));
 const ParticipantAccount = lazy(() => import('./components/ParticipantAccount'));
 
 type Skill = { id: string; name: string; category?: string };
-type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean; flyer_theme?: string | null; social_links?: Record<string,string|null> | null; program_flyer_path?: string | null; partnership_flyer_path?: string | null };
+type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean; flyer_theme?: string | null; social_links?: Record<string,string|null> | null; main_flyer_path?: string | null; program_flyer_path?: string | null; partnership_flyer_path?: string | null };
 type ProgrammeItem = { id:string; title:string; description:string|null; starts_at:string|null; ends_at:string|null; location:string|null };
 type Speaker = { id:string; full_name:string; title:string|null; bio:string|null; photo_path:string|null };
 type EventMedia = { id:string; title:string; alt_text:string; description:string|null; image_path:string; sort_order:number };
 type Partner = { id:string; name:string; partner_type:string; tagline:string|null; description:string|null; logo_path:string|null; website_url:string|null; learning_url:string|null; referral_label:string|null; sponsor_tier:string; show_on_site:boolean; show_on_flyer:boolean; published:boolean; sort_order:number };
 const fallbackSkills = ['AI Video Creation','Smartphone Graphic Design','Social Media Ads','Content Creation & Video Editing','Smartphone Web Development'];
 const skillIcons = [Code2, Smartphone, Palette, Layers3, BrainCircuit, BarChart3, ShieldCheck, Cpu, Sparkles, Monitor, Zap];
-const RECODE_AUTH_REDIRECT = 'https://recode-1-0.vercel.app';
+const RECODE_AUTH_REDIRECT = 'https://recode1.vercel.app';
 const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/CYF7KV7Vzw1Bz7frlGEPo7';
 
 function useCountdown(target: string) {
@@ -51,7 +51,7 @@ function App() {
     const client = supabase;
     let alive = true;
     Promise.all([
-      supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open,flyer_theme,social_links,program_flyer_path,partnership_flyer_path').eq('slug','recode-1-0').maybeSingle(),
+      supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open,flyer_theme,social_links,main_flyer_path,program_flyer_path,partnership_flyer_path').eq('slug','recode-1-0').maybeSingle(),
       supabase.from('recode_skill_options').select('id,name,category').eq('active',true).order('sort_order'),
       supabase.from('recode_programme_items').select('id,title,description,starts_at,ends_at,location').eq('published',true).order('sort_order'),
       supabase.from('recode_speakers').select('id,full_name,title,bio,photo_path').eq('published',true).order('sort_order'),
@@ -278,6 +278,33 @@ function App() {
         <div className="hero-bottom"><span>SCROLL TO DISCOVER</span><div className="scroll-line"></div><span>01 — 04</span></div>
       </section>
 
+      <section className="main-event-flyer-section section-pad" aria-labelledby="main-event-flyer-title">
+        <div className="main-event-flyer-layout">
+          <div className="main-event-flyer-copy">
+            <span className="section-kicker">RECODE 1.0 · 11—13 DECEMBER 2026</span>
+            <h2 id="main-event-flyer-title">Three days.<br/><em>Real skills.</em><br/><span>All free.</span></h2>
+            <p>Make room for new ideas, practical digital skills and people who are ready to build. Join us at UNIZIK for three days of hands-on learning.</p>
+            <div className="main-event-flyer-facts">
+              <span><CalendarDays size={16}/> Friday 11 – Sunday 13 December 2026</span>
+              <span><MapPin size={16}/> Mass Comm Department, Hall 2 · UNIZIK, Awka</span>
+              <strong>FREE ENTRY</strong>
+            </div>
+            <button className="button button-light" onClick={openRegistration}>Register for free <ArrowUpRight size={18}/></button>
+          </div>
+          <div className="main-event-flyer-visual">
+            {eventInfo?.main_flyer_path && supabase ? <figure className="main-event-flyer-original"><img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.main_flyer_path).data.publicUrl} alt="RECODE 1.0 event flyer"/></figure> : (
+              <div className="main-event-flyer-artwork" aria-label="RECODE 1.0 event details">
+                <div className="main-flyer-brand"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship"/><span>LIFE OF FAITH CAMPUS FELLOWSHIP<br/><strong>UNIZIK · AWKA</strong></span></div>
+                <div className="main-flyer-title"><span>LEARN · CREATE · GROW</span><strong>RECODE<em>1.0</em></strong><b>THREE DAYS. REAL SKILLS.</b></div>
+                <div className="main-flyer-date"><strong>11—13</strong><span>DECEMBER 2026</span></div>
+                <div className="main-flyer-bottom"><span>FREE ENTRY</span><strong>MASS COMM DEPARTMENT · HALL 2 · UNIZIK</strong><small>YOUR NEXT CHAPTER STARTS HERE.</small></div>
+                <span className="main-flyer-orbit" aria-hidden="true"></span><span className="main-flyer-orbit main-flyer-orbit-two" aria-hidden="true"></span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       <section className="countdown-section">
         <div><span className="section-kicker">11 — 13 DECEMBER 2026</span><h2>Three days to<br/>level up.</h2></div>
         <div className="countdown-grid">{[['DAYS',countdown.days],['HOURS',countdown.hours],['MINUTES',countdown.minutes],['SECONDS',countdown.seconds]].map(([label,value])=><div className="count-unit" key={label}><strong>{String(value).padStart(2,'0')}</strong><span>{label}</span></div>)}</div>
@@ -317,16 +344,24 @@ function App() {
       <section id="partners" className="partners-section section-pad">
         <div className="section-kicker">07 / OUR PARTNERS</div>
         <div className="partners-heading"><div><h2>Better together.<br/><em>Building what’s next.</em></h2><p>Meet the people and organisations helping make practical digital learning and new opportunities possible.</p></div><a className="partner-inquiry-link" href="tel:08124820029">Partner with us <ArrowUpRight size={16}/></a></div>
-        {visiblePartners.length>0?<div className="partner-collective" aria-label="RECODE partners">{visiblePartners.map(partner=>{const destination=partner.learning_url||partner.website_url;const mark=<><span className="partner-collective-logo">{partner.logo_path&&supabase?<img src={supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl} alt=""/>:<b>{partner.name.slice(0,2).toUpperCase()}</b>}</span><span className="partner-collective-name">{partner.name}</span></>;return destination?<a className="partner-collective-item" key={partner.id} href={destination} title={partner.name} aria-label={'Explore '+partner.name} target="_blank" rel="noreferrer">{mark}</a>:<div className="partner-collective-item" key={partner.id}>{mark}</div>;})}</div>:<div className="partners-empty"><Handshake size={26}/><strong>We’re welcoming new partners.</strong><p>Brands, individuals and learning communities are invited to help make practical learning and new opportunities possible.</p><a href="tel:08124820029">Speak with the organisers <ArrowUpRight size={15}/></a></div>}
+        {visiblePartners.length>0?<div className="partner-collective-panel"><div className="partner-collective" aria-label="RECODE partners">{visiblePartners.map(partner=>{const destination=partner.learning_url||partner.website_url;const mark=<><span className="partner-collective-logo">{partner.logo_path&&supabase?<img src={supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl} alt=""/>:<b>{partner.name.slice(0,2).toUpperCase()}</b>}</span><span className="partner-collective-name">{partner.name}</span></>;return destination?<a className="partner-collective-item" key={partner.id} href={destination} title={partner.name} aria-label={'Explore '+partner.name} target="_blank" rel="noreferrer">{mark}</a>:<div className="partner-collective-item" key={partner.id}>{mark}</div>;})}</div></div>:<div className="partners-empty"><Handshake size={26}/><strong>We’re welcoming new partners.</strong><p>Brands, individuals and learning communities are invited to help make practical learning and new opportunities possible.</p><a href="tel:08124820029">Speak with the organisers <ArrowUpRight size={15}/></a></div>}
         {visiblePartners.length>0&&<div className="partner-show-all"><a href="/partners">Meet our partners <ArrowUpRight size={16}/></a></div>}
-        <div className="partnership-flyer-display" aria-label="Official partnership flyer">
-          <div className="partnership-flyer-heading"><span className="section-kicker">PARTNERSHIP INFORMATION</span><h3>Our partnership flyer</h3></div>
-          {eventInfo?.partnership_flyer_path && supabase
-            ? <figure className="partnership-flyer-frame"><img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} alt="Official RECODE 1.0 partnership flyer"/></figure>
-            : <div className="partnership-flyer-placeholder"><Handshake size={25}/><strong>Partnership flyer coming soon</strong><span>The official partnership flyer will appear here once it has been uploaded.</span></div>}
+        <div className="partner-opportunity-card">
+          <div className="partner-opportunity-copy">
+            <span className="section-kicker">LET’S BUILD TOGETHER</span>
+            <h3>Help more young people turn ideas into skills.</h3>
+            <p>Support practical learning, share opportunities and help emerging talent take their next step.</p>
+            <a href="tel:08124820029">Start a conversation <ArrowUpRight size={16}/></a>
+          </div>
+          <div className="partner-opportunity-mark" aria-hidden="true"><span>RECODE</span><strong>BETTER<br/>TOGETHER.</strong><small>LEARN · CREATE · GROW</small></div>
+        </div>
+        {eventInfo?.partnership_flyer_path && supabase && <div className="partner-opportunity-artwork">
+          <span className="section-kicker">MORE WAYS TO GET INVOLVED</span>
+          <figure className="partnership-flyer-frame"><img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} alt="RECODE partnership information"/></figure>
+        </div>}
         </div>
       </section>
-      <section className="contact-section section-pad"><div className="section-kicker">08 / JOIN THE COMMUNITY</div><div className="contact-grid"><div><h2>Let's <em>RECODE.</em></h2><p>Register for your free place, join the WhatsApp community and share this opportunity with someone around UNIZIK.</p><a className="button button-dark" href={WHATSAPP_GROUP_URL}>Join WhatsApp group <ArrowUpRight size={17}/></a><small className="whatsapp-compatibility-note">The same group invite works with WhatsApp and WhatsApp Business; your phone handles the app choice.</small></div><div className="contact-details"><span>VENUE</span><strong>Mass Comm Department, Hall 2 (Upstairs), beside Management Sciences, UNIZIK Awka.</strong><span>FOR INQUIRIES</span><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a><span>HOST</span><strong>Life of Faith Campus Fellowship, UNIZIK (LOFCAF)</strong></div></div></section>
+      <section className="contact-section section-pad"><div className="section-kicker">08 / JOIN THE COMMUNITY</div><div className="contact-grid"><div><h2>Let's <em>RECODE.</em></h2><p>Register for your free place, join the WhatsApp community and share this opportunity with someone around UNIZIK.</p><a className="button button-dark" href={WHATSAPP_GROUP_URL}>Join WhatsApp group <ArrowUpRight size={17}/></a></div><div className="contact-details"><span>VENUE</span><strong>Mass Comm Department, Hall 2 (Upstairs), beside Management Sciences, UNIZIK Awka.</strong><span>FOR INQUIRIES</span><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a><span>HOST</span><strong>Life of Faith Campus Fellowship, UNIZIK (LOFCAF)</strong></div></div></section>
       <section className="final-cta"><div className="section-kicker">11—13 DECEMBER 2026 · FREE ENTRY</div><h2>Don't just watch.<br/><em>Come and learn.</em></h2><p>Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><button className="button button-light" onClick={openRegistration}>Register for free <ArrowUpRight size={18}/></button><span className="cta-ghost">R.</span></section>
     </main>
 

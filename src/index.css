@@ -700,3 +700,83 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 }
 
 .whatsapp-compatibility-note{display:block;max-width:360px;margin-top:12px;font-size:10px;line-height:1.6;color:#77766f}
+
+
+/* RECODE homepage finish — orange, charcoal and warm white. */
+.main-event-flyer-section{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,#211a17,#191916 56%,#331b12)!important;color:#fff7ed}
+.main-event-flyer-section:before{content:"";position:absolute;z-index:-1;width:540px;height:540px;right:-180px;top:-230px;border-radius:50%;border:1px solid rgba(255,154,97,.18);box-shadow:0 0 0 34px rgba(237,107,46,.045),0 0 0 72px rgba(237,107,46,.035)}
+.main-event-flyer-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(320px,1.1fr);align-items:center;gap:clamp(34px,6vw,82px);max-width:1320px;margin:0 auto}
+.main-event-flyer-copy .section-kicker{color:#ff9a61}
+.main-event-flyer-copy h2{margin:23px 0 20px;color:#fff7ed;font:700 clamp(46px,6vw,78px)/.99 'Manrope',Arial,sans-serif;letter-spacing:-.07em}
+.main-event-flyer-copy h2 em{color:#ff9a61;font-family:Georgia,serif;font-weight:400}.main-event-flyer-copy h2 span{color:#e9ded2}
+.main-event-flyer-copy>p{max-width:470px;color:rgba(255,247,237,.76);font-size:14px;line-height:1.85}
+.main-event-flyer-facts{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:26px 0 28px}
+.main-event-flyer-facts>span{display:flex;align-items:center;gap:10px;color:rgba(255,247,237,.86);font-size:11px;line-height:1.5}.main-event-flyer-facts>span svg{flex:none;color:#ff9a61}
+.main-event-flyer-facts>strong{margin-top:3px;padding:8px 13px;border:1px solid rgba(255,154,97,.6);border-radius:99px;color:#ffb083;font:800 9px 'DM Mono',monospace;letter-spacing:1.5px}
+.main-event-flyer-copy .button-light{background:#fff7ed;color:#8f341b;font-weight:800}.main-event-flyer-visual{min-width:0;display:flex;justify-content:center;align-items:center}
+.main-event-flyer-original{display:flex;justify-content:center;align-items:center;width:100%;margin:0;padding:12px;border:1px solid rgba(255,154,97,.45);border-radius:22px;background:rgba(255,255,255,.045);box-shadow:0 24px 65px rgba(0,0,0,.34)}
+.main-event-flyer-original img{display:block;width:auto;height:auto;max-width:100%;max-height:780px;object-fit:contain;border-radius:12px}
+.main-event-flyer-artwork{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;width:min(100%,470px);min-height:565px;padding:clamp(24px,4vw,39px);border:1px solid rgba(255,247,237,.58);border-radius:22px;color:#fff7ed;background:radial-gradient(ellipse at 86% 12%,rgba(255,228,195,.48),transparent 31%),radial-gradient(ellipse at 6% 100%,rgba(255,206,162,.22),transparent 38%),linear-gradient(145deg,#b7351d,#ed5b27 48%,#ff974d);box-shadow:0 26px 68px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.28)}
+.main-event-flyer-artwork:before{content:"";position:absolute;z-index:-1;right:-120px;top:95px;width:350px;height:350px;border:1px solid rgba(255,247,237,.32);border-radius:50%;box-shadow:0 0 0 25px rgba(255,247,237,.055),0 0 0 55px rgba(255,247,237,.04),0 0 0 88px rgba(255,247,237,.025)}
+.main-flyer-brand{display:flex;align-items:center;gap:11px;color:#fff7ed;font:800 9px/1.55 'Manrope',Arial,sans-serif;letter-spacing:1px}
+.main-flyer-brand img{width:52px;height:52px;flex:none;object-fit:contain;padding:3px;border-radius:50%;background:#fff7ed}
+.main-flyer-brand strong{color:rgba(255,247,237,.76);font-size:8px;letter-spacing:1.4px}
+.main-flyer-title{display:flex;flex-direction:column;gap:10px;margin:35px 0}.main-flyer-title>span{font:800 9px 'DM Mono',monospace;letter-spacing:2px;color:#ffe4cf}
+.main-flyer-title>strong{font:900 clamp(52px,7vw,82px)/.82 'Manrope',Arial,sans-serif;letter-spacing:-.09em;color:#fff7ed}
+.main-flyer-title>strong em{color:#381c15;font-style:normal;font-size:.65em;vertical-align:top;letter-spacing:-.06em}
+.main-flyer-title>b{font:800 10px 'DM Mono',monospace;letter-spacing:1.4px;color:#fff2e8}
+.main-flyer-date{display:flex;align-items:baseline;gap:14px;border-top:1px solid rgba(255,247,237,.38);border-bottom:1px solid rgba(255,247,237,.38);padding:18px 0}
+.main-flyer-date>strong{font:900 clamp(58px,8vw,88px)/.9 'Manrope',Arial,sans-serif;letter-spacing:-.08em}.main-flyer-date>span{font:800 10px 'DM Mono',monospace;letter-spacing:1.2px;color:#ffe4cf}
+.main-flyer-bottom{display:flex;flex-direction:column;gap:9px;margin-top:20px}.main-flyer-bottom>span{align-self:flex-start;padding:7px 11px;border-radius:99px;background:#fff7ed;color:#a73d1d;font:900 9px 'DM Mono',monospace;letter-spacing:1.2px}
+.main-flyer-bottom>strong{font:800 9px/1.55 'Manrope',Arial,sans-serif;letter-spacing:1px}.main-flyer-bottom>small{color:rgba(255,247,237,.76);font:800 8px 'DM Mono',monospace;letter-spacing:1px}
+.main-flyer-orbit{position:absolute;right:25px;top:24px;width:55px;height:55px;border:1px solid rgba(255,247,237,.48);border-radius:50%}.main-flyer-orbit-two{right:11px;top:10px;width:83px;height:83px;opacity:.55}
+
+/* Skills: saturated orange surface, crisp white type and dividers. */
+.tracks-section{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(128deg,#c94320 0%,#ed6b2e 54%,#f17b3b 100%)!important;color:#fff7ed!important}
+.tracks-section:before{content:"";position:absolute;z-index:-1;width:540px;height:540px;right:-220px;top:-260px;border:1px solid rgba(255,255,255,.19);border-radius:50%;box-shadow:0 0 0 32px rgba(255,255,255,.045),0 0 0 70px rgba(255,255,255,.035),0 0 0 110px rgba(255,255,255,.025)}
+.tracks-section .section-kicker,.tracks-section .section-head h2,.tracks-section .section-head h2 em,.tracks-section .section-head>p,.tracks-section .tracks-foot>span{color:#fff7ed!important}
+.tracks-section .track-grid{border-color:rgba(255,247,237,.42)}.tracks-section .track-card{border-color:rgba(255,247,237,.42);background:rgba(68,24,12,.13);color:#fff7ed}
+.tracks-section .track-card .track-number,.tracks-section .track-card>svg,.tracks-section .track-card .track-arrow,.tracks-section .track-card strong{color:#fff7ed!important}
+.tracks-section .track-card:hover{background:rgba(55,20,12,.28)!important;color:#fff7ed!important}
+.tracks-section .track-card:hover .track-number,.tracks-section .track-card:hover .track-arrow,.tracks-section .track-card:hover>svg{color:#fff7ed!important}
+.tracks-section .tracks-foot .button-dark{background:#fff7ed;color:#9d391d}.tracks-section .tracks-foot .button-dark:hover{background:#2b201b;color:#fff7ed}
+
+/* Partners: give the brand marks and partnership invitation their own stage. */
+.partners-section{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 92% 8%,rgba(237,107,46,.16),transparent 37%),linear-gradient(145deg,#211c18,#191916 68%,#28170f)!important}
+.partners-section:before{content:"";position:absolute;z-index:-1;left:-190px;bottom:-290px;width:430px;height:430px;border:1px solid rgba(255,154,97,.12);border-radius:50%;box-shadow:0 0 0 30px rgba(237,107,46,.03),0 0 0 70px rgba(237,107,46,.025)}
+.partners-section>.section-kicker{color:#ff9a61}.partners-heading h2{color:#fff7ed}.partners-heading h2 em{color:#ff9a61}.partners-heading p{color:rgba(255,247,237,.72)}
+.partner-inquiry-link{padding:12px 17px;border:1px solid rgba(255,154,97,.55);border-radius:99px;background:rgba(237,107,46,.14);color:#fff7ed;transition:background .2s ease,transform .2s ease}
+.partner-inquiry-link:hover{background:#ed6b2e;transform:translateY(-2px)}
+.partner-collective-panel{position:relative;padding:clamp(22px,4vw,40px);border:1px solid rgba(255,154,97,.25);border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(237,107,46,.055));box-shadow:0 24px 65px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035)}
+.partner-collective{margin:0 auto;padding:4px}.partner-collective-item{max-width:116px;flex-basis:104px;gap:10px}.partner-collective-logo{width:clamp(66px,7vw,82px);height:clamp(66px,7vw,82px);border-color:rgba(255,154,97,.9)}.partner-collective-name{color:#fff7ed;font-size:10px}
+.partner-show-all{display:flex;justify-content:center;margin:20px 0 0}
+.partner-show-all a{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border:1px solid rgba(255,154,97,.42);border-radius:99px;color:#ffb083;font-size:11px;font-weight:800;text-decoration:none;transition:background .2s ease,color .2s ease}
+.partner-show-all a:hover{background:#ed6b2e;color:#fff7ed}
+.partners-empty{border:1px dashed rgba(255,154,97,.42);border-radius:20px;background:linear-gradient(135deg,rgba(237,107,46,.10),rgba(255,255,255,.025));color:#ff9a61}
+.partners-empty strong{color:#fff7ed}.partners-empty p{color:rgba(255,247,237,.7)}.partners-empty a{color:#ff9a61}
+.partner-opportunity-card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.52fr);align-items:center;gap:25px;margin-top:42px;padding:clamp(24px,4vw,42px);border:1px solid rgba(255,247,237,.34);border-radius:24px;color:#fff7ed;background:radial-gradient(ellipse at 80% 18%,rgba(255,224,190,.28),transparent 34%),linear-gradient(120deg,#a93a1f,#e75b28 54%,#f17a3a);box-shadow:0 22px 55px rgba(0,0,0,.2)}
+.partner-opportunity-card:after{content:"";position:absolute;z-index:-1;right:-100px;top:-150px;width:350px;height:350px;border:1px solid rgba(255,247,237,.24);border-radius:50%;box-shadow:0 0 0 28px rgba(255,247,237,.045),0 0 0 62px rgba(255,247,237,.035)}
+.partner-opportunity-copy .section-kicker{color:#ffe2cc}.partner-opportunity-copy h3{max-width:530px;margin:13px 0;font:800 clamp(25px,3.8vw,42px)/1.08 'Manrope',Arial,sans-serif;letter-spacing:-.055em;color:#fff7ed}
+.partner-opportunity-copy p{max-width:470px;margin:0 0 20px;color:rgba(255,247,237,.84);font-size:12px;line-height:1.8}
+.partner-opportunity-copy>a{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;border-radius:99px;background:#fff7ed;color:#9a381d;text-decoration:none;font-size:11px;font-weight:800}
+.partner-opportunity-mark{display:flex;flex-direction:column;align-items:flex-start;gap:10px;justify-self:center;transform:rotate(-5deg)}
+.partner-opportunity-mark>span{font:800 10px 'DM Mono',monospace;letter-spacing:2px;color:#ffe6d3}
+.partner-opportunity-mark>strong{font:900 clamp(35px,5vw,57px)/.85 'Manrope',Arial,sans-serif;letter-spacing:-.08em;color:#fff7ed}
+.partner-opportunity-mark>small{font:800 8px 'DM Mono',monospace;letter-spacing:1px;color:rgba(255,247,237,.72)}
+.partner-opportunity-artwork{max-width:820px;margin:34px auto 0;padding:20px;border:1px solid rgba(255,154,97,.25);border-radius:19px;background:rgba(255,255,255,.035)}
+.partner-opportunity-artwork>.section-kicker{display:block;margin-bottom:16px;color:#ff9a61}.partner-opportunity-artwork .partnership-flyer-frame{padding:10px;border-radius:12px;background:rgba(255,255,255,.95)}.partner-opportunity-artwork .partnership-flyer-frame img{max-height:780px}
+
+/* Small orange refinements elsewhere in the event page. */
+.countdown-section .count-unit strong{color:#ff9a61}.countdown-section .count-unit span{color:rgba(255,247,237,.74)}.countdown-section .count-unit{border-left-color:rgba(255,154,97,.48)}
+.schedule-section .event-ticket{border-color:rgba(237,107,46,.52);box-shadow:10px 10px 0 rgba(237,107,46,.22)}.schedule-section .ticket-top,.schedule-section .ticket-bottom span{color:#e85e2b}
+.speakers-section .speaker-card{border-color:rgba(255,154,97,.2)}.speakers-section .speaker-index{color:#ff9a61}
+.gallery-section .gallery-empty{border-color:rgba(255,154,97,.35)}.contact-section .contact-details{border-top-color:rgba(255,154,97,.4)}.contact-section .contact-details span{color:#ff9a61!important}
+
+@media(max-width:820px){.main-event-flyer-layout{grid-template-columns:1fr;gap:34px}.main-event-flyer-copy{max-width:650px}.main-event-flyer-artwork{width:min(100%,520px);min-height:520px}.partner-opportunity-card{grid-template-columns:minmax(0,1fr) minmax(150px,.48fr)}}
+@media(max-width:640px){
+ .main-event-flyer-section{padding:68px 24px}.main-event-flyer-layout{gap:28px}.main-event-flyer-copy h2{font-size:clamp(46px,14vw,66px)}.main-event-flyer-facts>span{align-items:flex-start}
+ .main-event-flyer-artwork{min-height:470px;padding:22px;border-radius:18px}.main-flyer-brand img{width:43px;height:43px}.main-flyer-title{margin:25px 0}.main-flyer-title>strong{font-size:clamp(50px,15vw,68px)}.main-flyer-date>strong{font-size:60px}
+ .main-event-flyer-original{padding:7px;border-radius:15px}.main-event-flyer-original img{max-height:78vh}.tracks-section .section-head{margin-bottom:30px}.tracks-section .track-card{min-height:150px}
+ .partner-collective-panel{padding:20px 12px;border-radius:18px}.partner-collective{gap:18px 10px}.partner-collective-item{flex-basis:78px;min-width:68px;max-width:84px}.partner-collective-logo{width:61px;height:61px}.partner-collective-name{font-size:8px}
+ .partner-opportunity-card{grid-template-columns:1fr;padding:25px 22px;gap:27px;border-radius:20px}.partner-opportunity-mark{justify-self:start;margin-left:6px}.partner-opportunity-artwork{padding:13px}
+}
