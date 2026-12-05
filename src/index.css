@@ -898,3 +898,14 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
   .count-unit span{font-size:7px;letter-spacing:.8px}
   .count-note{justify-content:flex-start;font-size:7px}
 }
+
+
+/* Keep the first countdown value fully inside its tile on narrow screens. */
+@media(max-width:760px){
+  .countdown-section{overflow:visible}
+  .countdown-grid{width:100%;min-width:0;overflow:visible;column-gap:4px}
+  .count-unit{min-width:0;padding:0 7px;border-left:1px solid rgba(255,247,237,.2)}
+  .count-unit:first-child{padding-left:7px;border-left:0}
+  .count-unit strong{display:block;white-space:nowrap;letter-spacing:-.6px;font-variant-numeric:tabular-nums;font-size:clamp(25px,7.4vw,32px);line-height:1.12}
+  .count-unit span{white-space:nowrap}
+}
