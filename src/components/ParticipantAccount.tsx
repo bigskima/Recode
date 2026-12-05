@@ -51,7 +51,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   const {data,error:accountError}=await supabase.rpc('get_my_recode_account');
   if(accountError||!data?.success){
    setAccount(null);
-   setError((data?.error||'').toLowerCase().includes('could not find a recode registration')?'Your account is signed in, but a RECODE participant registration has not been saved for this email yet. Complete the registration form again using this same email.':(data?.error||'We could not find your registration. Please sign in with the email address you used to register.'));
+   setError((data?.error||'').toLowerCase().includes('could not find a recode registration')?'Your account is signed in, but a RECODE registration has not been saved for this email yet. Complete the registration form using this same email.':'We couldn’t load your registration. Please sign in again or contact the event team.');
    setLoading(false);
    return;
   }
@@ -108,7 +108,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    const assets={photo:photoBlob,partners:flyerPartners};
    const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners,shareUrl:window.location.origin,skills:skills.map(skill=>skill.name).slice(0,5)});
    if(active){setFlyerAssets(assets);setFlyer(blob);}
-  })().catch((cause)=>{if(active)setNotice(cause instanceof Error?cause.message:'Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
+  })().catch((cause)=>{if(active)setNotice('Your RECODE card could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
   return()=>{active=false;};
  },[account,skills]);
 
@@ -138,7 +138,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    p_other_skill_ids:otherSkills.filter(id=>id!==primarySkill)
   });
   setSaving(false);
-  if(saveError||!data?.success){setNotice(data?.error||'Your skill choices could not be saved. Please try again.');return;}
+  if(saveError||!data?.success){setNotice('Your skill choices could not be saved. Please try again.');return;}
   await loadAccount();
   setNotice('Your skill choices have been updated.');
  };
@@ -152,7 +152,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   const {data,error}=await supabase.rpc(isTest?'checkin_my_recode_test_attendance':'checkin_my_recode_attendance',{p_qr_token:qrToken});
   setScanBusy(false);
   if(error||!data?.success){
-   setScanError(true);setScanMessage(data?.error||error?.message||'We could not check you in. Please try again.');
+   setScanError(true);setScanMessage('That attendance code could not be accepted. Check with the event team and try again.');
    return;
   }
   if(isTest){
