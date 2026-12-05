@@ -1182,3 +1182,6 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 .partnership-account-details>button{color:#191916}
 .final-cta h2,.final-cta h2 em{color:#29180f!important}
 .final-cta .button-light{background:#fff8ef!important;color:#191916!important}
+
+.main-flyer-brand img{background:#151915;border:1px solid rgba(255,248,239,.62)}
+.registration-success-flyer .flyer-preview-host>img{background:#151915;border:2px solid #fff8ef}
