@@ -1129,7 +1129,7 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  padding:clamp(18px,3vw,28px);
  border:1px solid rgba(255,113,56,.42);
  border-radius:22px;
- background:linear-gradient(145deg,rgba(255,113,56,.105),transparent 34%),linear-gradient(180deg,#24201e 0%,#171717 100%);
+ background:linear-gradient(145deg,rgba(255,113,56,.105),transparent 34%),linear-gradient(180deg,#202020 0%,#171717 100%);
  box-shadow:0 22px 58px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.055);
 }
 .account-flyer-panel:before{
