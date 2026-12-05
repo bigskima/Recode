@@ -350,13 +350,15 @@ function App() {
           <div className="main-event-flyer-copy">
             <span className="section-kicker">RECODE 1.0 · 11—13 DECEMBER 2026</span>
             <h2 id="main-event-flyer-title">Three days.<br/><em>Real skills.</em><br/><span>All free.</span></h2>
-            <p>Make room for new ideas, practical digital skills and people who are ready to build. Join us at UNIZIK for three days of hands-on learning.</p>
+            <p>Three days of practical digital skills, fresh ideas and hands-on creativity. Join us at UNIZIK — completely free.</p>
             <div className="main-event-flyer-facts">
               <span><CalendarDays size={16}/> Friday 11 – Sunday 13 December 2026</span>
               <span><MapPin size={16}/> Mass Comm Department, Hall 2 · UNIZIK, Awka</span>
               <strong>FREE ENTRY</strong>
             </div>
-            <button className="button button-light" onClick={openRegistration}>Register for free <ArrowUpRight size={18}/></button>
+            <div className="main-flyer-skills"><span>WHAT YOU’LL LEARN</span><div>{skills.slice(0,5).map(skill=><span key={skill.id}>{skill.name}</span>)}</div></div>
+            <a className="main-flyer-public-link" href={RECODE_AUTH_REDIRECT} target="_blank" rel="noreferrer">RECODE1.VERCEL.APP</a>
+            <button className="button button-light" onClick={openRegistration}>Register free <ArrowUpRight size={18}/></button>
           </div>
           <div className="main-event-flyer-visual">
             {eventInfo?.event_artwork_path && supabase ? <figure className="main-event-flyer-original"><img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.event_artwork_path).data.publicUrl} alt="RECODE 1.0 event artwork"/></figure> : (
@@ -364,7 +366,7 @@ function App() {
                 <div className="main-flyer-brand"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship"/><span>LIFE OF FAITH CAMPUS FELLOWSHIP<br/><strong>UNIZIK · AWKA</strong></span></div>
                 <div className="main-flyer-title"><span>LEARN · CREATE · GROW</span><strong>RECODE<em>1.0</em></strong><b>THREE DAYS. REAL SKILLS.</b></div>
                 <div className="main-flyer-date"><strong>11—13</strong><span>DECEMBER 2026</span></div>
-                <div className="main-flyer-bottom"><span>FREE ENTRY</span><strong>MASS COMM DEPARTMENT · HALL 2 · UNIZIK</strong><small>YOUR NEXT CHAPTER STARTS HERE.</small></div>
+                <div className="main-flyer-bottom"><span>FREE ENTRY</span><strong>MASS COMM DEPARTMENT · HALL 2 · UNIZIK</strong><small>AI VIDEO · GRAPHIC DESIGN · SOCIAL ADS · VIDEO EDITING · WEB DEVELOPMENT</small><a href={RECODE_AUTH_REDIRECT} target="_blank" rel="noreferrer">REGISTER: RECODE1.VERCEL.APP</a></div>
                 <span className="main-flyer-orbit" aria-hidden="true"></span><span className="main-flyer-orbit main-flyer-orbit-two" aria-hidden="true"></span>
               </div>
             )}
