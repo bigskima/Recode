@@ -27,7 +27,7 @@ async function drawPhoto(ctx:CanvasRenderingContext2D,photo:Blob,x:number,y:numb
  catch{const url=URL.createObjectURL(photo);try{const image=await imageFrom(url);if(!image)throw new Error('The profile photo could not be opened.');drawCover(ctx,image,image.naturalWidth,image.naturalHeight,x,y,w,h);}finally{URL.revokeObjectURL(url);}}
 }
 function flyerSkills(skills:string[]){const labels:Record<string,string>={'Smartphone Graphic Design':'Mobile Graphic Design','Content Creation & Video Editing':'Content & Video Editing','Smartphone Web Development':'Mobile Web Development'};return (skills.length?skills:DEFAULT_SKILLS).slice(0,5).map(skill=>labels[skill]||skill);}
-function eventDates(startsAt:string){const start=new Date(startsAt),end=new Date(start);end.setDate(end.getDate()+2);const day=(date:Date)=>new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(date);return day(start)+'–'+day(end)+' DECEMBER 2026';}
+function eventDates(startsAt:string){const start=new Date(startsAt),end=new Date(start);end.setDate(end.getDate()+2);const day=(date:Date)=>new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(date);const month=new Intl.DateTimeFormat('en-NG',{month:'long',year:'numeric',timeZone:'Africa/Lagos'}).format(start).toUpperCase();return day(start)+'–'+day(end)+' '+month;}
 async function drawHostHeader(ctx:CanvasRenderingContext2D,logo:HTMLImageElement|null){
  fillRoundRect(ctx,58,52,964,112,20,C.paper);fillRoundRect(ctx,78,66,84,84,18,'#ffffff');
  if(logo){const scale=Math.min(74/logo.naturalWidth,74/logo.naturalHeight),w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;ctx.drawImage(logo,83+(74-w)/2,71+(74-h)/2,w,h);}
@@ -59,7 +59,7 @@ async function canvasBlob(canvas:HTMLCanvasElement,message:string){return new Pr
 export async function createRecodeFlyerBlob({fullName,venue='Mass Comm Department, Hall 2, UNIZIK, Awka',startsAt='2026-12-11T15:00:00+01:00',photo=null,partners=[],shareUrl=window.location.origin,skills=[]}:ParticipantFlyerOptions):Promise<Blob>{
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Your flyer could not be prepared.');
  const logo=await imageFrom('/cot-family-logo.png'),labels=flyerSkills(skills),dates=eventDates(startsAt);drawCanvasFrame(ctx);await drawHostHeader(ctx,logo);
- fillRoundRect(ctx,58,190,964,470,26,C.charcoal);fillRoundRect(ctx,58,190,14,470,7,C.paper);
+ fillRoundRect(ctx,58,190,964,488,26,C.charcoal);fillRoundRect(ctx,58,190,14,488,7,C.paper);
  fillRoundRect(ctx,92,220,250,40,20,C.paper);fitText(ctx,'MY RECODE MOMENT',111,246,212,12,11,C.ink,900);
  ctx.fillStyle=C.paper;ctx.font='900 104px Manrope, Arial, sans-serif';ctx.textAlign='left';ctx.fillText('I WILL',92,390);ctx.fillText('ATTEND',92,500);
  ctx.fillStyle=C.amber;ctx.font='900 52px Manrope, Arial, sans-serif';ctx.fillText('RECODE 1.0',96,568);
@@ -72,7 +72,7 @@ export async function createRecodeFlyerBlob({fullName,venue='Mass Comm Departmen
  fillRoundRect(ctx,58,704,964,276,22,C.paper);ctx.fillStyle=C.ink;ctx.font='900 15px Manrope, Arial, sans-serif';ctx.fillText("SKILLS I'LL EXPLORE",88,745);ctx.fillStyle=C.deepOrange;ctx.font='800 9px Manrope, Arial, sans-serif';ctx.fillText('PRACTICAL DIGITAL SKILLS',88,766);drawSkillGrid(ctx,labels,88,785,904);
  fillRoundRect(ctx,58,1004,964,302,22,C.charcoal);fillRoundRect(ctx,88,1028,190,34,17,C.orange);fitText(ctx,'SAVE THE DATES',107,1051,154,11,10,C.paper,900);
  fitText(ctx,dates,88,1110,880,34,23,C.paper,900);wrapText(ctx,venue.toUpperCase(),90,1145,850,21,2,C.muted,14,800);await drawPartners(ctx,partners,1202);
- fillRoundRect(ctx,88,1256,904,38,10,C.paper);fitText(ctx,shareUrl,110,1282,860,18,13,C.ink,900,'center');
+ fillRoundRect(ctx,88,1256,904,38,10,C.paper);fitText(ctx,shareUrl,540,1282,860,18,13,C.ink,900,'center');
  return canvasBlob(canvas,'Could not create your RECODE flyer image.');
 }
 
