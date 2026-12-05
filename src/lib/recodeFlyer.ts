@@ -27,7 +27,7 @@ async function drawPhotoCover(ctx:CanvasRenderingContext2D,photo:Blob,x:number,y
  catch{const objectUrl=URL.createObjectURL(photo);try{const image=await imageFrom(objectUrl);if(!image)throw new Error('The profile image could not be decoded.');cover(ctx,image,image.naturalWidth,image.naturalHeight,x,y,w,h);}finally{URL.revokeObjectURL(objectUrl);}}
 }
 function drawSkill(ctx:CanvasRenderingContext2D,label:string,x:number,y:number,w:number){
- rr(ctx,x,y,w,48,13);ctx.fillStyle='#263129';ctx.fill();ctx.strokeStyle='rgba(255,248,239,.16)';ctx.lineWidth=1;ctx.stroke();
+ rr(ctx,x,y,w,48,13);ctx.fillStyle='#171717';ctx.fill();ctx.strokeStyle='rgba(255,248,239,.22)';ctx.lineWidth=1;ctx.stroke();
  ctx.beginPath();ctx.arc(x+18,y+24,5,0,Math.PI*2);ctx.fillStyle=C.amber;ctx.fill();
  fit(ctx,label,x+34,y+30,w-48,17,12,C.paper,800);
 }
@@ -119,31 +119,33 @@ export async function createRecodeMainFlyerBlob({venue='Mass Comm Department, Ha
  const month=new Intl.DateTimeFormat('en-NG',{month:'long',year:'numeric',timeZone:'Africa/Lagos'}).format(start).toUpperCase();
  const dates=day(start)+' — '+day(end)+' '+month;
  const selectedSkills=(skills.length?skills:['AI Video Creation','Smartphone Graphic Design','Social Media Ads','Content Creation & Video Editing','Smartphone Web Development']).slice(0,5);
- const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#111713');bg.addColorStop(.62,'#242d26');bg.addColorStop(1,'#121713');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
- const glow=ctx.createRadialGradient(930,190,20,850,260,740);glow.addColorStop(0,'rgba(241,90,36,.24)');glow.addColorStop(1,'rgba(241,90,36,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,800);
- rr(ctx,24,24,1032,1302,28);ctx.strokeStyle='rgba(255,248,239,.34)';ctx.lineWidth=2;ctx.stroke();
- rr(ctx,66,54,88,88,20);ctx.fillStyle=C.paper;ctx.fill();if(logo)ctx.drawImage(logo,72,60,76,76);
- ctx.fillStyle=C.paper;ctx.font='900 19px Manrope,Arial,sans-serif';ctx.fillText('LIFE OF FAITH',174,91);
- ctx.fillStyle='#e6d8cb';ctx.font='800 11px Manrope,Arial,sans-serif';ctx.fillText('CAMPUS FELLOWSHIP · UNIZIK',175,116);
- ctx.textAlign='right';ctx.fillStyle=C.paper;ctx.font='900 28px Manrope,Arial,sans-serif';ctx.fillText('RECODE',1010,88);
- ctx.fillStyle=C.amber;ctx.font='800 11px Manrope,Arial,sans-serif';ctx.fillText('1.0  /  2026',1010,112);ctx.textAlign='left';
- ctx.strokeStyle='rgba(255,248,239,.2)';ctx.beginPath();ctx.moveTo(66,170);ctx.lineTo(1014,170);ctx.stroke();
- rr(ctx,58,198,964,395,28);ctx.fillStyle=C.panel;ctx.fill();
- rr(ctx,58,198,12,395,6);ctx.fillStyle=C.orange;ctx.fill();
- rr(ctx,94,232,250,38,19);ctx.fillStyle='#3a261e';ctx.fill();
- ctx.fillStyle='#ffd0b5';ctx.font='800 12px Manrope,Arial,sans-serif';ctx.fillText('11—13 DECEMBER 2026',112,257);
- ctx.fillStyle=C.paper;ctx.font='900 104px Manrope,Arial,sans-serif';ctx.fillText('LEARN IT.',96,390);
- ctx.fillStyle=C.paper;ctx.font='900 104px Manrope,Arial,sans-serif';ctx.fillText('CREATE IT.',96,500);
- ctx.fillStyle=C.amber;ctx.font='900 58px Manrope,Arial,sans-serif';ctx.fillText('RECODE IT.',98,564);
- rr(ctx,58,625,964,340,24);ctx.fillStyle=C.paper;ctx.fill();
- ctx.fillStyle='#8e381e';ctx.font='900 14px Manrope,Arial,sans-serif';ctx.fillText("SKILLS YOU'LL EXPLORE",88,671);
- const positions=[[88,695],[550,695],[88,755],[550,755],[88,815]];
+ const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#ff7138');bg.addColorStop(.58,'#f15a24');bg.addColorStop(1,'#d9431b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.globalAlpha=.15;ctx.strokeStyle='#fff';ctx.lineWidth=3;for(let n=0;n<8;n++){ctx.beginPath();ctx.arc(1040,160,90+n*68,0,Math.PI*2);ctx.stroke();}ctx.restore();
+ rr(ctx,24,24,1032,1302,30);ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=3;ctx.stroke();
+ rr(ctx,58,52,964,112,22);ctx.fillStyle='#fff';ctx.fill();
+ rr(ctx,78,66,84,84,18);ctx.fillStyle='#fff';ctx.fill();if(logo)ctx.drawImage(logo,83,71,74,74);
+ ctx.fillStyle='#171717';ctx.font='900 20px Manrope,Arial,sans-serif';ctx.fillText('LIFE OF FAITH',181,101);
+ ctx.fillStyle='#4a403b';ctx.font='800 11px Manrope,Arial,sans-serif';ctx.fillText('CAMPUS FELLOWSHIP · UNIZIK',182,126);
+ ctx.textAlign='right';ctx.fillStyle='#171717';ctx.font='900 30px Manrope,Arial,sans-serif';ctx.fillText('RECODE',992,101);
+ ctx.fillStyle='#d94b1e';ctx.font='900 12px Manrope,Arial,sans-serif';ctx.fillText('1.0 / 2026',992,127);ctx.textAlign='left';
+ rr(ctx,58,190,964,405,28);ctx.fillStyle='#171717';ctx.fill();
+ rr(ctx,58,190,15,405,7);ctx.fillStyle='#fff';ctx.fill();
+ rr(ctx,92,222,276,42,21);ctx.fillStyle='#fff';ctx.fill();
+ ctx.fillStyle='#171717';ctx.font='900 12px Manrope,Arial,sans-serif';ctx.fillText('11—13 DECEMBER 2026',112,249);
+ ctx.fillStyle='#fff';ctx.font='900 108px Manrope,Arial,sans-serif';ctx.fillText('LEARN IT.',92,390);
+ ctx.fillStyle='#fff';ctx.font='900 108px Manrope,Arial,sans-serif';ctx.fillText('CREATE IT.',92,500);
+ ctx.fillStyle='#ff7138';ctx.font='900 66px Manrope,Arial,sans-serif';ctx.fillText('RECODE IT.',96,568);
+ rr(ctx,58,625,964,340,24);ctx.fillStyle='#fff';ctx.fill();
+ ctx.fillStyle='#171717';ctx.font='900 15px Manrope,Arial,sans-serif';ctx.fillText("SKILLS YOU'LL EXPLORE",88,671);
+ ctx.fillStyle='#d94b1e';ctx.font='800 10px Manrope,Arial,sans-serif';ctx.fillText('PRACTICAL DIGITAL SKILLS',88,690);
+ const positions=[[88,712],[550,712],[88,772],[550,772],[88,832]];
  selectedSkills.forEach((skill,index)=>drawSkill(ctx,skill,positions[index][0],positions[index][1],430));
- rr(ctx,58,994,964,312,24);ctx.fillStyle=C.panel;ctx.fill();
- ctx.fillStyle=C.amber;ctx.font='900 12px Manrope,Arial,sans-serif';ctx.fillText('FREE · PRACTICAL · OPEN TO ALL',88,1038);
- fit(ctx,dates,88,1087,880,34,24,C.paper,900);
- wrap(ctx,venue.toUpperCase(),90,1128,850,22,'#e7ddd2',16,800);
- rr(ctx,88,1225,904,58,13);ctx.fillStyle=C.paper;ctx.fill();
- ctx.fillStyle=C.ink;ctx.font='900 22px Manrope,Arial,sans-serif';fit(ctx,shareUrl,110,1262,860,22,14,C.ink,900);
+ rr(ctx,58,994,964,312,24);ctx.fillStyle='#171717';ctx.fill();
+ rr(ctx,88,1018,280,36,18);ctx.fillStyle='#f15a24';ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='900 11px Manrope,Arial,sans-serif';ctx.fillText('FREE · PRACTICAL · OPEN TO ALL',106,1042);
+ fit(ctx,dates,88,1110,880,38,24,'#fff',900);
+ wrap(ctx,venue.toUpperCase(),90,1150,850,22,'#f4eee8',16,800);
+ rr(ctx,88,1225,904,58,13);ctx.fillStyle='#fff';ctx.fill();
+ ctx.fillStyle='#171717';ctx.font='900 22px Manrope,Arial,sans-serif';fit(ctx,shareUrl,110,1262,860,22,14,'#171717',900);
  return await new Promise<Blob>((resolve,reject)=>{try{canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create the RECODE main flyer.')),'image/png');}catch{reject(new Error('The RECODE main flyer could not be processed.'));}});
 }
