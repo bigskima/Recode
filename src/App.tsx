@@ -492,7 +492,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
       p_other_skill_ids:otherSkills,p_expectations:form.expectations,p_photo_path:photoPath
     });
     setBusy(false);
-    if(error||!data?.success){onNotice(data?.error||error?.message||'Registration could not be completed. Please try again.');return;}
+    if(error||!data?.success){onNotice('We couldn’t complete your registration. Please check your details and try again.');return;}
     setRegistrationCode(data.registration_code||'');setDone(true);
   }
   useEffect(()=>{
