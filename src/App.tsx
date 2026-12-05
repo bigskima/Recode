@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck, Handshake, ExternalLink, Share2, Copy } from 'lucide-react';
 import { supabase } from './lib/supabase';
-import { createRecodeFlyerBlob, type RecodeFlyerPartner } from './lib/recodeFlyer';
+import { createRecodeFlyerBlob, createRecodeMainFlyerBlob, type RecodeFlyerPartner } from './lib/recodeFlyer';
 import SocialMediaIcons from './components/SocialMediaIcons';
 const AdminWorkspace = lazy(() => import('./components/AdminWorkspace'));
 const ParticipantAccount = lazy(() => import('./components/ParticipantAccount'));
@@ -63,9 +63,11 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(() => new URLSearchParams(window.location.search).get('register') === '1');
   const [whatsappChoiceOpen,setWhatsappChoiceOpen]=useState(false);
-  const [flyerModal,setFlyerModal]=useState<'programme'|'partnership'|null>(null);
+  const [flyerModal,setFlyerModal]=useState<'main'|'programme'|'partnership'|null>(null);
   const [adminOpen, setAdminOpen] = useState(window.location.pathname.startsWith('/admin'));
   const [eventInfo, setEventInfo] = useState<EventInfo | null>(null);
+  const [mainFlyerBlob,setMainFlyerBlob]=useState<Blob|null>(null);
+  const [mainFlyerPreviewUrl,setMainFlyerPreviewUrl]=useState('');
   const [skills, setSkills] = useState<Skill[]>(fallbackSkills.map((name, i) => ({ id: String(i), name })));
   const [programme,setProgramme]=useState<ProgrammeItem[]>([]);
   const [speakers,setSpeakers]=useState<Speaker[]>([]);
@@ -107,6 +109,25 @@ function App() {
     });
     return () => { alive = false; };
   }, []);
+
+  useEffect(()=>{
+    let active=true;
+    if(!eventInfo){setMainFlyerBlob(null);return;}
+    void createRecodeMainFlyerBlob({
+      venue:eventInfo.venue_address||eventInfo.venue||'Mass Comm Department, Hall 2, UNIZIK, Awka',
+      startsAt:eventInfo.starts_at,
+      shareUrl:window.location.origin,
+      skills:skills.map(skill=>skill.name).slice(0,5)
+    }).then(blob=>{if(active)setMainFlyerBlob(blob);}).catch(()=>{if(active)setMainFlyerBlob(null);});
+    return()=>{active=false;};
+  },[eventInfo,skills]);
+
+  useEffect(()=>{
+    if(!mainFlyerBlob){setMainFlyerPreviewUrl('');return;}
+    const url=URL.createObjectURL(mainFlyerBlob);
+    setMainFlyerPreviewUrl(url);
+    return()=>URL.revokeObjectURL(url);
+  },[mainFlyerBlob]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -175,6 +196,25 @@ function App() {
   const visiblePartners = useMemo(() => partners.filter(partner => partner.published && partner.show_on_site), [partners]);
   const flyerPartners = useMemo<RecodeFlyerPartner[]>(() => partners.filter(partner => partner.published && partner.show_on_flyer).slice(0,3).map(partner => ({ name:partner.name, sponsorTier:partner.sponsor_tier, logoUrl:partner.logo_path && supabase ? supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl : null })), [partners]);
   const openRegistration = () => { if (eventInfo && !eventInfo.registration_open) { setNotice('Registration is currently closed.'); return; } setRegisterOpen(true); };
+  const downloadMainFlyer=()=>{
+    if(!mainFlyerPreviewUrl)return;
+    const link=document.createElement('a');link.href=mainFlyerPreviewUrl;link.download='recode-1-0-main-flyer.png';link.click();
+  };
+  const shareMainFlyer=async()=>{
+    if(!mainFlyerBlob)return;
+    const file=new File([mainFlyerBlob],'recode-1-0-main-flyer.png',{type:'image/png'});
+    try{
+      if(navigator.share&&navigator.canShare?.({files:[file]})){
+        await navigator.share({title:'RECODE 1.0 — Main event flyer',text:'Join us for three days of practical digital skills at UNIZIK. Free entry.',url:window.location.origin,files:[file]});
+      }else{
+        downloadMainFlyer();
+        setNotice('Your RECODE flyer has been downloaded. Share it with friends.');
+      }
+    }catch(error){
+      if(error instanceof DOMException&&error.name==='AbortError')return;
+      setNotice('Sharing is not available on this device. You can download the flyer instead.');
+    }
+  };
   if (window.location.pathname === '/my-registration') return <Suspense fallback={<div className="participant-account-page"><div className="account-loading">Opening your RECODE account…</div></div>}><ParticipantAccount skills={skills}/></Suspense>;
   if (window.location.pathname === '/partners') return <main className="partner-directory"><div className="partner-directory-glow" aria-hidden="true"/><div className="partner-directory-inner">
     <nav className="partner-directory-nav"><a className="account-back" href="/">← Back to RECODE</a><span>RECODE / 1.0 · OUR PARTNERS</span></nav>
@@ -321,25 +361,32 @@ function App() {
         <div className="count-note"><span className="live-dot"></span> {countdown.passed ? 'RECODE 1.0 is underway' : 'Your next skill is closer than you think.'} · FREE ENTRY</div>
       </section>
 
-      {(eventInfo?.program_flyer_path || eventInfo?.partnership_flyer_path) && supabase && <section className="flyer-showcase-section section-pad" aria-labelledby="flyer-showcase-title">
+      {eventInfo && (eventInfo.main_flyer_path || mainFlyerPreviewUrl || eventInfo.program_flyer_path || eventInfo.partnership_flyer_path) && supabase && <section className="flyer-showcase-section section-pad" aria-labelledby="flyer-showcase-title">
         <div className="flyer-showcase-heading">
           <span className="section-kicker">RECODE 1.0 · EVENT INFORMATION</span>
-          <h2 id="flyer-showcase-title">Everything you need to join us.</h2>
-          <p>Find the event programme and details on how you can support this year's experience.</p>
+          <h2 id="flyer-showcase-title">Flyers to share.</h2>
+          <p>Choose a flyer and share it.</p>
         </div>
         <div className="flyer-showcase-grid">
+          {(eventInfo.main_flyer_path || mainFlyerPreviewUrl) && <article className="flyer-showcase-card main-shareable-flyer-card">
+            <div className="flyer-showcase-card-heading"><span>FOR EVERYONE</span><h3>Main event flyer</h3><p>Invite friends to RECODE.</p></div>
+            <button type="button" className="flyer-showcase-image main-shareable-flyer" onClick={()=>setFlyerModal('main')} aria-label="Open the main RECODE event flyer">
+              <img src={eventInfo.main_flyer_path?supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.main_flyer_path).data.publicUrl:mainFlyerPreviewUrl} alt="Main RECODE 1.0 event flyer"/>
+              <span>View flyer <ArrowUpRight size={15}/></span>
+            </button>
+          </article>}
           {eventInfo.program_flyer_path && <article className="flyer-showcase-card">
-            <div className="flyer-showcase-card-heading"><span>FOR ATTENDEES</span><h3>Official event programme</h3><p>See what's planned across the three days and get the details you need.</p></div>
+            <div className="flyer-showcase-card-heading"><span>FOR ATTENDEES</span><h3>Event programme</h3><p>See the three-day schedule.</p></div>
             <button type="button" className="flyer-showcase-image programme" onClick={()=>setFlyerModal('programme')} aria-label="View the official RECODE event programme">
               <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} alt="Official RECODE 1.0 event programme"/>
               <span>View programme <ArrowUpRight size={15}/></span>
             </button>
           </article>}
           {eventInfo.partnership_flyer_path && <article className="flyer-showcase-card">
-            <div className="flyer-showcase-card-heading"><span>FOR ORGANISATIONS & SUPPORTERS</span><h3>Partnership opportunities</h3><p>Find out how your organisation or community can be part of RECODE 1.0.</p></div>
+            <div className="flyer-showcase-card-heading"><span>FOR SUPPORTERS</span><h3>Partner with RECODE</h3><p>See how to support the event.</p></div>
             <button type="button" className="flyer-showcase-image partnership" onClick={()=>setFlyerModal('partnership')} aria-label="Explore RECODE partnership opportunities">
               <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} alt="RECODE 1.0 partnership opportunities"/>
-              <span>Explore partnerships <ArrowUpRight size={15}/></span>
+              <span>View details <ArrowUpRight size={15}/></span>
             </button>
           </article>}
         </div>
@@ -350,7 +397,7 @@ function App() {
           <div className="main-event-flyer-copy">
             <span className="section-kicker">RECODE 1.0 · 11—13 DECEMBER 2026</span>
             <h2 id="main-event-flyer-title">Three days.<br/><em>Real skills.</em><br/><span>All free.</span></h2>
-            <p>Make room for new ideas, practical digital skills and people who are ready to build. Join us at UNIZIK for three days of hands-on learning.</p>
+            <p>Three days of practical digital skills at UNIZIK. Free entry.</p>
             <div className="main-event-flyer-facts">
               <span><CalendarDays size={16}/> Friday 11 – Sunday 13 December 2026</span>
               <span><MapPin size={16}/> Mass Comm Department, Hall 2 · UNIZIK, Awka</span>
@@ -428,8 +475,9 @@ function App() {
 
     {flyerModal && supabase && eventInfo && <div className="modal-backdrop flyer-view-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setFlyerModal(null);}}>
       <section className="flyer-view-modal" role="dialog" aria-modal="true" aria-labelledby="flyer-view-title">
-        <header><div><span className="section-kicker">RECODE 1.0 · EVENT INFORMATION</span><h2 id="flyer-view-title">{flyerModal==='programme'?'Official event programme':'Partnership opportunities'}</h2></div><button className="modal-close" onClick={()=>setFlyerModal(null)} aria-label="Close flyer"><X/></button></header>
-        <div className="flyer-view-image"><img src={supabase.storage.from('recode-event-media').getPublicUrl(flyerModal==='programme'?eventInfo.program_flyer_path||'':eventInfo.partnership_flyer_path||'').data.publicUrl} alt={flyerModal==='programme'?'Official RECODE event programme':'RECODE partnership opportunities flyer'}/></div>
+        <header><div><span className="section-kicker">RECODE 1.0 · EVENT INFORMATION</span><h2 id="flyer-view-title">{flyerModal==='programme'?'Official event programme':flyerModal==='main'?'Main event flyer':'Partnership opportunities'}</h2></div><button className="modal-close" onClick={()=>setFlyerModal(null)} aria-label="Close flyer"><X/></button></header>
+        <div className="flyer-view-image"><img src={flyerModal==='main'&&!eventInfo.main_flyer_path?mainFlyerPreviewUrl:supabase.storage.from('recode-event-media').getPublicUrl(flyerModal==='programme'?eventInfo.program_flyer_path||'':flyerModal==='main'?eventInfo.main_flyer_path||'':eventInfo.partnership_flyer_path||'').data.publicUrl} alt={flyerModal==='programme'?'Official RECODE event programme':flyerModal==='main'?'Main RECODE 1.0 event flyer':'RECODE partnership opportunities flyer'}/></div>
+        {flyerModal==='main'&&<div className="flyer-view-main-actions">{eventInfo.main_flyer_path?<a className="button button-dark" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.main_flyer_path).data.publicUrl} target="_blank" rel="noreferrer">Open main flyer <ArrowUpRight size={16}/></a>:<><button type="button" className="button button-dark" onClick={()=>void shareMainFlyer()}><Share2 size={16}/> Share flyer</button><button type="button" className="export-btn" onClick={downloadMainFlyer}><Download size={16}/> Download flyer</button></>}</div>}
         {flyerModal==='partnership'&&<div className="flyer-view-partnership-actions"><PartnershipAccountDetails/><a className="button button-dark" href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Talk to us on WhatsApp <ArrowUpRight size={17}/></a></div>}
       </section>
     </div>}
