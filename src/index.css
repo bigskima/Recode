@@ -1114,3 +1114,7 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  padding:12px 14px;border-radius:12px;background:rgba(43,18,12,.78);
 }
 .whatsapp-choice-modal>.section-kicker{color:#a84420!important}
+
+
+/* Preserve readable orange-on-black section labels after the global contrast pass. */
+.intro-section .section-kicker,.schedule-section .section-kicker,.speakers-section .section-kicker,.gallery-section .section-kicker,.contact-section .section-kicker{color:#ff9a61!important}
