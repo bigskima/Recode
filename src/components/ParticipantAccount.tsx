@@ -98,15 +98,16 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   void (async()=>{
    let photoBlob:Blob|null=null;
    if(account.photo_path&&supabase){
-    const {data}=await supabase.storage.from('recode-profile-photos').download(account.photo_path);
-    photoBlob=data??null;
+    const {data,error:photoError}=await supabase.storage.from('recode-profile-photos').download(account.photo_path);
+    if(photoError||!data)throw new Error('Your saved profile photo could not be loaded. Refresh your account before downloading your flyer.');
+    photoBlob=data;
    }
    let flyerPartners:RecodeFlyerPartner[]=[];
    if(supabase){const {data:eventRow}=await supabase.from('recode_events').select('id').eq('slug','recode-1-0').maybeSingle();if(eventRow?.id){const {data:partnerRows}=await supabase.from('recode_partners').select('name,sponsor_tier,logo_path').eq('event_id',eventRow.id).eq('published',true).eq('show_on_flyer',true).order('sort_order').limit(3);const partnerStorage=supabase.storage;flyerPartners=(partnerRows??[]).map(partner=>({name:partner.name,sponsorTier:partner.sponsor_tier,logoUrl:partner.logo_path?partnerStorage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null}));}}
    const assets={photo:photoBlob,partners:flyerPartners};
    const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners,shareUrl:window.location.origin});
    if(active){setFlyerAssets(assets);setFlyer(blob);}
-  })().catch(()=>{if(active)setNotice('Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
+  })().catch((cause)=>{if(active)setNotice(cause instanceof Error?cause.message:'Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
   return()=>{active=false;};
  },[account]);
 
@@ -168,15 +169,32 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   return()=>{active=false;stopCamera?.();};
  },[scannerOpen,recordMyAttendance]);
 
- const downloadFlyer=()=>{
-  if(!flyer||!account)return;
-  const url=URL.createObjectURL(flyer);
-  const a=document.createElement('a');a.href=url;a.download='recode-count-me-in.png';a.click();
-  URL.revokeObjectURL(url);
+ const downloadFlyer=async()=>{
+  if(!account)return;
+  if(account.photo_path&&!flyerAssets.photo){setNotice('Your profile photo has not finished loading. Refresh your account before downloading.');return;}
+  setFlyerBusy(true);
+  try{
+   const currentFlyer=await createRecodeFlyerBlob({
+    fullName:account.full_name,
+    venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',
+    startsAt:account.event.starts_at,
+    photo:flyerAssets.photo,
+    partners:flyerAssets.partners,
+    shareUrl:window.location.origin
+   });
+   setFlyer(currentFlyer);
+   const url=URL.createObjectURL(currentFlyer);
+   const a=document.createElement('a');a.href=url;a.download='recode-count-me-in.png';a.click();
+   window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }catch(cause){
+   setNotice(cause instanceof Error?cause.message:'Your personalised flyer could not be downloaded. Please try again.');
+  }finally{setFlyerBusy(false);}
  };
 
  const shareFlyer=async()=>{
-  if(!flyer||!account)return;
+  if(!account)return;
+  if(account.photo_path&&!flyerAssets.photo){setNotice('Your profile photo has not finished loading. Refresh your account before sharing.');return;}
+  setFlyerBusy(true);
   try{
    const shareUrl=window.location.origin;
    const currentFlyer=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:flyerAssets.photo,partners:flyerAssets.partners,shareUrl});
@@ -195,8 +213,8 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    }
   }catch(err){
    if(err instanceof DOMException&&err.name==='AbortError')return;
-   setNotice('Sharing was not available. You can still download your flyer.');
-  }
+   setNotice(err instanceof Error?err.message:'Sharing was not available. You can still download your flyer.');
+  }finally{setFlyerBusy(false);}
  };
 
  const checkedIn=Boolean(account?.attendance_days?.some(day=>day.checked_in_at));
