@@ -19,7 +19,7 @@ function fit(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,max:num
 }
 function wrap(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,max:number,lineHeight:number,maxLines:number,color:string,size:number,weight=700){
  ctx.fillStyle=color;ctx.font=`${weight} ${size}px Manrope,Arial,sans-serif`;ctx.textAlign='left';ctx.textBaseline='alphabetic';
- const words=value.trim().split(/\\s+/).filter(Boolean);let line='',row=0;
+ const words=value.trim().split(/\s+/).filter(Boolean);let line='',row=0;
  for(let i=0;i<words.length;i++){
   const next=line?line+' '+words[i]:words[i];
   if(ctx.measureText(next).width>max&&line){
