@@ -71,8 +71,11 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   const client = supabase;
   let active=true;
   const initialize=async()=>{
+   const recoveryRedirect=window.location.hash.includes('type=recovery')||new URLSearchParams(window.location.search).get('type')==='recovery';
+   if(recoveryRedirect){recoveryActiveRef.current=true;setRecoveryMode(true);}
    const {data:{session}}=await client.auth.getSession();
    if(!active)return;
+   if(recoveryRedirect){setEmail(session?.user?.email??'');setLoading(false);return;}
    if(session?.user?.email){
     setSignedEmail(session.user.email);
     await loadAccount();
@@ -272,7 +275,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
       <button type="button" className="account-recovery-action" onClick={()=>void requestPasswordReset()} disabled={sending}>Forgot your password?</button>
       {error&&<p className="account-inline-error">{error}</p>}
      </form>}
-     {recoveryMode&&<button type="button" className="account-recovery-action" onClick={()=>{recoveryActiveRef.current=false;setRecoveryMode(false);setNewPassword('');setConfirmPassword('');setNotice('');}}>Back to sign in</button>}
+     {recoveryMode&&<button type="button" className="account-recovery-action" onClick={()=>{recoveryActiveRef.current=false;void supabase?.auth.signOut();setRecoveryMode(false);setNewPassword('');setConfirmPassword('');setNotice('');}}>Back to sign in</button>}
      {error&&signedEmail&&!recoveryMode&&<a className="button button-dark full" href="/?register=1">Complete my registration</a>}
      {notice&&<p className="account-notice">{notice}</p>}
      <p className="account-footnote"><ShieldCheck size={14}/> Your details are protected by your password.</p>
