@@ -158,7 +158,7 @@ function App() {
           await client.auth.signOut();
           if (active) {
             setAdminOpen(true);
-            setNotice('This account does not have administrator access.');
+            setNotice('This account does not have organiser access.');
           }
         }
       })();
@@ -193,7 +193,7 @@ function App() {
     }
     const email = adminEmail.trim().toLowerCase();
     if (!email) {
-      setNotice('Enter the administrator email address first.');
+      setNotice('Enter the organiser email address first.');
       return;
     }
     setAdminBusy(true);
@@ -205,7 +205,7 @@ function App() {
     if (error) {
       const message = error.message.toLowerCase().includes('rate limit')
         ? 'A reset email was recently requested. Wait a little before requesting another, then check your inbox and spam folder.'
-        : 'We could not send the reset email: ' + error.message;
+        : 'We couldn’t send the reset email. Please try again shortly.';
       setNotice(message);
       return;
     }
@@ -214,7 +214,7 @@ function App() {
 
   async function handleAdminLogin(e: FormEvent) {
     e.preventDefault();
-    if (!supabase) { setNotice('Administrator sign-in is temporarily unavailable. Please try again shortly.'); return; }
+    if (!supabase) { setNotice('Organiser sign-in is temporarily unavailable. Please try again shortly.'); return; }
     const email = adminEmail.trim().toLowerCase();
     setAdminBusy(true);
 
@@ -232,7 +232,7 @@ function App() {
       const { error } = await supabase.auth.updateUser({ password: adminPassword });
       if (error) {
         setAdminBusy(false);
-        setNotice('We could not update your password: ' + error.message + '. Request a fresh reset email and open the newest link.');
+        setNotice('We couldn’t update your password. Request a new reset email and use the most recent link.');
         return;
       }
       await supabase.auth.signOut();
@@ -271,7 +271,7 @@ function App() {
     setAdminBusy(false);
     if (adminError || !allowedAdmin) {
       await supabase.auth.signOut();
-      setNotice('This account does not have administrator access.');
+      setNotice('This account does not have organiser access.');
       return;
     }
     setAdminOpen(false);
@@ -286,11 +286,11 @@ function App() {
         <a href="#experience" onClick={() => setMenuOpen(false)}>The experience</a>
         <a href="#tracks" onClick={() => setMenuOpen(false)}>Skill areas</a>
         <a href="#schedule" onClick={() => setMenuOpen(false)}>Programme</a>
-        <a href="/my-registration" onClick={() => setMenuOpen(false)}>My registration</a>
+        <a href="/my-registration" onClick={() => setMenuOpen(false)}>My RECODE</a>
         <a href="#partners" onClick={() => setMenuOpen(false)}>Partners</a>
         <button className="nav-cta" onClick={() => { openRegistration(); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
       </nav>
-      <a className="topbar-account-link" href="/my-registration">My registration</a>
+      <a className="topbar-account-link" href="/my-registration">My RECODE</a>
       <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
 
@@ -436,7 +436,7 @@ function App() {
     {whatsappChoiceOpen&&<WhatsAppChoiceModal onClose={()=>setWhatsappChoiceOpen(false)}/>}
     {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={closeAdminWorkspace} onNotice={setNotice}/></Suspense>}
     {registerOpen && <RegistrationModal skills={skills} eventInfo={eventInfo} flyerPartners={flyerPartners} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
-    {adminOpen && <div className={isAdminRoute ? 'admin-route-screen' : 'modal-backdrop'} onMouseDown={e=>{if(!isAdminRoute&&e.target===e.currentTarget)setAdminOpen(false)}}><form className={isAdminRoute ? 'admin-modal admin-route-card' : 'admin-modal'} onSubmit={handleAdminLogin}>{!isAdminRoute && <button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button>}<span className="section-kicker">RECODE / ADMIN</span><LockKeyhole size={30}/><h2>{adminRecovery?'Choose a new password.':'Welcome back.'}</h2><p>{adminRecovery?'Choose a new password for your administrator account.':'Sign in to manage registrations and programme activities.'}</p><label>Email address<input type="email" required disabled={adminRecovery} value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>{adminRecovery?'New password':'Password'}<input type="password" required minLength={8} value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder={adminRecovery?'At least 8 characters':'Your password'}/></label>{adminRecovery&&<label>Confirm new password<input type="password" required minLength={8} value={adminPasswordConfirm} onChange={e=>setAdminPasswordConfirm(e.target.value)} placeholder="Enter the new password again"/></label>}<button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminRecovery?'Update password':'Sign in'} <ArrowRight size={16}/></button>{!adminRecovery&&<button type="button" className="admin-toggle" disabled={adminBusy} onClick={()=>void requestAdminPasswordReset()}>Forgot your password? Send a reset link</button>}</form></div>}
+    {adminOpen && <div className={isAdminRoute ? 'admin-route-screen' : 'modal-backdrop'} onMouseDown={e=>{if(!isAdminRoute&&e.target===e.currentTarget)setAdminOpen(false)}}><form className={isAdminRoute ? 'admin-modal admin-route-card' : 'admin-modal'} onSubmit={handleAdminLogin}>{!isAdminRoute && <button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button>}<span className="section-kicker">RECODE / ORGANISERS</span><LockKeyhole size={30}/><h2>{adminRecovery?'Choose a new password.':'Welcome back.'}</h2><p>{adminRecovery?'Choose a new password for your organiser account.':'Sign in to manage registrations and programme activities.'}</p><label>Email address<input type="email" required disabled={adminRecovery} value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>{adminRecovery?'New password':'Password'}<input type="password" required minLength={8} value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder={adminRecovery?'At least 8 characters':'Your password'}/></label>{adminRecovery&&<label>Confirm new password<input type="password" required minLength={8} value={adminPasswordConfirm} onChange={e=>setAdminPasswordConfirm(e.target.value)} placeholder="Enter the new password again"/></label>}<button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminRecovery?'Update password':'Sign in'} <ArrowRight size={16}/></button>{!adminRecovery&&<button type="button" className="admin-toggle" disabled={adminBusy} onClick={()=>void requestAdminPasswordReset()}>Forgot your password? Send a reset link</button>}</form></div>}
     {notice && <div className="toast" role="status">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
   </div>;
 }
@@ -450,6 +450,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
   const [done,setDone]=useState(false);
   const [registrationCode,setRegistrationCode]=useState('');
   const [flyerBlob,setFlyerBlob]=useState<Blob|null>(null);
+  const [flyerPreviewUrl,setFlyerPreviewUrl]=useState('');
   const [flyerPreparing,setFlyerPreparing]=useState(false);
   useEffect(()=>{
     if(!photo){setPhotoPreview(null);return;}
@@ -457,11 +458,17 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
     setPhotoPreview(url);
     return()=>URL.revokeObjectURL(url);
   },[photo]);
+  useEffect(()=>{
+    if(!flyerBlob){setFlyerPreviewUrl('');return;}
+    const url=URL.createObjectURL(flyerBlob);
+    setFlyerPreviewUrl(url);
+    return()=>URL.revokeObjectURL(url);
+  },[flyerBlob]);
   const update=(key:string,value:string)=>setForm(old=>({...old,[key]:value}));
   const toggle=(id:string)=>setOtherSkills(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
   async function submit(e:FormEvent) {
     e.preventDefault();
-    if(!supabase){onNotice('The registration service is being connected. Please check back shortly.');return;}
+    if(!supabase){onNotice('Registration is temporarily unavailable. Please try again shortly.');return;}
     if(!photo){onNotice('Please add your profile photo. It will appear in full on your personalised RECODE flyer.');return;}
     const institution=form.institution.trim();
     if(institution.length<2||institution.length>160){onNotice('Enter your institution (2–160 characters).');return;}
@@ -477,7 +484,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
       const safeName=photo.name.replace(/[^a-zA-Z0-9.-]/g,'-');
       photoPath='participants/'+crypto.randomUUID()+'-'+safeName;
       const {error:uploadError}=await supabase.storage.from('recode-profile-photos').upload(photoPath,photo,{upsert:false,contentType:photo.type});
-      if(uploadError){setBusy(false);onNotice('Photo upload failed. Your account is ready; submit again to retry the upload and complete your registration.');return;}
+      if(uploadError){setBusy(false);onNotice('We couldn’t add your photo. Your account is ready; please try again to finish your registration.');return;}
     }
     const {data,error}=await supabase.rpc('register_recode_participant',{
       p_full_name:form.full_name,p_email:form.email,p_phone:form.phone,p_department:form.department,
@@ -485,7 +492,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
       p_other_skill_ids:otherSkills,p_expectations:form.expectations,p_photo_path:photoPath
     });
     setBusy(false);
-    if(error||!data?.success){onNotice(data?.error||error?.message||'Registration could not be completed. Please try again.');return;}
+    if(error||!data?.success){onNotice('We couldn’t complete your registration. Please check your details and try again.');return;}
     setRegistrationCode(data.registration_code||'');setDone(true);
   }
   useEffect(()=>{
@@ -497,15 +504,16 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
       venue:eventInfo?.venue_address||eventInfo?.venue||'Mass Comm Department, Hall 2, UNIZIK',
       startsAt:eventInfo?.starts_at||'2026-12-11T15:00:00+01:00',
       photo,
-      partners:flyerPartners
-    }).then(blob=>{if(active)setFlyerBlob(blob);}).catch(()=>{if(active)onNotice('Your “Count Me In” event flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerPreparing(false);});
+      partners:flyerPartners,
+      skills:skills.map(skill=>skill.name).slice(0,5)
+    }).then(blob=>{if(active)setFlyerBlob(blob);}).catch(()=>{if(active)onNotice('Your RECODE card could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerPreparing(false);});
     return()=>{active=false;};
-  },[done,form.full_name,eventInfo,onNotice,photo,flyerPartners]);
+  },[done,form.full_name,eventInfo,onNotice,photo,flyerPartners,skills]);
 
   const downloadFlyer=()=>{
     if(!flyerBlob)return;
     const url=URL.createObjectURL(flyerBlob);
-    const a=document.createElement('a');a.href=url;a.download='recode-count-me-in.png';a.click();
+    const a=document.createElement('a');a.href=url;a.download='recode-i-will-attend.png';a.click();
     URL.revokeObjectURL(url);
   };
 
@@ -519,11 +527,13 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
         startsAt:eventInfo?.starts_at||'2026-12-11T15:00:00+01:00',
         photo,
         partners:flyerPartners,
-        shareUrl
+        shareUrl,
+        skills:skills.map(skill=>skill.name).slice(0,5)
       });
       setFlyerBlob(currentFlyer);
       const file=new File([currentFlyer],'recode-i-will-attend.png',{type:'image/png'});
-      const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of practical digital skills training, completely free. Join me: '+shareUrl,url:shareUrl};
+      const skillList=skills.slice(0,5).map(skill=>skill.name).join(' · ');
+      const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of free, practical learning in '+skillList+'. Join me: '+shareUrl,url:shareUrl};
       if(navigator.share&&navigator.canShare?.({files:[file]})){
         await navigator.share({...shareData,files:[file]});
       }else if(navigator.share){
@@ -540,8 +550,8 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
     }finally{setFlyerPreparing(false);}
   };
   return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your place is confirmed. Your participant account is ready.':'Tell us a little about yourself. You can register now and choose your skill interests whenever you’re ready.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
-    {done?<div className="success-panel registration-success-panel"><div className="success-icon"><Check size={28}/></div><span className="section-kicker">YOU’RE ON THE RECODE LIST</span><h3>Welcome to RECODE.</h3><p>Your place is confirmed. Keep your registration code <strong>{registrationCode}</strong>. Sign in to My Registration on event day and scan that day's RECODE attendance QR to record your attendance. Repeat this on all three event days.</p><div className="registration-success-flyer"><div className="flyer-preview-host"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship logo"/><span>LIFE OF FAITH<small>CAMPUS FELLOWSHIP · UNIZIK</small></span></div><div className="flyer-preview-brand">RECODE <small>1.0</small></div><b>COUNT ME <em>IN.</em></b><strong>{form.full_name}</strong><small>11—13 DECEMBER 2026 · THREE DAYS · ALL FREE</small></div><div className="registration-success-actions"><button className="button button-dark" disabled={!flyerBlob||flyerPreparing} onClick={()=>void shareFlyer()}>{flyerPreparing?<LoaderCircle className="spin"/>:<Share2 size={16}/>} Share my flyer</button><button className="export-btn" disabled={!flyerBlob||flyerPreparing} onClick={downloadFlyer}><Download size={15}/> Download</button></div><a className="button button-light full" href="/my-registration">Go to My Registration <ArrowRight size={16}/></a><button className="under-link" onClick={onClose}>Back to the experience</button></div>:
-    <form onSubmit={submit} className="registration-form"><div className="form-row"><label>Full name *<input required value={form.full_name} onChange={e=>update('full_name',e.target.value)} placeholder="Your full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label><label>Create password *<input required type="password" minLength={8} autoComplete="new-password" value={form.password} onChange={e=>update('password',e.target.value)} placeholder="At least 8 characters"/></label></div><div className="form-row"><label>Phone number *<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234 800 000 0000"/></label><label>Department / field *<input required value={form.department} onChange={e=>update('department',e.target.value)} placeholder="e.g. Computer Science"/></label></div><label>Institution *<input required maxLength={160} value={form.institution} onChange={e=>update('institution',e.target.value)} placeholder="School, organisation or community"/></label><div className="form-row"><label>Experience level *<select value={form.skill_level} onChange={e=>update('skill_level',e.target.value)}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>Preferred skill area <span className="optional">OPTIONAL</span><select value={form.primary_skill_id} onChange={e=>update('primary_skill_id',e.target.value)}><option value="">I’m still exploring</option>{skills.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="skill-picker"><span className="field-title">Other skill interests <span className="optional">OPTIONAL · SELECT ALL THAT APPLY</span></span><div className="skill-chips">{skills.filter(s=>s.id!==form.primary_skill_id).map(s=><button type="button" className={otherSkills.includes(s.id)?'skill-chip selected':'skill-chip'} onClick={()=>toggle(s.id)} key={s.id}>{otherSkills.includes(s.id)&&<Check size={12}/>} {s.name}</button>)}</div></div><label>What do you hope to gain from Recode? *<textarea required rows={3} value={form.expectations} onChange={e=>update('expectations',e.target.value)} placeholder="Tell us what you’re excited to learn, create or discover..."/></label><div className="photo-upload-wrap"><label className="photo-upload"><Camera size={19}/><span><strong>Add a profile photo</strong><small>Required · JPG, PNG or WebP · up to 5MB</small></span><input type="file" accept="image/png,image/jpeg,image/webp" required onChange={e=>setPhoto(e.target.files?.[0]??null)}/><span className="upload-action">{photo?'Change photo':'Choose photo'}</span></label>{photoPreview&&<div className="photo-upload-preview"><img src={photoPreview} alt="Your profile photo preview"/><span>Your full photo will feature on your personalised RECODE flyer.</span><button type="button" onClick={()=>setPhoto(null)}>Remove photo</button></div>}</div><button className="button button-dark full" disabled={busy}>{busy?<><LoaderCircle className="spin"/> Creating your account and confirming your place</>:'Create account & register'} {!busy&&<ArrowUpRight size={17}/>}</button><p className="form-privacy">Your information is used only to coordinate Recode 1.0 and your participation.</p></form>}
+    {done?<div className="success-panel registration-success-panel"><div className="success-icon"><Check size={28}/></div><span className="section-kicker">YOU’RE ON THE RECODE LIST</span><h3>Welcome to RECODE.</h3><p>Your place is confirmed. Keep your confirmation code <strong>{registrationCode}</strong>. Open My RECODE on each event day and scan that day’s attendance code to record your visit.</p><div className="registration-success-flyer">{flyerPreviewUrl?<img src={flyerPreviewUrl} alt={`I Will Attend RECODE 1.0 card for ${form.full_name}`}/>:<div className="flyer-card-placeholder">{flyerPreparing?'Preparing your personal RECODE card…':'Your RECODE card will appear here.'}</div>}</div><div className="registration-success-actions"><button className="button button-dark" disabled={!flyerBlob||flyerPreparing} onClick={()=>void shareFlyer()}>{flyerPreparing?<LoaderCircle className="spin"/>:<Share2 size={16}/>} Share my flyer</button><button className="export-btn" disabled={!flyerBlob||flyerPreparing} onClick={downloadFlyer}><Download size={15}/> Download</button></div><a className="button button-light full" href="/my-registration">Go to My RECODE <ArrowRight size={16}/></a><button className="under-link" onClick={onClose}>Back to the experience</button></div>:
+    <form onSubmit={submit} className="registration-form"><div className="form-row"><label>Full name *<input required value={form.full_name} onChange={e=>update('full_name',e.target.value)} placeholder="Your full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label><label>Create password *<input required type="password" minLength={8} autoComplete="new-password" value={form.password} onChange={e=>update('password',e.target.value)} placeholder="At least 8 characters"/></label></div><div className="form-row"><label>Phone number *<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234 800 000 0000"/></label><label>Department / field *<input required value={form.department} onChange={e=>update('department',e.target.value)} placeholder="e.g. Computer Science"/></label></div><label>Institution *<input required maxLength={160} value={form.institution} onChange={e=>update('institution',e.target.value)} placeholder="School, organisation or community"/></label><div className="form-row"><label>Experience level *<select value={form.skill_level} onChange={e=>update('skill_level',e.target.value)}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>Preferred skill area <span className="optional">OPTIONAL</span><select value={form.primary_skill_id} onChange={e=>update('primary_skill_id',e.target.value)}><option value="">I’m still exploring</option>{skills.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="skill-picker"><span className="field-title">Other skill interests <span className="optional">OPTIONAL · SELECT ALL THAT APPLY</span></span><div className="skill-chips">{skills.filter(s=>s.id!==form.primary_skill_id).map(s=><button type="button" className={otherSkills.includes(s.id)?'skill-chip selected':'skill-chip'} onClick={()=>toggle(s.id)} key={s.id}>{otherSkills.includes(s.id)&&<Check size={12}/>} {s.name}</button>)}</div></div><label>What do you hope to gain from Recode? *<textarea required rows={3} value={form.expectations} onChange={e=>update('expectations',e.target.value)} placeholder="Tell us what you’re excited to learn, create or discover..."/></label><div className="photo-upload-wrap"><label className="photo-upload"><Camera size={19}/><span><strong>Add a profile photo</strong><small>Required · JPG, PNG or WebP · up to 5MB</small></span><input type="file" accept="image/png,image/jpeg,image/webp" required onChange={e=>setPhoto(e.target.files?.[0]??null)}/><span className="upload-action">{photo?'Change photo':'Choose photo'}</span></label>{photoPreview&&<div className="photo-upload-preview"><img src={photoPreview} alt="Your profile photo"/><span>Your full photo will feature on your personalised RECODE flyer.</span><button type="button" onClick={()=>setPhoto(null)}>Remove photo</button></div>}</div><button className="button button-dark full" disabled={busy}>{busy?<><LoaderCircle className="spin"/> Creating your account and confirming your place</>:'Create account & register'} {!busy&&<ArrowUpRight size={17}/>}</button><p className="form-privacy">Your information is used only to coordinate Recode 1.0 and your participation.</p></form>}
   </div></div>;
 }
 

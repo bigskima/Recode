@@ -36,6 +36,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
  const [primarySkill,setPrimarySkill]=useState('');
  const [otherSkills,setOtherSkills]=useState<string[]>([]);
  const [flyer,setFlyer]=useState<Blob|null>(null);
+ const [flyerPreviewUrl,setFlyerPreviewUrl]=useState('');
  const [flyerAssets,setFlyerAssets]=useState<{photo:Blob|null;partners:RecodeFlyerPartner[]}>({photo:null,partners:[]});
  const [flyerBusy,setFlyerBusy]=useState(false);
  const [scannerOpen,setScannerOpen]=useState(false);
@@ -50,7 +51,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   const {data,error:accountError}=await supabase.rpc('get_my_recode_account');
   if(accountError||!data?.success){
    setAccount(null);
-   setError((data?.error||'').toLowerCase().includes('could not find a recode registration')?'Your account is signed in, but a RECODE participant registration has not been saved for this email yet. Complete the registration form again using this same email.':(data?.error||'We could not find your registration. Please sign in with the email address you used to register.'));
+   setError((data?.error||'').toLowerCase().includes('could not find a recode registration')?'Your account is signed in, but a RECODE registration has not been saved for this email yet. Complete the registration form using this same email.':'We couldn’t load your registration. Please sign in again or contact the event team.');
    setLoading(false);
    return;
   }
@@ -105,11 +106,18 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    let flyerPartners:RecodeFlyerPartner[]=[];
    if(supabase){const {data:eventRow}=await supabase.from('recode_events').select('id').eq('slug','recode-1-0').maybeSingle();if(eventRow?.id){const {data:partnerRows}=await supabase.from('recode_partners').select('name,sponsor_tier,logo_path').eq('event_id',eventRow.id).eq('published',true).eq('show_on_flyer',true).order('sort_order').limit(3);const partnerStorage=supabase.storage;flyerPartners=(partnerRows??[]).map(partner=>({name:partner.name,sponsorTier:partner.sponsor_tier,logoUrl:partner.logo_path?partnerStorage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null}));}}
    const assets={photo:photoBlob,partners:flyerPartners};
-   const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners,shareUrl:window.location.origin});
+   const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners,shareUrl:window.location.origin,skills:skills.map(skill=>skill.name).slice(0,5)});
    if(active){setFlyerAssets(assets);setFlyer(blob);}
-  })().catch((cause)=>{if(active)setNotice(cause instanceof Error?cause.message:'Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
+  })().catch((cause)=>{if(active)setNotice('Your RECODE card could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
   return()=>{active=false;};
- },[account]);
+ },[account,skills]);
+
+ useEffect(()=>{
+  if(!flyer){setFlyerPreviewUrl('');return;}
+  const url=URL.createObjectURL(flyer);
+  setFlyerPreviewUrl(url);
+  return()=>URL.revokeObjectURL(url);
+ },[flyer]);
 
  const requestAccess=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return;const value=email.trim().toLowerCase();if(!value||!password){setNotice('Enter your registration email and password.');return;}setSending(true);setNotice('');setError('');const {error:loginError}=await supabase.auth.signInWithPassword({email:value,password});setSending(false);if(loginError){setNotice('Email or password is incorrect. Use the password you created during registration.');return;}setLinkSent(false);};
 
@@ -130,7 +138,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    p_other_skill_ids:otherSkills.filter(id=>id!==primarySkill)
   });
   setSaving(false);
-  if(saveError||!data?.success){setNotice(data?.error||'Your skill choices could not be saved. Please try again.');return;}
+  if(saveError||!data?.success){setNotice('Your skill choices could not be saved. Please try again.');return;}
   await loadAccount();
   setNotice('Your skill choices have been updated.');
  };
@@ -144,11 +152,11 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   const {data,error}=await supabase.rpc(isTest?'checkin_my_recode_test_attendance':'checkin_my_recode_attendance',{p_qr_token:qrToken});
   setScanBusy(false);
   if(error||!data?.success){
-   setScanError(true);setScanMessage(data?.error||error?.message||'We could not check you in. Please try again.');
+   setScanError(true);setScanMessage('That attendance code could not be accepted. Check with the event team and try again.');
    return;
   }
   if(isTest){
-   setScanMessage(data.already_checked_in?`Your Day ${data.day_number} test scan was already recorded separately.`:`Your Day ${data.day_number} test scan was recorded successfully. This does not count as official event attendance.`);
+   setScanMessage(data.already_checked_in?`Your practice scan for Day ${data.day_number} was already saved separately.`:`Your practice scan for Day ${data.day_number} was saved. It does not count as event attendance.`);
    return;
   }
   setScanMessage(data.already_checked_in?`Your Day ${data.day_number} attendance was already recorded.`:`Your Day ${data.day_number} attendance has been recorded successfully.`);
@@ -180,11 +188,12 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
     startsAt:account.event.starts_at,
     photo:flyerAssets.photo,
     partners:flyerAssets.partners,
-    shareUrl:window.location.origin
+    shareUrl:window.location.origin,
+   skills:skills.map(skill=>skill.name).slice(0,5)
    });
    setFlyer(currentFlyer);
    const url=URL.createObjectURL(currentFlyer);
-   const a=document.createElement('a');a.href=url;a.download='recode-count-me-in.png';a.click();
+   const a=document.createElement('a');a.href=url;a.download='recode-i-will-attend.png';a.click();
    window.setTimeout(()=>URL.revokeObjectURL(url),1500);
   }catch(cause){
    setNotice(cause instanceof Error?cause.message:'Your personalised flyer could not be downloaded. Please try again.');
@@ -197,10 +206,11 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   setFlyerBusy(true);
   try{
    const shareUrl=window.location.origin;
-   const currentFlyer=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:flyerAssets.photo,partners:flyerAssets.partners,shareUrl});
+   const currentFlyer=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:flyerAssets.photo,partners:flyerAssets.partners,shareUrl,skills:skills.map(skill=>skill.name).slice(0,5)});
    setFlyer(currentFlyer);
    const file=new File([currentFlyer],'recode-i-will-attend.png',{type:'image/png'});
-   const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of practical digital skills training, completely free. Join me: '+shareUrl,url:shareUrl};
+   const skillList=skills.slice(0,5).map(skill=>skill.name).join(' · ');
+   const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of free, practical learning in '+skillList+'. Join me: '+shareUrl,url:shareUrl};
    if(navigator.share&&navigator.canShare?.({files:[file]})){
     await navigator.share({...shareData,files:[file]});
    }else if(navigator.share){
@@ -237,22 +247,22 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
       
       {error&&<p className="account-inline-error">{error}</p>}
      </form>}
-     {error&&signedEmail&&<a className="button button-dark full" href="/?register=1">Complete my registration</a>}
+     {error&&signedEmail&&<a className="button button-dark full" href="/?register=1">Finish my registration</a>}
      {notice&&<p className="account-notice">{notice}</p>}
      <p className="account-footnote"><ShieldCheck size={14}/> Your details are protected by your password.</p>
     </div>
    ):(
     <>
      <header className="account-heading">
-      <div><span className="section-kicker">RECODE 1.0 · MY REGISTRATION</span><h1>Welcome,<br/><em>{account.full_name.split(' ')[0]}.</em></h1><p>{signedEmail}</p></div>
+      <div><span className="section-kicker">RECODE 1.0 · MY RECODE</span><h1>Welcome,<br/><em>{account.full_name.split(' ')[0]}.</em></h1><p>{signedEmail}</p></div>
       <span className={'account-status '+account.registration_status}>{statusLabel(account.registration_status)}</span>
      </header>
      {error&&<div className="account-inline-error">{error}<button onClick={()=>void loadAccount()}>Try again</button></div>}
      {notice&&<div className="account-notice">{notice}</div>}
       <article className="account-panel account-flyer-panel">
-       <div className="account-panel-title"><span><Sparkles size={17}/> Share your RECODE moment</span><span className="account-free-label">YOUR PERSONAL FLYER</span></div>
-       <div className="account-flyer-preview"><div className="flyer-preview-host"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship logo"/><span>LIFE OF FAITH<small>CAMPUS FELLOWSHIP · UNIZIK</small></span></div><div className="flyer-preview-brand">RECODE <small>1.0</small></div><div className="flyer-preview-title"><span>THREE DAYS · REAL SKILLS · ALL FREE</span><strong>COUNT ME <em>IN.</em></strong></div><div className="flyer-preview-person"><span>THIS IS MY RECODE MOMENT</span><b>{account.full_name}</b><small>11—13 DECEMBER 2026 · UNIZIK</small></div></div>
-       <p>Share your personalised “Count Me In” event flyer directly to your favourite social apps. No need to save the image first on supported phones.</p>
+       <div className="account-panel-title"><span><Sparkles size={17}/> Your RECODE card</span><span className="account-free-label">READY TO SHARE</span></div>
+       <div className="account-flyer-preview">{flyerPreviewUrl?<img src={flyerPreviewUrl} alt={`I Will Attend RECODE 1.0 card for ${account.full_name}`}/>:<div className="account-flyer-placeholder"><Sparkles size={22}/><strong>{flyerBusy?'Preparing your RECODE card…':'Your RECODE card will appear here.'}</strong><span>11–13 December 2026 · UNIZIK</span></div>}</div>
+       <p>Share your personal RECODE card with friends and invite them to join you.</p>
        <div className="account-flyer-actions">
         <button className="button button-dark" disabled={!flyer||flyerBusy} onClick={()=>void shareFlyer()}>{flyerBusy?<RefreshCw className="spin"/>:<Share2 size={16}/>} Share flyer</button>
         <button className="export-btn" disabled={!flyer||flyerBusy} onClick={downloadFlyer}><Download size={15}/> Download</button>
@@ -260,7 +270,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
       </article>
      <div className="account-overview-grid">
       <article className="account-panel account-registration-panel">
-       <div className="account-panel-title"><span><UserRound size={17}/> Your details</span><span className="account-code">{account.registration_code}</span></div>
+       <div className="account-panel-title"><span><UserRound size={17}/> Your details</span><span className="account-code">CONFIRMATION · {account.registration_code}</span></div>
        <h2>{account.full_name}</h2>
        <div className="account-detail-grid">
         <div><small>EMAIL</small><strong>{account.email}</strong></div>
@@ -291,26 +301,26 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      </section>
      <div className="account-overview-grid account-lower-grid">
       <article className="account-panel account-pass-panel">
-       <div className="account-panel-title"><span><WalletCards size={17}/> Your attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{checkedIn?'ATTENDANCE RECORDED':'READY TO CHECK IN'}</span></div>
+       <div className="account-panel-title"><span><WalletCards size={17}/> Your attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{checkedIn?'ATTENDANCE RECORDED':'READY TO RECORD ATTENDANCE'}</span></div>
        {account.registration_status!=='cancelled'?<>
         <div className="account-self-scan">
          <div className="account-camera-mark"><Camera size={30}/></div>
-         <strong>Check in for today</strong>
-         <p>Use your camera to scan the official QR on the event day. For pre-event testing, scan a clearly labelled TEST QR supplied by an organiser; test scans are stored separately and never count as attendance.</p>
+         <strong>Record today’s attendance</strong>
+         <p>Use your camera to scan the attendance code for each event day. Before the event, you can try a practice code shared by the event team; practice scans are saved separately and never count as event attendance.</p>
          {scannerOpen&&<video ref={videoRef} className="qr-video" muted playsInline/>}
          <button className="button button-dark" onClick={()=>{setScanMessage('');setScanError(false);setScannerOpen(v=>!v);}} disabled={scanBusy}><Camera size={16}/>{scannerOpen?'Close camera':'Open camera to scan'}</button>
-         {scanBusy&&<div className="account-loading"><RefreshCw className="spin"/> Checking you in…</div>}
+         {scanBusy&&<div className="account-loading"><RefreshCw className="spin"/> Recording attendance…</div>}
          {scanMessage&&<div className={scanError?'account-inline-error':'account-attendance-confirm'}>{scanError?null:<CheckCircle2 size={16}/>} {scanMessage}</div>}
         </div>
-        <div className="account-pass-meta"><strong>{account.registration_code}</strong><span>Keep this code in case the event team needs to find your registration.</span></div>
+        <div className="account-pass-meta"><strong>{account.registration_code}</strong><span>Keep this confirmation number in case the event team needs to find your details.</span></div>
        </>:<div className="account-pending-pass"><Clock3 size={27}/><strong>Your place is saved.</strong><span>We’ll keep your registration and skill choices here.</span></div>}
        <div className="participant-day-attendance">{(account.attendance_days??[]).map(day=><div className="participant-day-row" key={day.day_number}><div><strong>{day.label}</strong><small>{new Date(day.event_date+'T12:00:00').toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'})}</small></div>{day.checked_in_at?<span className="account-checked-label">Present · {new Date(day.checked_in_at).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',timeZone:account.event.timezone||'Africa/Lagos'})}</span>:<span className="account-notchecked-label">Not recorded</span>}</div>)}</div>
       </article>
 
      </div>
      <article className="account-panel account-attendance-panel">
-      <div className="account-panel-title"><span><CheckCircle2 size={17}/> Your three-day attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{(account.attendance_days??[]).filter(day=>day.checked_in_at).length}/3 DAYS ATTENDED</span></div>
-      <p>Scan the QR displayed for each day you attend. Your Day 1, Day 2 and Day 3 records are kept separately. If your phone cannot scan, give the team your registration code <strong>{account.registration_code}</strong> so they can find your details and record that day's attendance.</p>
+      <div className="account-panel-title"><span><CheckCircle2 size={17}/> Your attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{(account.attendance_days??[]).filter(day=>day.checked_in_at).length}/3 DAYS ATTENDED</span></div>
+      <p>Scan the attendance code shown for each day you attend. Your Day 1, Day 2 and Day 3 visits are recorded separately. If your phone cannot scan, give the team your confirmation number <strong>{account.registration_code}</strong> so they can find your details and record that day's attendance.</p>
      </article>
     </>
    )}
