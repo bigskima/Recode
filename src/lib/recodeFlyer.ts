@@ -18,17 +18,17 @@ function fit(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,max:num
  ctx.fillText(value,x,y,max);
 }
 function wrap(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,max:number,lineHeight:number,maxLines:number,color:string,size:number,weight=700){
- ctx.fillStyle=color;ctx.font=`${weight} ${size}px Manrope,Arial,sans-serif`;ctx.textAlign='left';ctx.textBaseline='alphabetic';
- const words=value.trim().split(/\s+/).filter(Boolean);let line='',row=0;
+ ctx.fillStyle=color;ctx.font=\`${weight} ${size}px Manrope,Arial,sans-serif\`;ctx.textAlign='left';ctx.textBaseline='alphabetic';
+ const words=value.trim().split(/\s+/).filter(Boolean);let line='',row=0,truncated=false;
  for(let i=0;i<words.length;i++){
   const next=line?line+' '+words[i]:words[i];
   if(ctx.measureText(next).width>max&&line){
+   if(row===maxLines-1){truncated=true;break;}
    ctx.fillText(line,x,y+row*lineHeight);row++;line=words[i];
-   if(row>=maxLines-1)break;
   }else line=next;
  }
  if(line&&row<maxLines){
-  if(row===maxLines-1&&words.length>0){while(ctx.measureText(line+'…').width>max&&line.length>4)line=line.slice(0,-1);ctx.fillText(line+'…',x,y+row*lineHeight);}
+  if(truncated){while(ctx.measureText(line+'…').width>max&&line.length>4)line=line.slice(0,-1);ctx.fillText(line+'…',x,y+row*lineHeight);}
   else ctx.fillText(line,x,y+row*lineHeight);
  }
 }
