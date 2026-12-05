@@ -105,7 +105,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    let flyerPartners:RecodeFlyerPartner[]=[];
    if(supabase){const {data:eventRow}=await supabase.from('recode_events').select('id').eq('slug','recode-1-0').maybeSingle();if(eventRow?.id){const {data:partnerRows}=await supabase.from('recode_partners').select('name,sponsor_tier,logo_path').eq('event_id',eventRow.id).eq('published',true).eq('show_on_flyer',true).order('sort_order').limit(3);const partnerStorage=supabase.storage;flyerPartners=(partnerRows??[]).map(partner=>({name:partner.name,sponsorTier:partner.sponsor_tier,logoUrl:partner.logo_path?partnerStorage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null}));}}
    const assets={photo:photoBlob,partners:flyerPartners};
-   const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners,shareUrl:window.location.origin});
+   const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners,shareUrl:window.location.origin,skills:skills.slice(0,5).map(skill=>skill.name)});
    if(active){setFlyerAssets(assets);setFlyer(blob);}
   })().catch((cause)=>{if(active)setNotice(cause instanceof Error?cause.message:'Your flyer could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
   return()=>{active=false;};
@@ -180,7 +180,8 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
     startsAt:account.event.starts_at,
     photo:flyerAssets.photo,
     partners:flyerAssets.partners,
-    shareUrl:window.location.origin
+    shareUrl:window.location.origin,
+    skills:skills.slice(0,5).map(skill=>skill.name)
    });
    setFlyer(currentFlyer);
    const url=URL.createObjectURL(currentFlyer);
@@ -197,7 +198,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   setFlyerBusy(true);
   try{
    const shareUrl=window.location.origin;
-   const currentFlyer=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:flyerAssets.photo,partners:flyerAssets.partners,shareUrl});
+   const currentFlyer=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:flyerAssets.photo,partners:flyerAssets.partners,shareUrl,skills:skills.slice(0,5).map(skill=>skill.name)});
    setFlyer(currentFlyer);
    const file=new File([currentFlyer],'recode-i-will-attend.png',{type:'image/png'});
    const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of practical digital skills training, completely free. Join me: '+shareUrl,url:shareUrl};
@@ -251,8 +252,8 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      {notice&&<div className="account-notice">{notice}</div>}
       <article className="account-panel account-flyer-panel">
        <div className="account-panel-title"><span><Sparkles size={17}/> Share your RECODE moment</span><span className="account-free-label">YOUR PERSONAL FLYER</span></div>
-       <div className="account-flyer-preview"><div className="flyer-preview-host"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship logo"/><span>LIFE OF FAITH<small>CAMPUS FELLOWSHIP · UNIZIK</small></span></div><div className="flyer-preview-brand">RECODE <small>1.0</small></div><div className="flyer-preview-title"><span>THREE DAYS · REAL SKILLS · ALL FREE</span><strong>COUNT ME <em>IN.</em></strong></div><div className="flyer-preview-person"><span>THIS IS MY RECODE MOMENT</span><b>{account.full_name}</b><small>11—13 DECEMBER 2026 · UNIZIK</small></div></div>
-       <p>Share your personalised “Count Me In” event flyer directly to your favourite social apps. No need to save the image first on supported phones.</p>
+       <div className="account-flyer-preview"><div className="flyer-preview-host"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship logo"/><span>LIFE OF FAITH<small>CAMPUS FELLOWSHIP · UNIZIK</small></span></div><div className="flyer-preview-brand">RECODE <small>1.0</small></div><div className="flyer-preview-title"><span>11—13 DECEMBER 2026 · FREE ENTRY</span><strong>I WILL <em>ATTEND.</em></strong></div><div className="flyer-preview-skills"><span>SKILLS TO EXPLORE</span><div>{skills.slice(0,5).map(skill=><small key={skill.id}>{skill.name}</small>)}</div></div><div className="flyer-preview-person"><span>MY EVENT INVITE</span><b>{account.full_name}</b><small>MASS COMM DEPARTMENT · HALL 2 · UNIZIK</small></div><a className="flyer-preview-link" href={window.location.origin} target="_blank" rel="noreferrer">{window.location.host}</a></div>
+       <p>Your personalised RECODE invite is ready to share. Send it to friends or save the flyer to your phone.</p>
        <div className="account-flyer-actions">
         <button className="button button-dark" disabled={!flyer||flyerBusy} onClick={()=>void shareFlyer()}>{flyerBusy?<RefreshCw className="spin"/>:<Share2 size={16}/>} Share flyer</button>
         <button className="export-btn" disabled={!flyer||flyerBusy} onClick={downloadFlyer}><Download size={15}/> Download</button>
