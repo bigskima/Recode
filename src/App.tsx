@@ -193,7 +193,7 @@ function App() {
     }
     const email = adminEmail.trim().toLowerCase();
     if (!email) {
-      setNotice('Enter the administrator email address first.');
+      setNotice('Enter the organiser email address first.');
       return;
     }
     setAdminBusy(true);
@@ -205,7 +205,7 @@ function App() {
     if (error) {
       const message = error.message.toLowerCase().includes('rate limit')
         ? 'A reset email was recently requested. Wait a little before requesting another, then check your inbox and spam folder.'
-        : 'We could not send the reset email: ' + error.message;
+        : 'We couldn’t send the reset email. Please try again shortly.';
       setNotice(message);
       return;
     }
@@ -214,7 +214,7 @@ function App() {
 
   async function handleAdminLogin(e: FormEvent) {
     e.preventDefault();
-    if (!supabase) { setNotice('Administrator sign-in is temporarily unavailable. Please try again shortly.'); return; }
+    if (!supabase) { setNotice('Organiser sign-in is temporarily unavailable. Please try again shortly.'); return; }
     const email = adminEmail.trim().toLowerCase();
     setAdminBusy(true);
 
@@ -271,7 +271,7 @@ function App() {
     setAdminBusy(false);
     if (adminError || !allowedAdmin) {
       await supabase.auth.signOut();
-      setNotice('This account does not have administrator access.');
+      setNotice('This account does not have organiser access.');
       return;
     }
     setAdminOpen(false);
