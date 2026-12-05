@@ -128,7 +128,9 @@ function App() {
       if (email) setAdminEmail(email);
     };
 
-    const recoveryRedirect = hasRecoveryRedirect();
+    // Participant recovery is handled by ParticipantAccount on /my-registration.
+    // Only the dedicated /admin route may open the administrator recovery screen.
+    const recoveryRedirect = isAdminRoute && hasRecoveryRedirect();
     if (recoveryRedirect) {
       openRecoveryScreen();
       void client.auth.getUser().then(({ data }) => {
@@ -137,7 +139,7 @@ function App() {
     }
 
     const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') {
+      if (event === 'PASSWORD_RECOVERY' && window.location.pathname.startsWith('/admin')) {
         openRecoveryScreen(session?.user?.email);
       }
     });
