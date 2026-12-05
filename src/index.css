@@ -1056,3 +1056,85 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
     box-shadow:inset -18px -20px 45px rgba(5,29,32,.72),inset 8px 8px 20px rgba(224,255,248,.24),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(79,157,152,.18)!important;
   }
 }
+
+
+/* The participant card is shown as the actual finished artwork, framed for a clean mobile preview. */
+.account-flyer-preview{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:0;
+ padding:14px;
+ border:1px solid rgba(237,107,46,.55);
+ border-radius:16px;
+ background:linear-gradient(145deg,#fff8ef 0%,#e9e1d6 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 14px 32px rgba(0,0,0,.16);
+}
+.account-flyer-preview:after{display:none!important}
+.account-flyer-preview>img{
+ display:block;
+ width:100%;
+ height:auto;
+ max-width:470px;
+ max-height:min(72vh,760px);
+ object-fit:contain;
+ border:1px solid rgba(25,25,22,.12);
+ border-radius:10px;
+ box-shadow:0 14px 32px rgba(25,25,22,.22);
+}
+.account-flyer-placeholder,.flyer-card-placeholder{
+ display:flex;
+ min-height:240px;
+ width:100%;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ color:#191916;
+ text-align:center;
+ font:700 12px 'Manrope',Arial,sans-serif;
+}
+.account-flyer-placeholder>svg{color:#ed6b2e}
+.account-flyer-placeholder>strong,.flyer-card-placeholder{color:#191916}
+.account-flyer-placeholder>span{color:#6a5d52;font:800 9px 'DM Mono',monospace;letter-spacing:1px}
+.account-flyer-actions{align-items:stretch;gap:10px}
+.account-flyer-actions>*{min-height:46px;min-width:145px}
+.account-flyer-actions .export-btn{
+ justify-content:center;
+ padding:12px 16px;
+ border:1px solid #d7c9b7;
+ background:#fff8ef;
+ color:#191916;
+ font-size:11px;
+ font-weight:800;
+}
+.registration-success-flyer{
+ width:min(520px,100%);
+ min-height:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ margin:14px auto 20px;
+ padding:12px;
+ border:1px solid rgba(237,107,46,.58);
+ border-radius:16px;
+ background:linear-gradient(145deg,#fff8ef 0%,#e9e1d6 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.78),0 14px 32px rgba(0,0,0,.15);
+}
+.registration-success-flyer>img{
+ display:block;
+ width:100%;
+ height:auto;
+ max-height:min(54vh,560px);
+ object-fit:contain;
+ border-radius:10px;
+ box-shadow:0 12px 28px rgba(25,25,22,.2);
+}
+@media(max-width:650px){
+ .account-flyer-preview{padding:9px}
+ .account-flyer-preview>img{max-width:100%;max-height:none}
+ .account-flyer-actions{display:grid;grid-template-columns:1fr 1fr}
+ .account-flyer-actions>*{width:100%;min-width:0}
+ .registration-success-flyer{padding:9px}
+ .registration-success-flyer>img{max-height:54vh}
+}
