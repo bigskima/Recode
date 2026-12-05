@@ -7,7 +7,7 @@ const AdminWorkspace = lazy(() => import('./components/AdminWorkspace'));
 const ParticipantAccount = lazy(() => import('./components/ParticipantAccount'));
 
 type Skill = { id: string; name: string; category?: string };
-type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean; flyer_theme?: string | null; social_links?: Record<string,string|null> | null; main_flyer_path?: string | null; program_flyer_path?: string | null; partnership_flyer_path?: string | null };
+type EventInfo = { id: string; name: string; starts_at: string; venue?: string | null; venue_address?: string | null; registration_open: boolean; flyer_theme?: string | null; social_links?: Record<string,string|null> | null; event_artwork_path?: string | null; main_flyer_path?: string | null; program_flyer_path?: string | null; partnership_flyer_path?: string | null };
 type ProgrammeItem = { id:string; title:string; description:string|null; starts_at:string|null; ends_at:string|null; location:string|null };
 type Speaker = { id:string; full_name:string; title:string|null; bio:string|null; photo_path:string|null };
 type EventMedia = { id:string; title:string; alt_text:string; description:string|null; image_path:string; sort_order:number };
@@ -51,7 +51,7 @@ function App() {
     const client = supabase;
     let alive = true;
     Promise.all([
-      supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open,flyer_theme,social_links,main_flyer_path,program_flyer_path,partnership_flyer_path').eq('slug','recode-1-0').maybeSingle(),
+      supabase.from('recode_events').select('id,name,starts_at,venue,venue_address,registration_open,flyer_theme,social_links,event_artwork_path,main_flyer_path,program_flyer_path,partnership_flyer_path').eq('slug','recode-1-0').maybeSingle(),
       supabase.from('recode_skill_options').select('id,name,category').eq('active',true).order('sort_order'),
       supabase.from('recode_programme_items').select('id,title,description,starts_at,ends_at,location').eq('published',true).order('sort_order'),
       supabase.from('recode_speakers').select('id,full_name,title,bio,photo_path').eq('published',true).order('sort_order'),
@@ -292,7 +292,7 @@ function App() {
             <button className="button button-light" onClick={openRegistration}>Register for free <ArrowUpRight size={18}/></button>
           </div>
           <div className="main-event-flyer-visual">
-            {eventInfo?.main_flyer_path && supabase ? <figure className="main-event-flyer-original"><img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.main_flyer_path).data.publicUrl} alt="RECODE 1.0 event flyer"/></figure> : (
+            {eventInfo?.event_artwork_path && supabase ? <figure className="main-event-flyer-original"><img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.event_artwork_path).data.publicUrl} alt="RECODE 1.0 event artwork"/></figure> : (
               <div className="main-event-flyer-artwork" aria-label="RECODE 1.0 event details">
                 <div className="main-flyer-brand"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship"/><span>LIFE OF FAITH CAMPUS FELLOWSHIP<br/><strong>UNIZIK · AWKA</strong></span></div>
                 <div className="main-flyer-title"><span>LEARN · CREATE · GROW</span><strong>RECODE<em>1.0</em></strong><b>THREE DAYS. REAL SKILLS.</b></div>

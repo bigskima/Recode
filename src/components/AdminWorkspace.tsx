@@ -25,7 +25,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  const [programTitle,setProgramTitle]=useState('');const [programDescription,setProgramDescription]=useState('');const [programTime,setProgramTime]=useState('');const [programEndTime,setProgramEndTime]=useState('');const [programLocation,setProgramLocation]=useState('');
  const [speakerName,setSpeakerName]=useState('');const [speakerTitle,setSpeakerTitle]=useState('');const [speakerBio,setSpeakerBio]=useState('');const [speakerPhotoFile,setSpeakerPhotoFile]=useState<File|null>(null);
  const [galleryTitle,setGalleryTitle]=useState('');const [galleryAltText,setGalleryAltText]=useState('');const [galleryDescription,setGalleryDescription]=useState('');const [galleryFile,setGalleryFile]=useState<File|null>(null);const [galleryBusy,setGalleryBusy]=useState(false);const [photoBusyId,setPhotoBusyId]=useState('');
- const [mainFlyerPath,setMainFlyerPath]=useState('');const [programFlyerPath,setProgramFlyerPath]=useState('');const [partnershipFlyerPath,setPartnershipFlyerPath]=useState('');const [mainFlyerFile,setMainFlyerFile]=useState<File|null>(null);const [programFlyerFile,setProgramFlyerFile]=useState<File|null>(null);const [partnershipFlyerFile,setPartnershipFlyerFile]=useState<File|null>(null);const [flyerUploadBusy,setFlyerUploadBusy]=useState<'main'|'programme'|'partnership'|null>(null);
+ const [eventArtworkPath,setEventArtworkPath]=useState('');const [eventArtworkFile,setEventArtworkFile]=useState<File|null>(null);const [mainFlyerPath,setMainFlyerPath]=useState('');const [programFlyerPath,setProgramFlyerPath]=useState('');const [partnershipFlyerPath,setPartnershipFlyerPath]=useState('');const [mainFlyerFile,setMainFlyerFile]=useState<File|null>(null);const [programFlyerFile,setProgramFlyerFile]=useState<File|null>(null);const [partnershipFlyerFile,setPartnershipFlyerFile]=useState<File|null>(null);const [flyerUploadBusy,setFlyerUploadBusy]=useState<'artwork'|'main'|'programme'|'partnership'|null>(null);
  const [partnerName,setPartnerName]=useState('');const [partnerType,setPartnerType]=useState('brand');const [partnerTagline,setPartnerTagline]=useState('');const [partnerDescription,setPartnerDescription]=useState('');const [partnerWebsite,setPartnerWebsite]=useState('');const [partnerLearningUrl,setPartnerLearningUrl]=useState('');const [partnerReferralLabel,setPartnerReferralLabel]=useState('Explore learning opportunities');const [partnerTier,setPartnerTier]=useState('community');const [partnerLogo,setPartnerLogo]=useState<File|null>(null);const [partnerBusy,setPartnerBusy]=useState(false);
  const [role,setRole]=useState('');
  const [loading,setLoading]=useState(true);
@@ -55,7 +55,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   const [people,track,event,items,peopleSpeaking,attendanceResult,interestResult,testAttendanceResult]=await Promise.all([
    supabase.from('recode_participants').select('id,full_name,email,phone,department,institution,skill_level,primary_skill_id,registration_code,registration_status,created_at,expectations,photo_path,is_walk_in').order('created_at',{ascending:false}),
    supabase.from('recode_skill_options').select('id,name').eq('active',true).order('sort_order'),
-   supabase.from('recode_events').select('id,venue,registration_open,flyer_theme,social_links,main_flyer_path,program_flyer_path,partnership_flyer_path').eq('slug','recode-1-0').single(),
+   supabase.from('recode_events').select('id,venue,registration_open,flyer_theme,social_links,event_artwork_path,main_flyer_path,program_flyer_path,partnership_flyer_path').eq('slug','recode-1-0').single(),
    supabase.from('recode_programme_items').select('id,title,description,starts_at,ends_at,location,published').order('sort_order'),
    supabase.from('recode_speakers').select('id,full_name,title,bio,photo_path,published').order('sort_order'),
    supabase.from('recode_attendance').select('participant_id,event_day_id,checked_in_at,checkin_method').order('checked_in_at',{ascending:false}),
@@ -64,7 +64,7 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
   ]);
   if(people.error)onNotice(people.error.message);else setParticipants((people.data??[]) as Participant[]);
   if(track.data)setSkills(track.data as Skill[]);
-  if(event.data){setEventId(event.data.id);setEventVenue(event.data.venue??'');setRegistrationOpen(event.data.registration_open);setFlyerTheme('dark-editorial');setMainFlyerPath(event.data.main_flyer_path??'');setProgramFlyerPath(event.data.program_flyer_path??'');setPartnershipFlyerPath(event.data.partnership_flyer_path??'');const savedSocial=(event.data.social_links??{}) as Partial<SocialLinks>;setSocialLinks({tiktok:savedSocial.tiktok??'',facebook:savedSocial.facebook??'',youtube:savedSocial.youtube??'',twitter:savedSocial.twitter??'',instagram:savedSocial.instagram??''});const {data:dayData,error:dayError}=await supabase.from('recode_event_days').select('id,day_number,label,event_date,qr_token,test_qr_token').eq('event_id',event.data.id).order('day_number');if(dayError)onNotice(dayError.message);else if(dayData){setEventDays(dayData as EventDay[]);setSelectedDayId(current=>current&&dayData.some(day=>day.id===current)?current:(dayData[0]?.id??''));}const {data:groupData}=await supabase.from('recode_learning_groups').select('id,name,description,capacity,skill_id').eq('event_id',event.data.id).order('name');if(groupData)setLearningGroups(groupData as LearningGroup[]);const {data:mediaData}=await supabase.from('recode_event_media').select('id,title,alt_text,description,image_path,sort_order,published').eq('event_id',event.data.id).order('sort_order');if(mediaData)setEventMedia(mediaData as EventMedia[]);}
+  if(event.data){setEventId(event.data.id);setEventVenue(event.data.venue??'');setRegistrationOpen(event.data.registration_open);setFlyerTheme('dark-editorial');setEventArtworkPath(event.data.event_artwork_path??'');setMainFlyerPath(event.data.main_flyer_path??'');setProgramFlyerPath(event.data.program_flyer_path??'');setPartnershipFlyerPath(event.data.partnership_flyer_path??'');const savedSocial=(event.data.social_links??{}) as Partial<SocialLinks>;setSocialLinks({tiktok:savedSocial.tiktok??'',facebook:savedSocial.facebook??'',youtube:savedSocial.youtube??'',twitter:savedSocial.twitter??'',instagram:savedSocial.instagram??''});const {data:dayData,error:dayError}=await supabase.from('recode_event_days').select('id,day_number,label,event_date,qr_token,test_qr_token').eq('event_id',event.data.id).order('day_number');if(dayError)onNotice(dayError.message);else if(dayData){setEventDays(dayData as EventDay[]);setSelectedDayId(current=>current&&dayData.some(day=>day.id===current)?current:(dayData[0]?.id??''));}const {data:groupData}=await supabase.from('recode_learning_groups').select('id,name,description,capacity,skill_id').eq('event_id',event.data.id).order('name');if(groupData)setLearningGroups(groupData as LearningGroup[]);const {data:mediaData}=await supabase.from('recode_event_media').select('id,title,alt_text,description,image_path,sort_order,published').eq('event_id',event.data.id).order('sort_order');if(mediaData)setEventMedia(mediaData as EventMedia[]);}
   if(items.data)setProgramme(items.data as ProgrammeItem[]);
   if(peopleSpeaking.data)setSpeakers(peopleSpeaking.data as Speaker[]);
   if(attendanceResult.data)setAttendanceRows(attendanceResult.data as AttendanceRow[]);
@@ -212,36 +212,36 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  const handleSpeakerPortrait=async(person:Speaker,file:File)=>{setPhotoBusyId(person.id);const ok=await uploadSpeakerPortrait(person.id,file,person.photo_path);setPhotoBusyId('');if(ok){onNotice('Facilitator portrait updated.');await load();}};
  const removeSpeakerPortrait=async(person:Speaker)=>{if(!supabase||!person.photo_path||!window.confirm('Remove this facilitator portrait?'))return;setPhotoBusyId(person.id);const {error}=await supabase.from('recode_speakers').update({photo_path:null}).eq('id',person.id);if(!error)await supabase.storage.from('recode-event-media').remove([person.photo_path]);setPhotoBusyId('');if(error)onNotice(error.message);else{onNotice('Facilitator portrait removed.');await load();}};
  const addSpeaker=async(e:FormEvent)=>{e.preventDefault();if(!supabase||!eventId||!speakerName.trim())return;const {data:created,error}=await supabase.from('recode_speakers').insert({event_id:eventId,full_name:speakerName.trim(),title:speakerTitle.trim()||null,bio:speakerBio.trim()||null,published:true,sort_order:speakers.length+1}).select('id').single();if(error||!created){onNotice(error?.message||'Could not create facilitator.');return;}if(speakerPhotoFile){const ok=await uploadSpeakerPortrait(created.id,speakerPhotoFile);if(!ok){await load();return;}}setSpeakerName('');setSpeakerTitle('');setSpeakerBio('');setSpeakerPhotoFile(null);onNotice('Facilitator profile published.');await load();};
-  const saveEventFlyer=async(kind:'main'|'programme'|'partnership',e:FormEvent<HTMLFormElement>)=>{
+  const saveEventFlyer=async(kind:'artwork'|'main'|'programme'|'partnership',e:FormEvent<HTMLFormElement>)=>{
    e.preventDefault();if(!supabase||!eventId)return;
-   const file=kind==='main'?mainFlyerFile:kind==='programme'?programFlyerFile:partnershipFlyerFile;
+   const file=kind==='artwork'?eventArtworkFile:kind==='main'?mainFlyerFile:kind==='programme'?programFlyerFile:partnershipFlyerFile;
    if(!file){onNotice('Choose the original event image first.');return;}
    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){onNotice('Choose a JPG, PNG or WebP image under 8 MB.');return;}
    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-   const path='flyers/'+kind+'/'+eventId+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+   const path=(kind==='artwork'?'event-artwork':'flyers/'+kind)+'/'+eventId+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
    setFlyerUploadBusy(kind);
    const {error:uploadError}=await supabase.storage.from('recode-event-media').upload(path,file,{cacheControl:'31536000',upsert:false,contentType:file.type});
    if(uploadError){setFlyerUploadBusy(null);onNotice('Image upload failed: '+uploadError.message);return;}
-   const oldPath=kind==='main'?mainFlyerPath:kind==='programme'?programFlyerPath:partnershipFlyerPath;
-   const values=kind==='main'?{main_flyer_path:path}:kind==='programme'?{program_flyer_path:path}:{partnership_flyer_path:path};
+   const oldPath=kind==='artwork'?eventArtworkPath:kind==='main'?mainFlyerPath:kind==='programme'?programFlyerPath:partnershipFlyerPath;
+   const values=kind==='artwork'?{event_artwork_path:path}:kind==='main'?{main_flyer_path:path}:kind==='programme'?{program_flyer_path:path}:{partnership_flyer_path:path};
    const updateResult=await supabase.from('recode_events').update(values).eq('id',eventId);
    if(updateResult.error){await supabase.storage.from('recode-event-media').remove([path]);setFlyerUploadBusy(null);onNotice('The image was saved, but the event page could not be updated: '+updateResult.error.message);return;}
    if(oldPath)await supabase.storage.from('recode-event-media').remove([oldPath]);
-   if(kind==='main'){setMainFlyerPath(path);setMainFlyerFile(null);}
+   if(kind==='artwork'){setEventArtworkPath(path);setEventArtworkFile(null);}else if(kind==='main'){setMainFlyerPath(path);setMainFlyerFile(null);}
    else if(kind==='programme'){setProgramFlyerPath(path);setProgramFlyerFile(null);}
    else{setPartnershipFlyerPath(path);setPartnershipFlyerFile(null);}
    setFlyerUploadBusy(null);
-   onNotice(kind==='main'?'Main event flyer published.':kind==='programme'?'Programme flyer published.':'Partnership information updated.');
+   onNotice(kind==='artwork'?'Event artwork published.':kind==='main'?'Main promotional flyer published.':kind==='programme'?'Programme flyer published.':'Partnership information updated.');
   };
-  const removeEventFlyer=async(kind:'main'|'programme'|'partnership')=>{
+  const removeEventFlyer=async(kind:'artwork'|'main'|'programme'|'partnership')=>{
    if(!supabase||!eventId)return;
-   const oldPath=kind==='main'?mainFlyerPath:kind==='programme'?programFlyerPath:partnershipFlyerPath;
-   const label=kind==='main'?'main event':kind==='programme'?'programme':'partnership';
+   const oldPath=kind==='artwork'?eventArtworkPath:kind==='main'?mainFlyerPath:kind==='programme'?programFlyerPath:partnershipFlyerPath;
+   const label=kind==='artwork'?'event artwork':kind==='main'?'main promotional flyer':kind==='programme'?'programme':'partnership';
    if(!oldPath||!window.confirm('Remove the current '+label+' image from the website?'))return;
-   const values=kind==='main'?{main_flyer_path:null}:kind==='programme'?{program_flyer_path:null}:{partnership_flyer_path:null};
+   const values=kind==='artwork'?{event_artwork_path:null}:kind==='main'?{main_flyer_path:null}:kind==='programme'?{program_flyer_path:null}:{partnership_flyer_path:null};
    const updateResult=await supabase.from('recode_events').update(values).eq('id',eventId);
    if(updateResult.error){onNotice(updateResult.error.message);return;}
-   if(kind==='main'){setMainFlyerPath('');setMainFlyerFile(null);}
+   if(kind==='artwork'){setEventArtworkPath('');setEventArtworkFile(null);}else if(kind==='main'){setMainFlyerPath('');setMainFlyerFile(null);}
    else if(kind==='programme'){setProgramFlyerPath('');setProgramFlyerFile(null);}
    else{setPartnershipFlyerPath('');setPartnershipFlyerFile(null);}
    const {error:removeError}=await supabase.storage.from('recode-event-media').remove([oldPath]);
@@ -296,13 +296,23 @@ export default function AdminWorkspace({onClose,onNotice}:{onClose:()=>void;onNo
  {tab==='interests'&&<section className="admin-panel"><div className="panel-head"><div><h2>Skill interest overview</h2><p>See where participant curiosity is gathering.</p></div></div><div className="interest-list">{counts.map((s,i)=><div className="interest-row" key={s.name}><span>{String(i+1).padStart(2,'0')}</span><strong>{s.name}</strong><div className="interest-track"><i style={{width:(s.count/Math.max(1,confirmed,pending))*100+'%'}}/></div><b>{s.count}</b></div>)}</div></section>}
  {tab==='groups'&&<section className="admin-panel"><div className="panel-head"><div><h2>Learning groups</h2><p>Group confirmed participants by the skill areas they selected and their experience level.</p></div><button className="export-btn" onClick={()=>void buildGroups()} disabled={groupsBusy}>{groupsBusy?<LoaderCircle className="spin"/>:<Layers3 size={15}/>} Create groups</button></div><p className="group-note">Participants are grouped by selected skill areas and experience level. Popular areas become shared sessions; smaller interests become focused breakouts.</p><div className="learning-group-list">{learningGroups.map(g=><article key={g.id}><div><strong>{g.name}</strong><p>{g.description}</p></div><span>{g.capacity??0} participants</span></article>)}{!learningGroups.length&&<div className="empty-state">No learning groups created yet.</div>}</div></section>}
  {tab==='programme'&&<section className="admin-panel"><div className="panel-head"><div><h2>Programme & event details</h2><p>Keep the public page current as the event comes together.</p></div></div><div className="programme-admin-settings"><label>Venue<input value={eventVenue} onChange={e=>setEventVenue(e.target.value)} placeholder="Venue name or announcement"/></label><label className="registration-toggle"><input type="checkbox" checked={registrationOpen} onChange={e=>setRegistrationOpen(e.target.checked)}/> Registration is open</label><div className="brand-colour-note"><span>Flyer colours</span><strong>RECODE orange & dark</strong></div><button className="export-btn" onClick={()=>void saveEvent()}>Save event settings</button></div><section className="event-flyer-manager main-event-flyer-manager">
-  <div className="event-flyer-manager-heading"><div><h3>Main event flyer</h3><p>This is the main artwork visitors see near the top of the RECODE homepage. Upload the original portrait image; it will be displayed without cropping.</p></div><span className="checkin-tag">HOMEPAGE</span></div>
-  {mainFlyerPath&&supabase&&<div className="event-flyer-admin-preview"><img src={supabase.storage.from('recode-event-media').getPublicUrl(mainFlyerPath).data.publicUrl} alt="Current main event flyer"/></div>}
+  <div className="event-flyer-manager-heading"><div><h3>Event artwork</h3><p>Homepage visual for the event itself. This is a separate asset from the promotional flyer below.</p></div><span className="checkin-tag">HOMEPAGE</span></div>
+  {eventArtworkPath&&supabase&&<div className="event-flyer-admin-preview"><img src={supabase.storage.from('recode-event-media').getPublicUrl(eventArtworkPath).data.publicUrl} alt="Current event artwork"/></div>}
+  <form className="event-flyer-upload-form" onSubmit={e=>void saveEventFlyer('artwork',e)}>
+   <label>Choose event artwork<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e=>setEventArtworkFile(e.target.files?.[0]??null)}/></label>
+   {eventArtworkFile&&<span className="selected-photo-name">{eventArtworkFile.name}</span>}
+   <small>JPG, PNG or WebP · Maximum 8 MB</small>
+   <div className="event-flyer-actions"><button className="button button-dark" disabled={flyerUploadBusy!==null||!eventArtworkFile}>{flyerUploadBusy==='artwork'?<LoaderCircle className="spin"/>:<Upload size={15}/>} {eventArtworkPath?'Replace event artwork':'Publish event artwork'}</button>{eventArtworkPath&&<button type="button" className="media-remove-link" disabled={flyerUploadBusy!==null} onClick={()=>void removeEventFlyer('artwork')}><Trash2 size={14}/> Remove event artwork</button>}</div>
+  </form>
+ </section>
+ <section className="event-flyer-manager">
+  <div className="event-flyer-manager-heading"><div><h3>Main promotional flyer</h3><p>Separate shareable flyer visitors can open, download and share. It does not replace the homepage event artwork.</p></div><span className="checkin-tag">SHAREABLE FLYER</span></div>
+  {mainFlyerPath&&supabase&&<div className="event-flyer-admin-preview"><img src={supabase.storage.from('recode-event-media').getPublicUrl(mainFlyerPath).data.publicUrl} alt="Current main promotional flyer"/></div>}
   <form className="event-flyer-upload-form" onSubmit={e=>void saveEventFlyer('main',e)}>
-   <label>Choose main event artwork<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e=>setMainFlyerFile(e.target.files?.[0]??null)}/></label>
+   <label>Choose main promotional flyer<input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e=>setMainFlyerFile(e.target.files?.[0]??null)}/></label>
    {mainFlyerFile&&<span className="selected-photo-name">{mainFlyerFile.name}</span>}
-   <small>Portrait JPG, PNG or WebP · Maximum 8 MB</small>
-   <div className="event-flyer-actions"><button className="button button-dark" disabled={flyerUploadBusy!==null||!mainFlyerFile}>{flyerUploadBusy==='main'?<LoaderCircle className="spin"/>:<Upload size={15}/>} {mainFlyerPath?'Replace main event artwork':'Publish main event artwork'}</button>{mainFlyerPath&&<button type="button" className="media-remove-link" disabled={flyerUploadBusy!==null} onClick={()=>void removeEventFlyer('main')}><Trash2 size={14}/> Remove current image</button>}</div>
+   <small>JPG, PNG or WebP · Maximum 8 MB</small>
+   <div className="event-flyer-actions"><button className="button button-dark" disabled={flyerUploadBusy!==null||!mainFlyerFile}>{flyerUploadBusy==='main'?<LoaderCircle className="spin"/>:<Upload size={15}/>} {mainFlyerPath?'Replace main flyer':'Publish main flyer'}</button>{mainFlyerPath&&<button type="button" className="media-remove-link" disabled={flyerUploadBusy!==null} onClick={()=>void removeEventFlyer('main')}><Trash2 size={14}/> Remove main flyer</button>}</div>
   </form>
  </section>
  <section className="event-flyer-manager">
