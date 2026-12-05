@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck, Handshake, ExternalLink, Share2 } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Code2, Cpu, Layers3, Menu, QrCode, Sparkles, Users, X, Zap, Camera, LoaderCircle, LockKeyhole, Download, Instagram, Linkedin, Mail, MapPin, Monitor, Smartphone, Palette, BrainCircuit, BarChart3, ShieldCheck, Handshake, ExternalLink, Share2, Copy } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import { createRecodeFlyerBlob, type RecodeFlyerPartner } from './lib/recodeFlyer';
 import SocialMediaIcons from './components/SocialMediaIcons';
@@ -16,6 +16,40 @@ const fallbackSkills = ['AI Video Creation','Smartphone Graphic Design','Social 
 const skillIcons = [Code2, Smartphone, Palette, Layers3, BrainCircuit, BarChart3, ShieldCheck, Cpu, Sparkles, Monitor, Zap];
 const RECODE_AUTH_REDIRECT = 'https://recode1.vercel.app';
 const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/CYF7KV7Vzw1Bz7frlGEPo7';
+const WHATSAPP_CONTACT_URL = 'https://wa.me/2348124820029?text='+encodeURIComponent('Hello RECODE team, I would like to discuss a partnership opportunity.');
+const WHATSAPP_GROUP_CODE = 'CYF7KV7Vzw1Bz7frlGEPo7';
+const whatsappIntentUrl = (packageName:string) => `intent://chat.whatsapp.com/${WHATSAPP_GROUP_CODE}#Intent;scheme=https;package=${packageName};S.browser_fallback_url=${encodeURIComponent(WHATSAPP_GROUP_URL)};end`;
+const PARTNERSHIP_ACCOUNT = {number:'9030065895',bank:'OPay',name:'Innocent Chinonso Egwuoba'};
+function PartnershipAccountDetails(){
+  const [copied,setCopied]=useState(false);
+  const copy=async()=>{
+    const value=`Account number: ${PARTNERSHIP_ACCOUNT.number}\nBank: ${PARTNERSHIP_ACCOUNT.bank}\nAccount name: ${PARTNERSHIP_ACCOUNT.name}`;
+    try{
+      if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+      else {
+        const field=document.createElement('textarea');field.value=value;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+        const success=document.execCommand('copy');field.remove();if(!success)throw new Error('Copy unavailable');
+      }
+      setCopied(true);window.setTimeout(()=>setCopied(false),2200);
+    }catch{setCopied(false);}
+  };
+  return <div className="partnership-account-details">
+    <div><span>SUPPORT RECODE</span><strong>{PARTNERSHIP_ACCOUNT.bank} · {PARTNERSHIP_ACCOUNT.number}</strong><small>{PARTNERSHIP_ACCOUNT.name}</small></div>
+    <button type="button" onClick={()=>void copy()} aria-label="Copy partnership account details">{copied?<Check size={16}/>:<Copy size={16}/>} {copied?'Copied':'Copy details'}</button>
+  </div>;
+}
+function WhatsAppChoiceModal({onClose}:{onClose:()=>void}){
+  return <div className="modal-backdrop whatsapp-choice-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
+    <section className="whatsapp-choice-modal" role="dialog" aria-modal="true" aria-labelledby="whatsapp-choice-title">
+      <button className="modal-close" onClick={onClose} aria-label="Close"><X/></button>
+      <span className="section-kicker">RECODE COMMUNITY</span><h2 id="whatsapp-choice-title">Choose your WhatsApp.</h2>
+      <p>Both options open the same RECODE community invitation. Choose the app you prefer on this device.</p>
+      <a className="whatsapp-choice-option" href={whatsappIntentUrl('com.whatsapp')}><span><strong>WhatsApp</strong><small>Open the standard WhatsApp app</small></span><ArrowUpRight size={18}/></a>
+      <a className="whatsapp-choice-option" href={whatsappIntentUrl('com.whatsapp.w4b')}><span><strong>WhatsApp Business</strong><small>Open WhatsApp Business</small></span><ArrowUpRight size={18}/></a>
+      <a className="whatsapp-choice-web" href={WHATSAPP_GROUP_URL} target="_blank" rel="noreferrer">Continue in browser instead</a>
+    </section>
+  </div>;
+}
 
 function useCountdown(target: string) {
   const [now, setNow] = useState(Date.now());
@@ -28,6 +62,8 @@ function App() {
   const isAdminRoute = window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/');
   const [menuOpen, setMenuOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(() => new URLSearchParams(window.location.search).get('register') === '1');
+  const [whatsappChoiceOpen,setWhatsappChoiceOpen]=useState(false);
+  const [flyerModal,setFlyerModal]=useState<'programme'|'partnership'|null>(null);
   const [adminOpen, setAdminOpen] = useState(window.location.pathname.startsWith('/admin'));
   const [eventInfo, setEventInfo] = useState<EventInfo | null>(null);
   const [skills, setSkills] = useState<Skill[]>(fallbackSkills.map((name, i) => ({ id: String(i), name })));
@@ -146,7 +182,7 @@ function App() {
     {visiblePartners.length>0&&<div className="partner-directory-float" aria-label="Our partners"><div className="partner-directory-float-track">{[...visiblePartners,...visiblePartners].map((partner,index)=>{const logo=partner.logo_path&&supabase?supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null;return <span className="partner-float-mark" key={partner.id+'-'+index} title={partner.name}>{logo?<img src={logo} alt=""/>:<b>{partner.name.slice(0,2).toUpperCase()}</b>}</span>;})}</div></div>}
     <div className="partner-directory-grid">{visiblePartners.map(partner=>{const destination=partner.learning_url||partner.website_url;const card=<><div className="partner-directory-logo">{partner.logo_path&&supabase?<img src={supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl} alt={partner.name+" logo"}/>:<span>{partner.name.slice(0,2).toUpperCase()}</span>}</div><span className="partner-tier">{partner.sponsor_tier==='lead'?'LEAD PARTNER':partner.sponsor_tier==='gold'?'GOLD PARTNER':partner.sponsor_tier==='learning'?'LEARNING PARTNER':partner.sponsor_tier==='supporting'?'SUPPORTING PARTNER':'COMMUNITY PARTNER'}</span><h2>{partner.name}</h2>{partner.tagline&&<strong>{partner.tagline}</strong>}<p>{partner.description||'Supporting practical learning, access and opportunity through RECODE 1.0.'}</p>{destination&&<span className="partner-card-link">Explore partner <ArrowUpRight size={15}/></span>}</>;return destination?<a className="partner-directory-card" href={destination} target="_blank" rel="noreferrer" key={partner.id}>{card}</a>:<article className="partner-directory-card" key={partner.id}>{card}</article>;})}</div>
     {!visiblePartners.length&&<div className="partner-directory-empty"><Handshake size={30}/><h2>New collaborations are taking shape.</h2><p>Partner logos and details will appear here as they are confirmed. We welcome brands, individuals and communities helping people learn and build.</p></div>}
-    <section className="partner-directory-cta"><span className="section-kicker">BUILD WITH US</span><h2>Make room for<br/><em>what’s possible.</em></h2><p>Partner with RECODE to equip learners, share opportunities and connect emerging talent to the next step.</p><a href="tel:08124820029">Become a partner <ArrowUpRight size={16}/></a></section>
+    <section className="partner-directory-cta"><span className="section-kicker">BUILD WITH US</span><h2>Make room for<br/><em>what’s possible.</em></h2><p>Partner with RECODE to equip learners, share opportunities and connect emerging talent to the next step.</p><a href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Become a partner on WhatsApp <ArrowUpRight size={16}/></a></section>
     <footer className="partner-directory-footer"><a href="/">RECODE 1.0 · LOFCAF UNIZIK</a><SocialMediaIcons links={socialLinks}/></footer>
   </div></main>;
 
@@ -254,6 +290,7 @@ function App() {
         <a href="#partners" onClick={() => setMenuOpen(false)}>Partners</a>
         <button className="nav-cta" onClick={() => { openRegistration(); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
       </nav>
+      <a className="topbar-account-link" href="/my-registration">My registration</a>
       <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
 
@@ -264,7 +301,7 @@ function App() {
           <div className="eyebrow"><span className="eyebrow-dot"></span> LIFE OF FAITH CAMPUS FELLOWSHIP · UNIZIK</div>
           <h1>Three days.<br/><em>Real skills.</em><br/><span>All free.</span></h1>
           <p className="hero-intro">RECODE 1.0 is three days of intensive, practical digital skills training—hosted by Life of Faith Campus Fellowship, UNIZIK. If you're in and around UNIZIK, this opportunity is for you. Everything is completely FREE.</p>
-          <div className="hero-actions"><button className="button button-light" onClick={openRegistration}>Register free <ArrowUpRight size={18}/></button><a className="text-link" href={WHATSAPP_GROUP_URL}>Join WhatsApp group <ArrowUpRight size={15}/></a></div>
+          <div className="hero-actions"><button className="button button-light" onClick={openRegistration}>Register free <ArrowUpRight size={18}/></button><button type="button" className="text-link hero-whatsapp-trigger" onClick={()=>setWhatsappChoiceOpen(true)}>Join WhatsApp group <ArrowUpRight size={15}/></button></div>
           <div className="hero-meta"><span><CalendarDays size={15}/>11–13 December 2026</span><span><MapPin size={15}/>Mass Comm Department, Hall 2, UNIZIK</span></div>
         </div>
         <div className="hero-art" aria-label="Abstract 3D creative technology artwork">
@@ -293,17 +330,17 @@ function App() {
         <div className="flyer-showcase-grid">
           {eventInfo.program_flyer_path && <article className="flyer-showcase-card">
             <div className="flyer-showcase-card-heading"><span>FOR ATTENDEES</span><h3>Official event programme</h3><p>See what's planned across the three days and get the details you need.</p></div>
-            <a className="flyer-showcase-image programme" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} target="_blank" rel="noreferrer" aria-label="View the official RECODE event programme">
+            <button type="button" className="flyer-showcase-image programme" onClick={()=>setFlyerModal('programme')} aria-label="View the official RECODE event programme">
               <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} alt="Official RECODE 1.0 event programme"/>
               <span>View programme <ArrowUpRight size={15}/></span>
-            </a>
+            </button>
           </article>}
           {eventInfo.partnership_flyer_path && <article className="flyer-showcase-card">
             <div className="flyer-showcase-card-heading"><span>FOR ORGANISATIONS & SUPPORTERS</span><h3>Partnership opportunities</h3><p>Find out how your organisation or community can be part of RECODE 1.0.</p></div>
-            <a className="flyer-showcase-image partnership" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} target="_blank" rel="noreferrer" aria-label="Explore RECODE partnership opportunities">
+            <button type="button" className="flyer-showcase-image partnership" onClick={()=>setFlyerModal('partnership')} aria-label="Explore RECODE partnership opportunities">
               <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} alt="RECODE 1.0 partnership opportunities"/>
               <span>Explore partnerships <ArrowUpRight size={15}/></span>
-            </a>
+            </button>
           </article>}
         </div>
       </section>}
@@ -341,7 +378,7 @@ function App() {
 
       <section className="intro-section section-pad" id="experience">
         <div className="section-kicker">01 / HOSTED BY LOFCAF · UNIZIK</div>
-        <div className="intro-grid"><h2>Opportunity<br/>for <em>everyone.</em></h2><div className="intro-copy"><p className="large-copy">Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><p>Life of Faith Campus Fellowship, UNIZIK (LOFCAF), is bringing practical digital skills training to campus. Come ready to learn, practise, ask questions and connect with people who are building. No bootcamp fee. No paid entry.</p><a href={WHATSAPP_GROUP_URL} className="under-link">Join the WhatsApp community <ArrowUpRight size={16}/></a></div></div>
+        <div className="intro-grid"><h2>Opportunity<br/>for <em>everyone.</em></h2><div className="intro-copy"><p className="large-copy">Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><p>Life of Faith Campus Fellowship, UNIZIK (LOFCAF), is bringing practical digital skills training to campus. Come ready to learn, practise, ask questions and connect with people who are building. No bootcamp fee. No paid entry.</p><button type="button" onClick={()=>setWhatsappChoiceOpen(true)} className="under-link">Join the WhatsApp community <ArrowUpRight size={16}/></button></div></div>
         <div className="experience-image"><div className="image-overlay"></div><div className="image-label"><span>LIFE OF FAITH CAMPUS FELLOWSHIP</span><strong>Learn together.<br/>Grow together.</strong></div><div className="image-stamp">LOFCAF<br/>UNIZIK</div></div>
       </section>
 
@@ -367,26 +404,36 @@ function App() {
 
       <section id="partners" className="partners-section section-pad">
         <div className="section-kicker">07 / OUR PARTNERS</div>
-        <div className="partners-heading"><div><h2>Better together.<br/><em>Building what’s next.</em></h2><p>Meet the people and organisations helping make practical digital learning and new opportunities possible.</p></div><a className="partner-inquiry-link" href="tel:08124820029">Partner with us <ArrowUpRight size={16}/></a></div>
-        {visiblePartners.length>0?<div className="partner-collective-panel"><div className="partner-collective" aria-label="RECODE partners">{visiblePartners.map(partner=>{const destination=partner.learning_url||partner.website_url;const mark=<><span className="partner-collective-logo">{partner.logo_path&&supabase?<img src={supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl} alt=""/>:<b>{partner.name.slice(0,2).toUpperCase()}</b>}</span><span className="partner-collective-name">{partner.name}</span></>;return destination?<a className="partner-collective-item" key={partner.id} href={destination} title={partner.name} aria-label={'Explore '+partner.name} target="_blank" rel="noreferrer">{mark}</a>:<div className="partner-collective-item" key={partner.id}>{mark}</div>;})}</div></div>:<div className="partners-empty"><Handshake size={26}/><strong>We’re welcoming new partners.</strong><p>Brands, individuals and learning communities are invited to help make practical learning and new opportunities possible.</p><a href="tel:08124820029">Speak with the organisers <ArrowUpRight size={15}/></a></div>}
+        <div className="partners-heading"><div><h2>Better together.<br/><em>Building what’s next.</em></h2><p>Meet the people and organisations helping make practical digital learning and new opportunities possible.</p></div><a className="partner-inquiry-link" href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Partner with us on WhatsApp <ArrowUpRight size={16}/></a></div>
+        {visiblePartners.length>0?<div className="partner-collective-panel"><div className="partner-collective" aria-label="RECODE partners">{visiblePartners.map(partner=>{const destination=partner.learning_url||partner.website_url;const mark=<><span className="partner-collective-logo">{partner.logo_path&&supabase?<img src={supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl} alt=""/>:<b>{partner.name.slice(0,2).toUpperCase()}</b>}</span><span className="partner-collective-name">{partner.name}</span></>;return destination?<a className="partner-collective-item" key={partner.id} href={destination} title={partner.name} aria-label={'Explore '+partner.name} target="_blank" rel="noreferrer">{mark}</a>:<div className="partner-collective-item" key={partner.id}>{mark}</div>;})}</div></div>:<div className="partners-empty"><Handshake size={26}/><strong>We’re welcoming new partners.</strong><p>Brands, individuals and learning communities are invited to help make practical learning and new opportunities possible.</p><a href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Message us on WhatsApp <ArrowUpRight size={15}/></a></div>}
         {visiblePartners.length>0&&<div className="partner-show-all"><a href="/partners">Meet our partners <ArrowUpRight size={16}/></a></div>}
         <div className="partner-opportunity-card">
           <div className="partner-opportunity-copy">
             <span className="section-kicker">LET’S BUILD TOGETHER</span>
             <h3>Help more young people turn ideas into skills.</h3>
             <p>Support practical learning, share opportunities and help emerging talent take their next step.</p>
-            <a href="tel:08124820029">Start a conversation <ArrowUpRight size={16}/></a>
+            <PartnershipAccountDetails/>
+            <a href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Talk to us on WhatsApp <ArrowUpRight size={16}/></a>
           </div>
           <div className="partner-opportunity-mark" aria-hidden="true"><span>RECODE</span><strong>BETTER<br/>TOGETHER.</strong><small>LEARN · CREATE · GROW</small></div>
         </div>
+        <PartnershipAccountDetails/>
       </section>
-      <section className="contact-section section-pad"><div className="section-kicker">08 / JOIN THE COMMUNITY</div><div className="contact-grid"><div><h2>Let's <em>RECODE.</em></h2><p>Register for your free place, join the WhatsApp community and share this opportunity with someone around UNIZIK.</p><a className="button button-dark" href={WHATSAPP_GROUP_URL}>Join WhatsApp group <ArrowUpRight size={17}/></a></div><div className="contact-details"><span>VENUE</span><strong>Mass Comm Department, Hall 2 (Upstairs), beside Management Sciences, UNIZIK Awka.</strong><span>FOR INQUIRIES</span><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a><span>HOST</span><strong>Life of Faith Campus Fellowship, UNIZIK (LOFCAF)</strong></div></div></section>
+      <section className="contact-section section-pad"><div className="section-kicker">08 / JOIN THE COMMUNITY</div><div className="contact-grid"><div><h2>Let's <em>RECODE.</em></h2><p>Register for your free place, join the WhatsApp community and share this opportunity with someone around UNIZIK.</p><button className="button button-dark" type="button" onClick={()=>setWhatsappChoiceOpen(true)}>Join WhatsApp group <ArrowUpRight size={17}/></button></div><div className="contact-details"><span>VENUE</span><strong>Mass Comm Department, Hall 2 (Upstairs), beside Management Sciences, UNIZIK Awka.</strong><span>FOR INQUIRIES</span><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a><span>HOST</span><strong>Life of Faith Campus Fellowship, UNIZIK (LOFCAF)</strong></div></div></section>
       <section className="final-cta"><div className="section-kicker">11—13 DECEMBER 2026 · FREE ENTRY</div><h2>Don't just watch.<br/><em>Come and learn.</em></h2><p>Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><button className="button button-light" onClick={openRegistration}>Register for free <ArrowUpRight size={18}/></button><span className="cta-ghost">R.</span></section>
     </main>
 
     <footer className="footer"><a className="brand brand-footer" href="#home"><img className="church-logo" src="/cot-family-logo.png" alt="Church logo"/><span className="brand-name">RECODE <small>1.0</small><i>HOSTED BY LOFCAF · UNIZIK</i></span></a><span>LEARN. CREATE. RECODE.</span><div><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a></div><SocialMediaIcons links={socialLinks}/><small>© 2026 RECODE 1.0 · LIFE OF FAITH CAMPUS FELLOWSHIP, UNIZIK.</small></footer>
     </>}
 
+    {flyerModal && supabase && eventInfo && <div className="modal-backdrop flyer-view-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setFlyerModal(null);}}>
+      <section className="flyer-view-modal" role="dialog" aria-modal="true" aria-labelledby="flyer-view-title">
+        <header><div><span className="section-kicker">RECODE 1.0 · EVENT INFORMATION</span><h2 id="flyer-view-title">{flyerModal==='programme'?'Official event programme':'Partnership opportunities'}</h2></div><button className="modal-close" onClick={()=>setFlyerModal(null)} aria-label="Close flyer"><X/></button></header>
+        <div className="flyer-view-image"><img src={supabase.storage.from('recode-event-media').getPublicUrl(flyerModal==='programme'?eventInfo.program_flyer_path||'':eventInfo.partnership_flyer_path||'').data.publicUrl} alt={flyerModal==='programme'?'Official RECODE event programme':'RECODE partnership opportunities flyer'}/></div>
+        {flyerModal==='partnership'&&<div className="flyer-view-partnership-actions"><PartnershipAccountDetails/><a className="button button-dark" href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Talk to us on WhatsApp <ArrowUpRight size={17}/></a></div>}
+      </section>
+    </div>}
+    {whatsappChoiceOpen&&<WhatsAppChoiceModal onClose={()=>setWhatsappChoiceOpen(false)}/>}
     {adminWorkspace && <Suspense fallback={<div className="admin-workspace"><div className="admin-loading">Opening organiser workspace…</div></div>}><AdminWorkspace onClose={closeAdminWorkspace} onNotice={setNotice}/></Suspense>}
     {registerOpen && <RegistrationModal skills={skills} eventInfo={eventInfo} flyerPartners={flyerPartners} onClose={()=>setRegisterOpen(false)} onNotice={setNotice}/>}
     {adminOpen && <div className={isAdminRoute ? 'admin-route-screen' : 'modal-backdrop'} onMouseDown={e=>{if(!isAdminRoute&&e.target===e.currentTarget)setAdminOpen(false)}}><form className={isAdminRoute ? 'admin-modal admin-route-card' : 'admin-modal'} onSubmit={handleAdminLogin}>{!isAdminRoute && <button type="button" className="modal-close" onClick={()=>setAdminOpen(false)}><X/></button>}<span className="section-kicker">RECODE / ADMIN</span><LockKeyhole size={30}/><h2>{adminRecovery?'Choose a new password.':'Welcome back.'}</h2><p>{adminRecovery?'Choose a new password for your administrator account.':'Sign in to manage registrations and programme activities.'}</p><label>Email address<input type="email" required disabled={adminRecovery} value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="you@example.com"/></label><label>{adminRecovery?'New password':'Password'}<input type="password" required minLength={8} value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder={adminRecovery?'At least 8 characters':'Your password'}/></label>{adminRecovery&&<label>Confirm new password<input type="password" required minLength={8} value={adminPasswordConfirm} onChange={e=>setAdminPasswordConfirm(e.target.value)} placeholder="Enter the new password again"/></label>}<button className="button button-dark full" disabled={adminBusy}>{adminBusy?<LoaderCircle className="spin"/>:adminRecovery?'Update password':'Sign in'} <ArrowRight size={16}/></button>{!adminRecovery&&<button type="button" className="admin-toggle" disabled={adminBusy} onClick={()=>void requestAdminPasswordReset()}>Forgot your password? Send a reset link</button>}</form></div>}
@@ -439,7 +486,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
     });
     setBusy(false);
     if(error||!data?.success){onNotice(data?.error||error?.message||'Registration could not be completed. Please try again.');return;}
-    setRegistrationCode(data.registration_code||'');setDone(true);window.location.assign('/my-registration');
+    setRegistrationCode(data.registration_code||'');setDone(true);
   }
   useEffect(()=>{
     if(!done)return;
@@ -493,7 +540,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
     }finally{setFlyerPreparing(false);}
   };
   return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="register-modal"><div className="register-head"><div><span className="section-kicker">RECODE / 1.0 — REGISTRATION</span><h2>{done?'You’re on the list.':'Make your move.'}</h2><p>{done?'Your place is confirmed. Your participant account is ready.':'Tell us a little about yourself. You can register now and choose your skill interests whenever you’re ready.'}</p></div><button className="modal-close" onClick={onClose}><X/></button></div>
-    {done?<div className="success-panel registration-success-panel"><div className="success-icon"><Check size={28}/></div><span className="section-kicker">YOU’RE ON THE RECODE LIST</span><h3>Welcome to RECODE.</h3><p>Your place is confirmed. Keep your registration code <strong>{registrationCode}</strong>. Sign in to My Registration on event day and scan that day's RECODE attendance QR to record your attendance. Repeat this on all three event days.</p><div className="registration-success-flyer"><div className="flyer-preview-host"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship logo"/><span>LIFE OF FAITH<small>CAMPUS FELLOWSHIP · UNIZIK</small></span></div><div className="flyer-preview-brand">RECODE <small>1.0</small></div><b>COUNT ME <em>IN.</em></b><strong>{form.full_name}</strong><small>11—13 DECEMBER 2026 · THREE DAYS · ALL FREE</small></div><div className="registration-success-actions"><button className="button button-dark" disabled={!flyerBlob||flyerPreparing} onClick={()=>void shareFlyer()}>{flyerPreparing?<LoaderCircle className="spin"/>:<Share2 size={16}/>} Share my flyer</button><button className="export-btn" disabled={!flyerBlob||flyerPreparing} onClick={downloadFlyer}><Download size={15}/> Download</button></div><a className="under-link" href="/my-registration">Open my registration <ArrowRight size={16}/></a><button className="under-link" onClick={onClose}>Back to the experience</button></div>:
+    {done?<div className="success-panel registration-success-panel"><div className="success-icon"><Check size={28}/></div><span className="section-kicker">YOU’RE ON THE RECODE LIST</span><h3>Welcome to RECODE.</h3><p>Your place is confirmed. Keep your registration code <strong>{registrationCode}</strong>. Sign in to My Registration on event day and scan that day's RECODE attendance QR to record your attendance. Repeat this on all three event days.</p><div className="registration-success-flyer"><div className="flyer-preview-host"><img src="/cot-family-logo.png" alt="Life of Faith Campus Fellowship logo"/><span>LIFE OF FAITH<small>CAMPUS FELLOWSHIP · UNIZIK</small></span></div><div className="flyer-preview-brand">RECODE <small>1.0</small></div><b>COUNT ME <em>IN.</em></b><strong>{form.full_name}</strong><small>11—13 DECEMBER 2026 · THREE DAYS · ALL FREE</small></div><div className="registration-success-actions"><button className="button button-dark" disabled={!flyerBlob||flyerPreparing} onClick={()=>void shareFlyer()}>{flyerPreparing?<LoaderCircle className="spin"/>:<Share2 size={16}/>} Share my flyer</button><button className="export-btn" disabled={!flyerBlob||flyerPreparing} onClick={downloadFlyer}><Download size={15}/> Download</button></div><a className="button button-light full" href="/my-registration">Go to My Registration <ArrowRight size={16}/></a><button className="under-link" onClick={onClose}>Back to the experience</button></div>:
     <form onSubmit={submit} className="registration-form"><div className="form-row"><label>Full name *<input required value={form.full_name} onChange={e=>update('full_name',e.target.value)} placeholder="Your full name"/></label><label>Email address *<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label><label>Create password *<input required type="password" minLength={8} autoComplete="new-password" value={form.password} onChange={e=>update('password',e.target.value)} placeholder="At least 8 characters"/></label></div><div className="form-row"><label>Phone number *<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+234 800 000 0000"/></label><label>Department / field *<input required value={form.department} onChange={e=>update('department',e.target.value)} placeholder="e.g. Computer Science"/></label></div><label>Institution *<input required maxLength={160} value={form.institution} onChange={e=>update('institution',e.target.value)} placeholder="School, organisation or community"/></label><div className="form-row"><label>Experience level *<select value={form.skill_level} onChange={e=>update('skill_level',e.target.value)}><option>Beginner</option><option>Some experience</option><option>Intermediate</option><option>Advanced</option></select></label><label>Preferred skill area <span className="optional">OPTIONAL</span><select value={form.primary_skill_id} onChange={e=>update('primary_skill_id',e.target.value)}><option value="">I’m still exploring</option>{skills.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="skill-picker"><span className="field-title">Other skill interests <span className="optional">OPTIONAL · SELECT ALL THAT APPLY</span></span><div className="skill-chips">{skills.filter(s=>s.id!==form.primary_skill_id).map(s=><button type="button" className={otherSkills.includes(s.id)?'skill-chip selected':'skill-chip'} onClick={()=>toggle(s.id)} key={s.id}>{otherSkills.includes(s.id)&&<Check size={12}/>} {s.name}</button>)}</div></div><label>What do you hope to gain from Recode? *<textarea required rows={3} value={form.expectations} onChange={e=>update('expectations',e.target.value)} placeholder="Tell us what you’re excited to learn, create or discover..."/></label><div className="photo-upload-wrap"><label className="photo-upload"><Camera size={19}/><span><strong>Add a profile photo</strong><small>Required · JPG, PNG or WebP · up to 5MB</small></span><input type="file" accept="image/png,image/jpeg,image/webp" required onChange={e=>setPhoto(e.target.files?.[0]??null)}/><span className="upload-action">{photo?'Change photo':'Choose photo'}</span></label>{photoPreview&&<div className="photo-upload-preview"><img src={photoPreview} alt="Your profile photo preview"/><span>Your full photo will feature on your personalised RECODE flyer.</span><button type="button" onClick={()=>setPhoto(null)}>Remove photo</button></div>}</div><button className="button button-dark full" disabled={busy}>{busy?<><LoaderCircle className="spin"/> Creating your account and confirming your place</>:'Create account & register'} {!busy&&<ArrowUpRight size={17}/>}</button><p className="form-privacy">Your information is used only to coordinate Recode 1.0 and your participation.</p></form>}
   </div></div>;
 }
