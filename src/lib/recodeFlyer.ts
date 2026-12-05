@@ -29,7 +29,7 @@ async function drawPhoto(ctx:CanvasRenderingContext2D,photo:Blob,x:number,y:numb
 function flyerSkills(skills:string[]){const labels:Record<string,string>={'Smartphone Graphic Design':'Mobile Graphic Design','Content Creation & Video Editing':'Content & Video Editing','Smartphone Web Development':'Mobile Web Development'};return (skills.length?skills:DEFAULT_SKILLS).slice(0,5).map(skill=>labels[skill]||skill);}
 function eventDates(startsAt:string){const start=new Date(startsAt),end=new Date(start);end.setDate(end.getDate()+2);const day=(date:Date)=>new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(date);const month=new Intl.DateTimeFormat('en-NG',{month:'long',year:'numeric',timeZone:'Africa/Lagos'}).format(start).toUpperCase();return day(start)+'–'+day(end)+' '+month;}
 async function drawHostHeader(ctx:CanvasRenderingContext2D,logo:HTMLImageElement|null){
- fillRoundRect(ctx,58,52,964,112,20,C.paper);fillRoundRect(ctx,78,66,84,84,18,'#ffffff');
+ fillRoundRect(ctx,58,52,964,112,20,C.paper);fillRoundRect(ctx,78,66,84,84,18,C.charcoal);
  if(logo){const scale=Math.min(74/logo.naturalWidth,74/logo.naturalHeight),w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;ctx.drawImage(logo,83+(74-w)/2,71+(74-h)/2,w,h);}
  ctx.textAlign='left';ctx.fillStyle=C.ink;ctx.font='900 20px Manrope, Arial, sans-serif';ctx.fillText('LIFE OF FAITH',181,101);
  ctx.fillStyle=C.softInk;ctx.font='800 11px Manrope, Arial, sans-serif';ctx.fillText('CAMPUS FELLOWSHIP · UNIZIK',182,126);
