@@ -780,3 +780,61 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  .partner-collective-panel{padding:20px 12px;border-radius:18px}.partner-collective{gap:18px 10px}.partner-collective-item{flex-basis:78px;min-width:68px;max-width:84px}.partner-collective-logo{width:61px;height:61px}.partner-collective-name{font-size:8px}
  .partner-opportunity-card{grid-template-columns:1fr;padding:25px 22px;gap:27px;border-radius:20px}.partner-opportunity-mark{justify-self:start;margin-left:6px}.partner-opportunity-artwork{padding:13px}
 }
+
+
+/* Skill selection: keep the section charcoal and make each skill a separate orange card. */
+.tracks-section{
+  background:#191916!important;
+  color:#f2eee6!important;
+}
+.tracks-section:before{opacity:.32}
+.tracks-section .section-kicker{color:#ff9a61!important}
+.tracks-section .section-head h2,
+.tracks-section .section-head h2 em{color:#f2eee6!important}
+.tracks-section .section-head h2 em{color:#ff9a61!important}
+.tracks-section .section-head>p{color:#d6cfc3!important}
+.tracks-section .track-grid{
+  display:grid;
+  gap:14px;
+  border:0;
+}
+.tracks-section .track-card{
+  min-height:180px;
+  padding:23px;
+  border:1px solid rgba(255,247,237,.24);
+  border-radius:3px;
+  background:linear-gradient(145deg,#ed6b2e 0%,#d95127 100%);
+  color:#fff!important;
+  box-shadow:0 10px 24px rgba(0,0,0,.16);
+  transition:background .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.tracks-section .track-card .track-number,
+.tracks-section .track-card>svg,
+.tracks-section .track-card .track-arrow,
+.tracks-section .track-card strong{color:#fff!important}
+.tracks-section .track-card:hover{
+  background:linear-gradient(145deg,#f17b3b 0%,#e45a2c 100%)!important;
+  color:#fff!important;
+  transform:translateY(-3px);
+  box-shadow:0 15px 30px rgba(0,0,0,.24);
+}
+.tracks-section .track-card:hover .track-number,
+.tracks-section .track-card:hover>svg,
+.tracks-section .track-card:hover .track-arrow,
+.tracks-section .track-card:hover strong{color:#fff!important}
+.tracks-section .tracks-foot>span{color:#d6cfc3!important}
+.tracks-section .tracks-foot .button-dark{
+  background:#f2eee6!important;
+  border:1px solid #f2eee6;
+  color:#191916!important;
+}
+.tracks-section .tracks-foot .button-dark:hover{
+  background:#fff!important;
+  border-color:#fff;
+  color:#191916!important;
+}
+@media(max-width:650px){
+  .tracks-section .track-grid{gap:10px}
+  .tracks-section .track-card{min-height:154px;padding:16px}
+  .tracks-section .tracks-foot{align-items:flex-start;gap:16px}
+}
