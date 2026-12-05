@@ -305,6 +305,30 @@ function App() {
         </div>
       </section>
 
+      {(eventInfo?.program_flyer_path || eventInfo?.partnership_flyer_path) && supabase && <section className="flyer-showcase-section section-pad" aria-labelledby="flyer-showcase-title">
+        <div className="flyer-showcase-heading">
+          <span className="section-kicker">RECODE 1.0 · EVERYTHING YOU NEED TO KNOW</span>
+          <h2 id="flyer-showcase-title">Take a closer look.</h2>
+          <p>View the official programme or see how you can partner with us. Both flyers are right here, near the top of the page.</p>
+        </div>
+        <div className="flyer-showcase-grid">
+          {eventInfo.program_flyer_path && <article className="flyer-showcase-card">
+            <div className="flyer-showcase-card-heading"><span>01 / FOR PARTICIPANTS</span><h3>Main programme flyer</h3><p>Explore the official event programme and key details.</p></div>
+            <a className="flyer-showcase-image programme" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} target="_blank" rel="noreferrer" aria-label="Open the official RECODE programme flyer">
+              <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} alt="Official RECODE 1.0 programme flyer"/>
+              <span>View full flyer <ArrowUpRight size={15}/></span>
+            </a>
+          </article>}
+          {eventInfo.partnership_flyer_path && <article className="flyer-showcase-card">
+            <div className="flyer-showcase-card-heading"><span>02 / FOR PARTNERS</span><h3>Partner with us</h3><p>Discover ways to support the RECODE 1.0 experience.</p></div>
+            <a className="flyer-showcase-image partnership" href={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} target="_blank" rel="noreferrer" aria-label="Open the RECODE partnership flyer">
+              <img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} alt="RECODE partnership information flyer"/>
+              <span>View full flyer <ArrowUpRight size={15}/></span>
+            </a>
+          </article>}
+        </div>
+      </section>}
+
       <section className="countdown-section">
         <div><span className="section-kicker">11 — 13 DECEMBER 2026</span><h2>Three days to<br/>level up.</h2></div>
         <div className="countdown-grid">{[['DAYS',countdown.days],['HOURS',countdown.hours],['MINUTES',countdown.minutes],['SECONDS',countdown.seconds]].map(([label,value])=><div className="count-unit" key={label}><strong>{String(value).padStart(2,'0')}</strong><span>{label}</span></div>)}</div>
@@ -333,10 +357,6 @@ function App() {
         <div className="section-kicker">04 / THREE DAYS ON CAMPUS</div><div className="schedule-layout"><div><h2>11—13<br/>December <em>2026.</em></h2><p>Three days of intensive practical training. Friday begins at 3PM; Saturday has morning and afternoon sessions; Sunday resumes at 3PM.</p><button className="button button-dark" onClick={openRegistration}>Reserve your free place <ArrowUpRight size={17}/></button></div><div className="event-ticket"><div className="ticket-top"><span>RECODE / 1.0</span><span>ADMIT ONE</span></div><div className="ticket-date">{new Intl.DateTimeFormat('en-NG',{day:'2-digit',timeZone:'Africa/Lagos'}).format(eventDate)}<span>{new Intl.DateTimeFormat('en-NG',{month:'short',timeZone:'Africa/Lagos'}).format(eventDate).toUpperCase()}</span></div><div className="ticket-bottom"><div><span>DATE</span><strong>11–13 DEC 2026</strong></div><div><span>TIME</span><strong>FRI 3PM · SAT 9AM & 3PM · SUN 3PM</strong></div><div><span>LOCATION</span><strong>MASS COMM DEPT, HALL 2, UNIZIK</strong></div></div><div className="ticket-barcode">|||| || ||| || |||| | ||| ||</div></div></div>
         {programme.length>0&&<div className="programme-list">{programme.map((item,i)=><article className="programme-row" key={item.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{item.title}</strong><p>{item.description}</p></div><time>{item.starts_at?new Intl.DateTimeFormat('en-NG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Lagos'}).format(new Date(item.starts_at)):'Time TBA'}{item.ends_at?' – '+new Intl.DateTimeFormat('en-NG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Lagos'}).format(new Date(item.ends_at)):''}{item.location?' · '+item.location:''}</time></article>)}</div>}
       </section>
-      {eventInfo?.program_flyer_path && supabase && <section className="official-programme-flyer section-pad" aria-labelledby="official-programme-title">
-        <div className="original-flyer-heading"><span className="section-kicker">THE OFFICIAL EVENT PROGRAMME</span><h2 id="official-programme-title">Programme flyer</h2></div>
-        <figure className="original-flyer-frame"><img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.program_flyer_path).data.publicUrl} alt="Official RECODE 1.0 programme flyer"/></figure>
-      </section>}
       <section className="speakers-section section-pad"><div className="section-kicker">05 / MEET YOUR FACILITATORS</div><div className="speakers-heading"><h2>Learn from<br/><em>the people doing it.</em></h2><p>Four practitioners bringing their knowledge and practical experience to the RECODE 1.0 classroom.</p></div>{speakers.length? <div className="speaker-grid">{speakers.map((s,i)=><article className="speaker-card" key={s.id}><div className="speaker-portrait">{s.photo_path&&supabase?<img src={supabase.storage.from('recode-event-media').getPublicUrl(s.photo_path).data.publicUrl} alt={s.full_name}/>:<div className="speaker-portrait-placeholder"><span>{s.full_name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()}</span><small>PORTRAIT<br/>COMING SOON</small></div>}</div><div className="speaker-details"><span className="speaker-index">FACILITATOR 0{i+1}</span><strong>{s.full_name}</strong><span>{s.title||'Facilitator'}</span><p>{s.bio}</p></div></article>)}</div>:<div className="speaker-coming">Our facilitators will be introduced here soon.</div>}</section>
 
       <section className="gallery-section section-pad"><div className="section-kicker">06 / THE RECODE PHOTO WALL</div><div className="gallery-heading"><div><h2>More than a<br/><em>classroom.</em></h2><p>Moments, people and practical learning from the RECODE community.</p></div><span>RECODE 1.0 · UNIZIK</span></div>{eventMedia.length?<div className="event-gallery">{eventMedia.map((photo,i)=><figure className={'event-photo event-photo-'+(i%3)} key={photo.id}><img src={supabase?.storage.from('recode-event-media').getPublicUrl(photo.image_path).data.publicUrl} alt={photo.alt_text}/><figcaption><strong>{photo.title}</strong>{photo.description&&<span>{photo.description}</span>}</figcaption></figure>)}</div>:<div className="gallery-empty"><div className="gallery-empty-mark"><Camera size={34}/><span>RC / 1.0</span></div><div><strong>A look inside the experience.</strong><p>Photos and moments from the event will appear here soon.</p></div></div>}</section>
@@ -355,10 +375,6 @@ function App() {
           </div>
           <div className="partner-opportunity-mark" aria-hidden="true"><span>RECODE</span><strong>BETTER<br/>TOGETHER.</strong><small>LEARN · CREATE · GROW</small></div>
         </div>
-        {eventInfo?.partnership_flyer_path && supabase && <div className="partner-opportunity-artwork">
-          <span className="section-kicker">MORE WAYS TO GET INVOLVED</span>
-          <figure className="partnership-flyer-frame"><img src={supabase.storage.from('recode-event-media').getPublicUrl(eventInfo.partnership_flyer_path).data.publicUrl} alt="RECODE partnership information"/></figure>
-        </div>}
       </section>
       <section className="contact-section section-pad"><div className="section-kicker">08 / JOIN THE COMMUNITY</div><div className="contact-grid"><div><h2>Let's <em>RECODE.</em></h2><p>Register for your free place, join the WhatsApp community and share this opportunity with someone around UNIZIK.</p><a className="button button-dark" href={WHATSAPP_GROUP_URL}>Join WhatsApp group <ArrowUpRight size={17}/></a></div><div className="contact-details"><span>VENUE</span><strong>Mass Comm Department, Hall 2 (Upstairs), beside Management Sciences, UNIZIK Awka.</strong><span>FOR INQUIRIES</span><a href="tel:08124820029">08124820029</a><a href="tel:09129057842">09129057842</a><span>HOST</span><strong>Life of Faith Campus Fellowship, UNIZIK (LOFCAF)</strong></div></div></section>
       <section className="final-cta"><div className="section-kicker">11—13 DECEMBER 2026 · FREE ENTRY</div><h2>Don't just watch.<br/><em>Come and learn.</em></h2><p>Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><button className="button button-light" onClick={openRegistration}>Register for free <ArrowUpRight size={18}/></button><span className="cta-ghost">R.</span></section>
