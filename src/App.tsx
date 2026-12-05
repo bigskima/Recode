@@ -361,7 +361,7 @@ function App() {
         <div className="count-note"><span className="live-dot"></span> {countdown.passed ? 'RECODE 1.0 is underway' : 'Your next skill is closer than you think.'} · FREE ENTRY</div>
       </section>
 
-      {(eventInfo?.main_flyer_path || mainFlyerPreviewUrl || eventInfo?.program_flyer_path || eventInfo?.partnership_flyer_path) && supabase && <section className="flyer-showcase-section section-pad" aria-labelledby="flyer-showcase-title">
+      {eventInfo && (eventInfo.main_flyer_path || mainFlyerPreviewUrl || eventInfo.program_flyer_path || eventInfo.partnership_flyer_path) && supabase && <section className="flyer-showcase-section section-pad" aria-labelledby="flyer-showcase-title">
         <div className="flyer-showcase-heading">
           <span className="section-kicker">RECODE 1.0 · EVENT INFORMATION</span>
           <h2 id="flyer-showcase-title">Event flyers &amp; details.</h2>
