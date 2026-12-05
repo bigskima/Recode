@@ -1019,3 +1019,40 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 @media(max-width:650px){
   .topbar-account-link{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;margin-left:auto;margin-right:8px;border:1px solid rgba(237,107,46,.45);color:#a74623;background:#fff7ed;text-decoration:none;font-size:10px;font-weight:800;white-space:nowrap}
 }
+
+
+/* RECODE hero + countdown refinement: true black stage with a cool mineral-teal R. */
+.hero{
+  background:#050505!important;
+}
+.hero:after{
+  background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 58%,rgba(79,168,165,.035))!important;
+}
+.hero .art-core{
+  background:radial-gradient(circle at 30% 24%,#a8d9d2 0%,#4f9d98 28%,#286d70 62%,#173f45 100%)!important;
+  box-shadow:inset -22px -24px 54px rgba(5,29,32,.72),inset 10px 10px 26px rgba(224,255,248,.24),0 34px 90px rgba(0,0,0,.58),0 0 64px rgba(79,157,152,.19)!important;
+}
+.hero .core-r{
+  color:#f4fffc!important;
+  text-shadow:7px 9px 15px rgba(8,39,41,.62)!important;
+}
+.hero .core-dot{
+  background:#d0f4e9!important;
+  box-shadow:0 0 0 7px rgba(177,231,220,.13),0 0 32px rgba(177,231,220,.8)!important;
+}
+.hero .orbit{border-color:rgba(139,205,197,.42)!important}
+.hero .orbit-two{border-color:rgba(223,247,239,.2)!important}
+.hero .hero-bottom{color:#c2d4d0!important}
+.hero .scroll-line{background:linear-gradient(90deg,#5aaba4,rgba(255,255,255,.2))!important}
+.countdown-section{
+  background:#050505!important;
+  border-top:1px solid rgba(255,255,255,.12)!important;
+  border-bottom:1px solid rgba(255,255,255,.12)!important;
+}
+.countdown-section .count-unit strong{color:#ffad78!important}
+@media(max-width:650px){
+  .hero{background:#050505!important}
+  .hero .art-core{
+    box-shadow:inset -18px -20px 45px rgba(5,29,32,.72),inset 8px 8px 20px rgba(224,255,248,.24),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(79,157,152,.18)!important;
+  }
+}
