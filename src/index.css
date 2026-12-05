@@ -1098,3 +1098,14 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  .account-flyer-preview{width:100%;padding:7px!important}
  .account-flyer-preview>img{max-height:72vh}
 }
+
+/* Three distinct visitor-facing flyer cards, including the separately uploaded main flyer. */
+.flyer-showcase-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.flyer-showcase-heading .section-kicker{color:#a84420!important}
+.flyer-showcase-heading p{color:#514b43!important}
+.flyer-showcase-card-heading>span{color:#a84420!important}
+.flyer-showcase-card-heading p{color:#514b43!important}
+.flyer-showcase-image>span{background:#fff8ef!important;color:#71301b!important;font-weight:900!important}
+.flyer-view-main-actions{display:flex;justify-content:center;padding:16px 0 4px}
+.flyer-view-main-actions .button-dark{background:#fff8ef;color:#71301b;font-weight:900}
+@media(max-width:640px){.flyer-showcase-grid{grid-template-columns:minmax(0,1fr)}}
