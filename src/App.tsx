@@ -61,7 +61,8 @@ function useCountdown(target: string) {
 function App() {
   const isAdminRoute = window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [registerOpen, setRegisterOpen] = useState(() => new URLSearchParams(window.location.search).get('register') === '1');\n  const [whatsappChoiceOpen,setWhatsappChoiceOpen]=useState(false);\n  const [flyerModal,setFlyerModal]=useState<'programme'|'partnership'|null>(null);
+  const [registerOpen, setRegisterOpen] = useState(() => new URLSearchParams(window.location.search).get('register') === '1');
+  const [whatsappChoiceOpen,setWhatsappChoiceOpen]=useState(false);\n  const [flyerModal,setFlyerModal]=useState<'programme'|'partnership'|null>(null);
   const [adminOpen, setAdminOpen] = useState(window.location.pathname.startsWith('/admin'));
   const [eventInfo, setEventInfo] = useState<EventInfo | null>(null);
   const [skills, setSkills] = useState<Skill[]>(fallbackSkills.map((name, i) => ({ id: String(i), name })));
@@ -288,7 +289,8 @@ function App() {
         <a href="#partners" onClick={() => setMenuOpen(false)}>Partners</a>
         <button className="nav-cta" onClick={() => { openRegistration(); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
       </nav>
-      <a className="topbar-account-link" href="/my-registration">My registration</a>\n      <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
+      <a className="topbar-account-link" href="/my-registration">My registration</a>
+      <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
 
     <main id="home">
