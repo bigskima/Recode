@@ -82,11 +82,11 @@ export async function createRecodeFlyerBlob({fullName,venue='Mass Comm Departmen
  const approved=(partners||[]).filter(p=>p.name).slice(0,3);
  if(approved.length){
   ctx.fillStyle='#d8cfc4';ctx.font='800 9px Manrope,Arial,sans-serif';ctx.fillText('WITH SUPPORT FROM',88,1202);
-  const d=42,g=16,total=approved.length*d+(approved.length-1)*g;let x=88;
-  for(const partner of approved){ctx.save();ctx.beginPath();ctx.arc(x+d/2,1240,d/2,0,Math.PI*2);ctx.fillStyle=C.paper;ctx.fill();ctx.clip();const im=partner.logoUrl?await imageFrom(partner.logoUrl):null;
-   if(im){const scale=Math.min((d-10)/im.width,(d-10)/im.height),w=im.width*scale,h=im.height*scale;ctx.drawImage(im,x+(d-w)/2,1240-h/2,w,h);}
-   else{ctx.fillStyle=C.ink;ctx.font='900 15px Manrope,Arial,sans-serif';ctx.textAlign='center';ctx.fillText(partner.name.slice(0,2).toUpperCase(),x+d/2,1245);ctx.textAlign='left';}
-   ctx.restore();ctx.strokeStyle='rgba(255,248,239,.72)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x+d/2,1240,d/2,0,Math.PI*2);ctx.stroke();x+=d+g;
+  const d=42,g=16;let x=88;
+  for(const partner of approved){ctx.save();ctx.beginPath();ctx.arc(x+d/2,1230,d/2,0,Math.PI*2);ctx.fillStyle=C.paper;ctx.fill();ctx.clip();const im=partner.logoUrl?await imageFrom(partner.logoUrl):null;
+   if(im){const scale=Math.min((d-10)/im.width,(d-10)/im.height),w=im.width*scale,h=im.height*scale;ctx.drawImage(im,x+(d-w)/2,1230-h/2,w,h);}
+   else{ctx.fillStyle=C.ink;ctx.font='900 15px Manrope,Arial,sans-serif';ctx.textAlign='center';ctx.fillText(partner.name.slice(0,2).toUpperCase(),x+d/2,1235);ctx.textAlign='left';}
+   ctx.restore();ctx.strokeStyle='rgba(255,248,239,.72)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x+d/2,1230,d/2,0,Math.PI*2);ctx.stroke();x+=d+g;
   }
  }
  rr(ctx,88,1260,904,42,12);ctx.fillStyle=C.paper;ctx.fill();
