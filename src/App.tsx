@@ -23,7 +23,7 @@ const PARTNERSHIP_ACCOUNT = {number:'9030065895',bank:'OPay',name:'Innocent Chin
 function PartnershipAccountDetails(){
   const [copied,setCopied]=useState(false);
   const copy=async()=>{
-    const value=`Account number: ${PARTNERSHIP_ACCOUNT.number}\\nBank: ${PARTNERSHIP_ACCOUNT.bank}\\nAccount name: ${PARTNERSHIP_ACCOUNT.name}`;
+    const value=`Account number: ${PARTNERSHIP_ACCOUNT.number}\nBank: ${PARTNERSHIP_ACCOUNT.bank}\nAccount name: ${PARTNERSHIP_ACCOUNT.name}`;
     try{
       if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
       else {
@@ -180,7 +180,7 @@ function App() {
     {visiblePartners.length>0&&<div className="partner-directory-float" aria-label="Our partners"><div className="partner-directory-float-track">{[...visiblePartners,...visiblePartners].map((partner,index)=>{const logo=partner.logo_path&&supabase?supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null;return <span className="partner-float-mark" key={partner.id+'-'+index} title={partner.name}>{logo?<img src={logo} alt=""/>:<b>{partner.name.slice(0,2).toUpperCase()}</b>}</span>;})}</div></div>}
     <div className="partner-directory-grid">{visiblePartners.map(partner=>{const destination=partner.learning_url||partner.website_url;const card=<><div className="partner-directory-logo">{partner.logo_path&&supabase?<img src={supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl} alt={partner.name+" logo"}/>:<span>{partner.name.slice(0,2).toUpperCase()}</span>}</div><span className="partner-tier">{partner.sponsor_tier==='lead'?'LEAD PARTNER':partner.sponsor_tier==='gold'?'GOLD PARTNER':partner.sponsor_tier==='learning'?'LEARNING PARTNER':partner.sponsor_tier==='supporting'?'SUPPORTING PARTNER':'COMMUNITY PARTNER'}</span><h2>{partner.name}</h2>{partner.tagline&&<strong>{partner.tagline}</strong>}<p>{partner.description||'Supporting practical learning, access and opportunity through RECODE 1.0.'}</p>{destination&&<span className="partner-card-link">Explore partner <ArrowUpRight size={15}/></span>}</>;return destination?<a className="partner-directory-card" href={destination} target="_blank" rel="noreferrer" key={partner.id}>{card}</a>:<article className="partner-directory-card" key={partner.id}>{card}</article>;})}</div>
     {!visiblePartners.length&&<div className="partner-directory-empty"><Handshake size={30}/><h2>New collaborations are taking shape.</h2><p>Partner logos and details will appear here as they are confirmed. We welcome brands, individuals and communities helping people learn and build.</p></div>}
-    <section className="partner-directory-cta"><span className="section-kicker">BUILD WITH US</span><h2>Make room for<br/><em>what’s possible.</em></h2><p>Partner with RECODE to equip learners, share opportunities and connect emerging talent to the next step.</p><a href="tel:08124820029">Become a partner <ArrowUpRight size={16}/></a></section>
+    <section className="partner-directory-cta"><span className="section-kicker">BUILD WITH US</span><h2>Make room for<br/><em>what’s possible.</em></h2><p>Partner with RECODE to equip learners, share opportunities and connect emerging talent to the next step.</p><a href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Become a partner on WhatsApp <ArrowUpRight size={16}/></a></section>
     <footer className="partner-directory-footer"><a href="/">RECODE 1.0 · LOFCAF UNIZIK</a><SocialMediaIcons links={socialLinks}/></footer>
   </div></main>;
 
@@ -288,7 +288,7 @@ function App() {
         <a href="#partners" onClick={() => setMenuOpen(false)}>Partners</a>
         <button className="nav-cta" onClick={() => { openRegistration(); setMenuOpen(false); }}>Secure your spot <ArrowUpRight size={16}/></button>
       </nav>
-      <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
+      <a className="topbar-account-link" href="/my-registration">My registration</a>\n      <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
 
     <main id="home">
