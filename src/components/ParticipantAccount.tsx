@@ -247,14 +247,14 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
       
       {error&&<p className="account-inline-error">{error}</p>}
      </form>}
-     {error&&signedEmail&&<a className="button button-dark full" href="/?register=1">Complete my registration</a>}
+     {error&&signedEmail&&<a className="button button-dark full" href="/?register=1">Finish my registration</a>}
      {notice&&<p className="account-notice">{notice}</p>}
      <p className="account-footnote"><ShieldCheck size={14}/> Your details are protected by your password.</p>
     </div>
    ):(
     <>
      <header className="account-heading">
-      <div><span className="section-kicker">RECODE 1.0 · MY REGISTRATION</span><h1>Welcome,<br/><em>{account.full_name.split(' ')[0]}.</em></h1><p>{signedEmail}</p></div>
+      <div><span className="section-kicker">RECODE 1.0 · MY RECODE</span><h1>Welcome,<br/><em>{account.full_name.split(' ')[0]}.</em></h1><p>{signedEmail}</p></div>
       <span className={'account-status '+account.registration_status}>{statusLabel(account.registration_status)}</span>
      </header>
      {error&&<div className="account-inline-error">{error}<button onClick={()=>void loadAccount()}>Try again</button></div>}
@@ -301,7 +301,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
      </section>
      <div className="account-overview-grid account-lower-grid">
       <article className="account-panel account-pass-panel">
-       <div className="account-panel-title"><span><WalletCards size={17}/> Your attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{checkedIn?'ATTENDANCE RECORDED':'READY TO CHECK IN'}</span></div>
+       <div className="account-panel-title"><span><WalletCards size={17}/> Your attendance</span><span className={checkedIn?'account-checked-label':'account-notchecked-label'}>{checkedIn?'ATTENDANCE RECORDED':'READY TO RECORD ATTENDANCE'}</span></div>
        {account.registration_status!=='cancelled'?<>
         <div className="account-self-scan">
          <div className="account-camera-mark"><Camera size={30}/></div>
