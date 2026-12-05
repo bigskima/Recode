@@ -1056,3 +1056,45 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
     box-shadow:inset -18px -20px 45px rgba(5,29,32,.72),inset 8px 8px 20px rgba(224,255,248,.24),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(79,157,152,.18)!important;
   }
 }
+
+
+/* Accessible contrast and faithful participant flyer preview. */
+.account-flyer-preview{
+ display:grid!important;place-items:center;width:min(100%,520px);min-height:0!important;
+ aspect-ratio:4/5;padding:10px!important;margin:0 auto 16px;overflow:hidden;
+ border:1px solid rgba(255,154,97,.58)!important;border-radius:18px!important;
+ background:#111713!important;box-shadow:0 18px 42px rgba(0,0,0,.24);
+}
+.account-flyer-preview:before,.account-flyer-preview:after{content:none!important;display:none!important}
+.account-flyer-preview>img{display:block;width:100%;height:100%;max-height:720px;object-fit:contain;border-radius:10px}
+.account-flyer-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;padding:24px;text-align:center;color:#fff8ef}
+.account-flyer-placeholder svg{color:#ff9a61}
+.account-flyer-placeholder strong{font:800 17px Manrope,Arial,sans-serif;color:#fff8ef}
+.account-flyer-placeholder span{font:700 11px Manrope,Arial,sans-serif;color:#e6d8cb}
+.account-flyer-panel .account-panel-title>span:first-child{color:#fff8ef}
+.account-flyer-panel .account-panel-title>span:first-child svg{color:#ff9a61}
+.account-flyer-panel>p{color:#e6d8cb!important}
+
+/* Small copy on the orange learning section now sits on a darker surface. */
+.tracks-section .section-kicker,.tracks-section .section-head>p{color:#32180f!important}
+.tracks-section .track-card{background:rgba(48,19,11,.56)!important;border-color:rgba(255,248,239,.52)!important;color:#fff8ef!important}
+.tracks-section .track-card .track-number{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:24px;padding:3px 6px;border-radius:7px;background:#fff8ef;color:#8d351c!important}
+.tracks-section .tracks-foot>span{display:inline-flex;align-items:center;padding:8px 11px;border-radius:99px;background:#fff8ef;color:#71301b!important}
+
+/* Protect small flyer labels from being washed out by the orange artwork. */
+.main-flyer-brand span{padding:7px 9px;border-radius:9px;background:rgba(43,18,12,.78);color:#fff8ef}
+.main-flyer-brand strong{color:#ffe2cc!important}
+.main-flyer-title{padding:16px 17px;border-radius:15px;background:rgba(43,18,12,.76)}
+.main-flyer-title>span,.main-flyer-title>b{color:#fff8ef!important}
+.main-flyer-title>strong em{color:#ffad7e!important}
+.main-flyer-date>strong{color:#32170f}
+.main-flyer-date>span{padding:7px 9px;border-radius:7px;background:#fff7ed;color:#71301b!important}
+.main-flyer-bottom>strong{padding:7px 9px;border-radius:7px;background:rgba(43,18,12,.78);color:#fff8ef}
+.main-flyer-bottom>small{align-self:flex-start;padding:6px 8px;border-radius:6px;background:#fff7ed;color:#71301b!important}
+.flyer-showcase-heading .section-kicker{color:#a84420!important}
+.partner-opportunity-copy .section-kicker{display:inline-block;padding:6px 8px;border-radius:6px;background:#fff7ed;color:#71301b!important}
+.partner-opportunity-copy p{color:#35190f!important}
+@media(max-width:640px){
+ .account-flyer-preview{width:100%;padding:7px!important}
+ .account-flyer-preview>img{max-height:72vh}
+}
