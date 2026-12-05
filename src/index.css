@@ -1109,3 +1109,29 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 .flyer-view-main-actions{display:flex;justify-content:center;padding:16px 0 4px}
 .flyer-view-main-actions .button-dark{background:#fff8ef;color:#71301b;font-weight:900}
 @media(max-width:640px){.flyer-showcase-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Final contrast pass for public labels and small text over orange surfaces. */
+.section-kicker{color:#a84420}
+.hero .eyebrow{color:#ff9a61!important}
+.main-event-flyer-copy .section-kicker,.partners-section>.section-kicker,
+.participant-account-page .section-kicker,.partner-directory .section-kicker,
+.manifesto-section .section-kicker{color:#ff9a61!important}
+.tracks-section .section-kicker,.tracks-section .section-head h2,
+.tracks-section .section-head h2 em,.tracks-section .section-head>p{color:#32180f!important}
+.tracks-section .track-card{background:rgba(48,19,11,.64)!important}
+.registration-success-flyer>span,.registration-success-flyer>small{
+ display:inline-block;align-self:flex-start;padding:6px 8px;border-radius:6px;
+ background:#482013;color:#fff8ef!important;
+}
+.registration-success-flyer>strong{
+ display:inline-block;padding:8px 9px;border-radius:7px;
+ background:rgba(43,18,12,.82);color:#fff8ef!important;
+}
+.registration-success-flyer b em{
+ color:#35180f!important;background:#fff7ed;padding:0 .08em;border-radius:5px;
+}
+.partner-opportunity-copy h3{
+ padding:12px 14px;border-radius:12px;background:rgba(43,18,12,.78);
+}
+.whatsapp-choice-modal>.section-kicker{color:#a84420!important}
