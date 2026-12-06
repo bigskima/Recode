@@ -106,7 +106,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    let flyerPartners:RecodeFlyerPartner[]=[];
    if(supabase){const {data:eventRow}=await supabase.from('recode_events').select('id').eq('slug','recode-1-0').maybeSingle();if(eventRow?.id){const {data:partnerRows}=await supabase.from('recode_partners').select('name,sponsor_tier,logo_path').eq('event_id',eventRow.id).eq('published',true).eq('show_on_flyer',true).order('sort_order').limit(3);const partnerStorage=supabase.storage;flyerPartners=(partnerRows??[]).map(partner=>({name:partner.name,sponsorTier:partner.sponsor_tier,logoUrl:partner.logo_path?partnerStorage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl:null}));}}
    const assets={photo:photoBlob,partners:flyerPartners};
-   const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners,shareUrl:window.location.origin,skills:skills.map(skill=>skill.name).slice(0,5)});
+   const blob=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:photoBlob,partners:flyerPartners,shareUrl:window.location.origin,skills:skills.map(skill=>skill.name)});
    if(active){setFlyerAssets(assets);setFlyer(blob);}
   })().catch((cause)=>{if(active)setNotice('Your RECODE card could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerBusy(false);});
   return()=>{active=false;};
@@ -189,7 +189,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
     photo:flyerAssets.photo,
     partners:flyerAssets.partners,
     shareUrl:window.location.origin,
-   skills:skills.map(skill=>skill.name).slice(0,5)
+   skills:skills.map(skill=>skill.name)
    });
    setFlyer(currentFlyer);
    const url=URL.createObjectURL(currentFlyer);
@@ -206,10 +206,10 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
   setFlyerBusy(true);
   try{
    const shareUrl=window.location.origin;
-   const currentFlyer=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:flyerAssets.photo,partners:flyerAssets.partners,shareUrl,skills:skills.map(skill=>skill.name).slice(0,5)});
+   const currentFlyer=await createRecodeFlyerBlob({fullName:account.full_name,venue:account.event.venue_address||account.event.venue||'UNIZIK, Awka',startsAt:account.event.starts_at,photo:flyerAssets.photo,partners:flyerAssets.partners,shareUrl,skills:skills.map(skill=>skill.name)});
    setFlyer(currentFlyer);
    const file=new File([currentFlyer],'recode-i-will-attend.png',{type:'image/png'});
-   const skillList=skills.slice(0,5).map(skill=>skill.name).join(' · ');
+   const skillList=skills.map(skill=>skill.name).join(' · ');
    const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of free, practical learning in '+skillList+'. Join me: '+shareUrl};
    if(navigator.share&&navigator.canShare?.({files:[file]})){
     await navigator.share({...shareData,files:[file]});
