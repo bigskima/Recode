@@ -378,7 +378,7 @@ function App() {
 
       <section className="intro-section section-pad" id="experience">
         <div className="section-kicker">01 / HOSTED BY LOFCAF · UNIZIK</div>
-        <div className="intro-grid"><h2>Opportunity<br/>for <em>everyone.</em></h2><div className="intro-copy"><p className="large-copy">Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><p>Life of Faith Campus Fellowship, UNIZIK (LOFCAF), is bringing practical digital skills training to campus. Come ready to learn, practise, ask questions and connect with people who are building. No bootcamp fee. No paid entry.</p><button type="button" onClick={()=>setWhatsappChoiceOpen(true)} className="under-link">Join the WhatsApp community <ArrowUpRight size={16}/></button></div></div>
+        <div className="intro-grid"><h2>Opportunity<br/>for <em>everyone.</em></h2><div className="intro-copy"><p className="large-copy">Don't miss out if you're in and around UNIZIK. Everything is coming to you—all free.</p><p>Life of Faith Campus Fellowship, UNIZIK (LOFCAF), is bringing practical digital skills training to campus. Come ready to learn, practise, ask questions and connect with people who are building. No bootcamp fee. No paid entry.</p><button type="button" onClick={()=>setWhatsappChoiceOpen(true)} className="under-link community-link">Join the WhatsApp community <ArrowUpRight size={16}/></button></div></div>
         <div className="experience-image"><div className="image-overlay"></div><div className="image-label"><span>LIFE OF FAITH CAMPUS FELLOWSHIP</span><strong>Learn together.<br/>Grow together.</strong></div><div className="image-stamp">LOFCAF<br/>UNIZIK</div></div>
       </section>
 
@@ -404,7 +404,7 @@ function App() {
 
       <section id="partners" className="partners-section section-pad">
         <div className="section-kicker">07 / OUR PARTNERS</div>
-        <div className="partners-heading"><div><h2>Better together.<br/><em>Building what’s next.</em></h2><p>Meet the people and organisations helping make practical digital learning and new opportunities possible.</p></div><a className="partner-inquiry-link" href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Partner with us on WhatsApp <ArrowUpRight size={16}/></a></div>
+        <div className="partners-heading"><div><h2>Better together.<br/><em>Building what’s next.</em></h2><p>Meet the people and organisations helping make practical digital learning and new opportunities possible.</p></div><a className="partner-inquiry-link" href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Talk to our team <ArrowUpRight size={16}/></a></div>
         {visiblePartners.length>0?<div className="partner-collective-panel"><div className="partner-collective" aria-label="RECODE partners">{visiblePartners.map(partner=>{const destination=partner.learning_url||partner.website_url;const mark=<><span className="partner-collective-logo">{partner.logo_path&&supabase?<img src={supabase.storage.from('recode-partner-logos').getPublicUrl(partner.logo_path).data.publicUrl} alt=""/>:<b>{partner.name.slice(0,2).toUpperCase()}</b>}</span><span className="partner-collective-name">{partner.name}</span></>;return destination?<a className="partner-collective-item" key={partner.id} href={destination} title={partner.name} aria-label={'Explore '+partner.name} target="_blank" rel="noreferrer">{mark}</a>:<div className="partner-collective-item" key={partner.id}>{mark}</div>;})}</div></div>:<div className="partners-empty"><Handshake size={26}/><strong>We’re welcoming new partners.</strong><p>Brands, individuals and learning communities are invited to help make practical learning and new opportunities possible.</p><a href={WHATSAPP_CONTACT_URL} target="_blank" rel="noreferrer">Message us on WhatsApp <ArrowUpRight size={15}/></a></div>}
         {visiblePartners.length>0&&<div className="partner-show-all"><a href="/partners">Meet our partners <ArrowUpRight size={16}/></a></div>}
         <div className="partner-opportunity-card">
@@ -533,7 +533,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
       setFlyerBlob(currentFlyer);
       const file=new File([currentFlyer],'recode-i-will-attend.png',{type:'image/png'});
       const skillList=skills.slice(0,5).map(skill=>skill.name).join(' · ');
-      const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of free, practical learning in '+skillList+'. Join me: '+shareUrl,url:shareUrl};
+      const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of free, practical learning in '+skillList+'. Join me: '+shareUrl};
       if(navigator.share&&navigator.canShare?.({files:[file]})){
         await navigator.share({...shareData,files:[file]});
       }else if(navigator.share){
