@@ -1021,38 +1021,148 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 }
 
 
-/* RECODE hero + countdown refinement: true black stage with a cool mineral-teal R. */
+/* RECODE hero refinement: use the Main-branch charcoal, not pitch black. */
 .hero{
-  background:#050505!important;
+ background:#191916!important;
 }
 .hero:after{
-  background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 58%,rgba(79,168,165,.035))!important;
+ background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 58%,rgba(237,107,46,.035))!important;
 }
 .hero .art-core{
-  background:radial-gradient(circle at 30% 24%,#a8d9d2 0%,#4f9d98 28%,#286d70 62%,#173f45 100%)!important;
-  box-shadow:inset -22px -24px 54px rgba(5,29,32,.72),inset 10px 10px 26px rgba(224,255,248,.24),0 34px 90px rgba(0,0,0,.58),0 0 64px rgba(79,157,152,.19)!important;
+ background:radial-gradient(circle at 30% 24%,#ffc18e 0%,#f17a3b 27%,#d65325 60%,#702414 100%)!important;
+ box-shadow:inset -22px -24px 54px rgba(75,24,11,.72),inset 10px 10px 26px rgba(255,224,194,.28),0 34px 90px rgba(0,0,0,.58),0 0 64px rgba(237,107,46,.30)!important;
 }
 .hero .core-r{
-  color:#f4fffc!important;
-  text-shadow:7px 9px 15px rgba(8,39,41,.62)!important;
+ color:#fff0e4!important;
+ text-shadow:7px 9px 15px rgba(68,26,14,.65)!important;
 }
 .hero .core-dot{
-  background:#d0f4e9!important;
-  box-shadow:0 0 0 7px rgba(177,231,220,.13),0 0 32px rgba(177,231,220,.8)!important;
+ background:#ff8a4d!important;
+ box-shadow:0 0 0 7px rgba(255,138,77,.16),0 0 32px rgba(255,122,57,.92)!important;
 }
-.hero .orbit{border-color:rgba(139,205,197,.42)!important}
-.hero .orbit-two{border-color:rgba(223,247,239,.2)!important}
-.hero .hero-bottom{color:#c2d4d0!important}
-.hero .scroll-line{background:linear-gradient(90deg,#5aaba4,rgba(255,255,255,.2))!important}
+.hero .orbit{border-color:rgba(255,154,97,.46)!important}
+.hero .orbit-two{border-color:rgba(255,219,191,.24)!important}
+.hero .hero-bottom{color:#e4c5b0!important}
+.hero .scroll-line{background:linear-gradient(90deg,#ed6b2e,rgba(255,255,255,.2))!important}
 .countdown-section{
-  background:#050505!important;
-  border-top:1px solid rgba(255,255,255,.12)!important;
-  border-bottom:1px solid rgba(255,255,255,.12)!important;
+ background:#191916!important;
+ border-top:1px solid rgba(242,238,230,.12)!important;
+ border-bottom:1px solid rgba(242,238,230,.12)!important;
 }
 .countdown-section .count-unit strong{color:#ffad78!important}
 @media(max-width:650px){
-  .hero{background:#050505!important}
-  .hero .art-core{
-    box-shadow:inset -18px -20px 45px rgba(5,29,32,.72),inset 8px 8px 20px rgba(224,255,248,.24),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(79,157,152,.18)!important;
-  }
+ .hero{background:#191916!important}
+ .hero .art-core{
+  background:radial-gradient(circle at 30% 24%,#ffc18e 0%,#f17a3b 27%,#d65325 60%,#702414 100%)!important;
+  box-shadow:inset -18px -20px 45px rgba(75,24,11,.72),inset 8px 8px 20px rgba(255,224,194,.28),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(237,107,46,.28)!important;
+ }
+}
+
+/* The participant card is shown as the actual finished artwork, framed for a clean mobile preview. */
+.account-flyer-preview{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:0;
+ padding:14px;
+ border:1px solid rgba(237,107,46,.55);
+ border-radius:16px;
+ background:linear-gradient(145deg,#ffc184 0%,#ff9d50 58%,#f47b35 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,138,77,.22),0 14px 32px rgba(0,0,0,.28);
+}
+.account-flyer-preview:after{display:none!important}
+.account-flyer-preview>img{
+ display:block;
+ width:100%;
+ height:auto;
+ max-width:470px;
+ max-height:min(72vh,760px);
+ object-fit:contain;
+ border:1px solid rgba(255,138,77,.38);
+ border-radius:10px;
+ box-shadow:0 14px 32px rgba(0,0,0,.32);
+}
+.account-flyer-placeholder,.flyer-card-placeholder{
+ display:flex;
+ min-height:240px;
+ width:100%;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ color:#191916;
+ text-align:center;
+ font:700 12px 'Manrope',Arial,sans-serif;
+}
+.account-flyer-placeholder>svg{color:#ed6b2e}
+.account-flyer-placeholder>strong,.flyer-card-placeholder{color:#191916}
+.account-flyer-placeholder>span{color:#6a5d52;font:800 9px 'DM Mono',monospace;letter-spacing:1px}
+.account-flyer-actions{align-items:stretch;gap:10px}
+.account-flyer-actions>*{min-height:46px;min-width:145px}
+.account-flyer-actions .export-btn{
+ justify-content:center;
+ padding:12px 16px;
+ border:1px solid #d7c9b7;
+ background:#fff8ef;
+ color:#191916;
+ font-size:11px;
+ font-weight:800;
+}
+.registration-success-flyer{
+ width:min(520px,100%);
+ min-height:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ margin:14px auto 20px;
+ padding:12px;
+ border:1px solid rgba(237,107,46,.58);
+ border-radius:16px;
+ background:linear-gradient(145deg,#ffc184 0%,#ff9d50 58%,#f47b35 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,138,77,.24),0 14px 32px rgba(0,0,0,.30);
+}
+.registration-success-flyer>img{
+ display:block;
+ width:100%;
+ height:auto;
+ max-height:min(54vh,560px);
+ object-fit:contain;
+ border-radius:10px;
+ box-shadow:0 12px 28px rgba(0,0,0,.35);
+}
+@media(max-width:650px){
+ .account-flyer-preview{padding:9px}
+ .account-flyer-preview>img{max-width:100%;max-height:none}
+ .account-flyer-actions{display:grid;grid-template-columns:1fr 1fr}
+ .account-flyer-actions>*{width:100%;min-width:0}
+ .registration-success-flyer{padding:9px}
+ .registration-success-flyer>img{max-height:54vh}
+}
+
+
+/* RECODE readability refinement: keep the community action legible on every surface. */
+.intro-copy .community-link{
+ display:inline-flex;
+ align-items:center;
+ gap:10px;
+ margin-top:16px;
+ padding:12px 17px;
+ color:#191916!important;
+ background:#fff8ef;
+ border:1px solid rgba(25,25,22,.22);
+ border-radius:999px;
+ font-size:12px;
+ font-weight:800;
+ line-height:1.25;
+ text-decoration:none;
+ box-shadow:0 6px 18px rgba(25,25,22,.10);
+}
+.intro-copy .community-link svg{
+ flex:0 0 auto;
+ color:#b93619;
+}
+.intro-copy .community-link:hover{
+ background:#f7e7d8;
+ border-color:#ed6b2e;
+ transform:translateY(-1px);
 }
