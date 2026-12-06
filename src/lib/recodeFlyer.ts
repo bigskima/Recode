@@ -164,16 +164,36 @@ async function drawPhoto(
  width:number,
  height:number
 ){
+ // Preserve the complete participant photo. Fit it inside the portrait frame
+ // instead of center-cropping faces or cutting off the top/bottom of the image.
+ const drawContained=(image:CanvasImageSource,imageWidth:number,imageHeight:number)=>{
+  const inset=12;
+  const availableWidth=width-inset*2;
+  const availableHeight=height-inset*2;
+  const scale=Math.min(availableWidth/imageWidth,availableHeight/imageHeight);
+  const fittedWidth=imageWidth*scale;
+  const fittedHeight=imageHeight*scale;
+  const fittedX=x+(width-fittedWidth)/2;
+  const fittedY=y+(height-fittedHeight)/2;
+
+  const matte=ctx.createLinearGradient(x,y,x+width,y+height);
+  matte.addColorStop(0,"#ffc98f");
+  matte.addColorStop(1,"#ed8a45");
+  ctx.fillStyle=matte;
+  ctx.fillRect(x,y,width,height);
+  ctx.drawImage(image,fittedX,fittedY,fittedWidth,fittedHeight);
+ };
+
  try{
   const bitmap=await createImageBitmap(photo);
-  cover(ctx,bitmap,bitmap.width,bitmap.height,x,y,width,height);
+  drawContained(bitmap,bitmap.width,bitmap.height);
   bitmap.close();
  }catch{
   const objectUrl=URL.createObjectURL(photo);
   try{
    const image=await imageFrom(objectUrl);
    if(!image)throw new Error("The participant photo could not be opened.");
-   cover(ctx,image,image.naturalWidth,image.naturalHeight,x,y,width,height);
+   drawContained(image,image.naturalWidth,image.naturalHeight);
   }finally{
    URL.revokeObjectURL(objectUrl);
   }
@@ -426,10 +446,10 @@ export async function createRecodeFlyerBlob({
  fit(ctx,"LEARN IT. CREATE IT. RECODE IT.",92,565,520,10,9,C.soft,900);
 
  // Large participant portrait with an offset dark frame and a bright orange edge.
- const px=666;
- const py=190;
- const pw=326;
- const ph=424;
+ const px=682;
+ const py=188;
+ const pw=296;
+ const ph=390;
  ctx.save();
  ctx.shadowColor="rgba(76,34,14,.25)";
  ctx.shadowBlur=28;
@@ -475,26 +495,26 @@ export async function createRecodeFlyerBlob({
  fit(ctx,"RECODE 1.0  ·  PARTICIPANT",px+34,py+ph-29,pw-68,10,9,C.warmText,900);
 
  // Participant identity spans both columns in a strong horizontal signature bar.
- fillCard(ctx,84,641,912,80,17,C.ink);
+ fillCard(ctx,84,628,912,80,17,C.ink);
  ctx.fillStyle=C.orange;
- ctx.fillRect(84,641,9,80);
+ ctx.fillRect(84,628,9,80);
  ctx.fillStyle=C.orange;
  ctx.font="900 9px Manrope,Arial,sans-serif";
  ctx.textAlign="left";
- ctx.fillText("THIS IS MY RECODE MOMENT",112,667);
- fit(ctx,(fullName||"RECODE PARTICIPANT").trim(),112,702,842,30,18,C.warmText,900);
+ ctx.fillText("THIS IS MY RECODE MOMENT",112,654);
+ fit(ctx,(fullName||"RECODE PARTICIPANT").trim(),112,689,842,30,18,C.warmText,900);
 
  // Six current learning areas displayed in a balanced two-column / three-row grid.
- fit(ctx,"SIX SKILLS. ONE BIG START.",88,779,650,28,23,C.ink,900);
- fit(ctx,"THE SKILL AREAS I'M COMING TO BUILD",90,803,650,9,8,C.soft,900);
- fit(ctx,"06",990,797,65,34,27,C.orangeDeep,900,"right");
+ fit(ctx,"SIX SKILLS. ONE BIG START.",88,768,650,28,23,C.ink,900);
+ fit(ctx,"THE SKILL AREAS I'M COMING TO BUILD",90,792,650,9,8,C.soft,900);
+ fit(ctx,"06",990,786,65,34,27,C.orangeDeep,900,"right");
 
  const cardWidth=438;
  const firstRowX= [88,554];
  learningAreas.forEach((skill,index)=>{
   const column=index%2;
   const row=Math.floor(index/2);
-  drawSkillCard(ctx,skill,index,firstRowX[column],827+row*72,cardWidth);
+  drawSkillCard(ctx,skill,index,firstRowX[column],816+row*72,cardWidth);
  });
 
  // Dark footer anchors the event details while leaving the light orange as the dominant colour.
