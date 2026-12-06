@@ -1141,7 +1141,7 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 
 
 /* RECODE readability refinement: keep the community action legible on every surface. */
-.intro-copy .community-link{
+.intro-copy .under-link{
  display:inline-flex;
  align-items:center;
  gap:10px;
@@ -1157,11 +1157,11 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  text-decoration:none;
  box-shadow:0 6px 18px rgba(25,25,22,.10);
 }
-.intro-copy .community-link svg{
+.intro-copy .under-link svg{
  flex:0 0 auto;
  color:#b93619;
 }
-.intro-copy .community-link:hover{
+.intro-copy .under-link:hover{
  background:#f7e7d8;
  border-color:#ed6b2e;
  transform:translateY(-1px);
