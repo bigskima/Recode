@@ -12,7 +12,7 @@ type ProgrammeItem = { id:string; title:string; description:string|null; starts_
 type Speaker = { id:string; full_name:string; title:string|null; bio:string|null; photo_path:string|null };
 type EventMedia = { id:string; title:string; alt_text:string; description:string|null; image_path:string; sort_order:number };
 type Partner = { id:string; name:string; partner_type:string; tagline:string|null; description:string|null; logo_path:string|null; website_url:string|null; learning_url:string|null; referral_label:string|null; sponsor_tier:string; show_on_site:boolean; show_on_flyer:boolean; published:boolean; sort_order:number };
-const fallbackSkills = ['AI Video Creation','Smartphone Graphic Design','Social Media Ads','Content Creation & Video Editing','Smartphone Web Development'];
+const fallbackSkills = ['AI Video Creation','Smartphone Graphic Design','Digital Marketing/Social Media Ads','Content Creation & Video Editing','Smartphone Web Development','Photography & Videography'];
 const skillIcons = [Code2, Smartphone, Palette, Layers3, BrainCircuit, BarChart3, ShieldCheck, Cpu, Sparkles, Monitor, Zap];
 const RECODE_AUTH_REDIRECT = 'https://recode1.vercel.app';
 const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/CYF7KV7Vzw1Bz7frlGEPo7';
@@ -505,7 +505,7 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
       startsAt:eventInfo?.starts_at||'2026-12-11T15:00:00+01:00',
       photo,
       partners:flyerPartners,
-      skills:skills.map(skill=>skill.name).slice(0,5)
+      skills:skills.map(skill=>skill.name)
     }).then(blob=>{if(active)setFlyerBlob(blob);}).catch(()=>{if(active)onNotice('Your RECODE card could not be prepared. Please try again.');}).finally(()=>{if(active)setFlyerPreparing(false);});
     return()=>{active=false;};
   },[done,form.full_name,eventInfo,onNotice,photo,flyerPartners,skills]);
@@ -528,11 +528,11 @@ function RegistrationModal({skills,eventInfo,flyerPartners,onClose,onNotice}:{sk
         photo,
         partners:flyerPartners,
         shareUrl,
-        skills:skills.map(skill=>skill.name).slice(0,5)
+        skills:skills.map(skill=>skill.name)
       });
       setFlyerBlob(currentFlyer);
       const file=new File([currentFlyer],'recode-i-will-attend.png',{type:'image/png'});
-      const skillList=skills.slice(0,5).map(skill=>skill.name).join(' · ');
+      const skillList=skills.map(skill=>skill.name).join(' · ');
       const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of free, practical learning in '+skillList+'. Join me: '+shareUrl};
       if(navigator.share&&navigator.canShare?.({files:[file]})){
         await navigator.share({...shareData,files:[file]});
