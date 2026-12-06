@@ -488,10 +488,8 @@ export async function createRecodeFlyerBlob({
  const cardWidth=278;
  const firstRowX=[92,401,710];
  learningAreas.forEach((skill,index)=>{
-  const row=index<3?0:1;
-  const column=index<3?index:index-3;
-  const x=row===0?firstRowX[column]:[246,555][column];
-  const y=row===0?870:954;
+  const x=index<3?firstRowX[index]:246+(index-3)*309;
+  const y=index<3?870:954;
   drawSkillCard(ctx,skill,index,x,y,cardWidth);
  });
 
