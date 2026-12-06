@@ -1021,9 +1021,9 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 }
 
 
-/* RECODE hero refinement: preserve the black stage and enforce the requested orange R. */
+/* RECODE hero refinement: use the Main-branch charcoal, not pitch black. */
 .hero{
- background:#050505!important;
+ background:#191916!important;
 }
 .hero:after{
  background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 58%,rgba(237,107,46,.035))!important;
@@ -1045,13 +1045,13 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 .hero .hero-bottom{color:#e4c5b0!important}
 .hero .scroll-line{background:linear-gradient(90deg,#ed6b2e,rgba(255,255,255,.2))!important}
 .countdown-section{
- background:#050505!important;
- border-top:1px solid rgba(255,255,255,.12)!important;
- border-bottom:1px solid rgba(255,255,255,.12)!important;
+ background:#191916!important;
+ border-top:1px solid rgba(242,238,230,.12)!important;
+ border-bottom:1px solid rgba(242,238,230,.12)!important;
 }
 .countdown-section .count-unit strong{color:#ffad78!important}
 @media(max-width:650px){
- .hero{background:#050505!important}
+ .hero{background:#191916!important}
  .hero .art-core{
   background:radial-gradient(circle at 30% 24%,#ffc18e 0%,#f17a3b 27%,#d65325 60%,#702414 100%)!important;
   box-shadow:inset -18px -20px 45px rgba(75,24,11,.72),inset 8px 8px 20px rgba(255,224,194,.28),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(237,107,46,.28)!important;
