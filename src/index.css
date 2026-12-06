@@ -1067,7 +1067,7 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  padding:14px;
  border:1px solid rgba(237,107,46,.55);
  border-radius:16px;
- background:linear-gradient(145deg,#7e2816 0%,#311912 58%,#9f361b 100%);
+ background:linear-gradient(145deg,#ffc184 0%,#ff9d50 58%,#f47b35 100%);
  box-shadow:inset 0 0 0 1px rgba(255,138,77,.22),0 14px 32px rgba(0,0,0,.28);
 }
 .account-flyer-preview:after{display:none!important}
@@ -1118,7 +1118,7 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  padding:12px;
  border:1px solid rgba(237,107,46,.58);
  border-radius:16px;
- background:linear-gradient(145deg,#8f2d17 0%,#321913 60%,#a63b1d 100%);
+ background:linear-gradient(145deg,#ffc184 0%,#ff9d50 58%,#f47b35 100%);
  box-shadow:inset 0 0 0 1px rgba(255,138,77,.24),0 14px 32px rgba(0,0,0,.30);
 }
 .registration-success-flyer>img{
