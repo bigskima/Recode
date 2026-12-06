@@ -313,6 +313,7 @@ export async function createRecodeFlyerBlob({
  canvas.height=H;
  const ctx=canvas.getContext("2d");
  if(!ctx)throw new Error("The RECODE flyer could not be prepared.");
+ const hostLogo=await imageFrom("/cot-family-logo.png");
 
  const dates=eventDates(startsAt);
  const learningAreas=(skills.length?skills:DEFAULT_SKILLS).filter(Boolean).slice(0,6);
@@ -365,17 +366,36 @@ export async function createRecodeFlyerBlob({
  ctx.lineWidth=1;
  ctx.stroke();
 
- // Brand header: a compact monogram and confident wordmark, not a white logo tile.
- fillCard(ctx,72,52,64,64,18,C.ink);
- ctx.fillStyle=C.orange;
- ctx.font="900 22px Manrope,Arial,sans-serif";
- ctx.textAlign="center";
- ctx.textBaseline="alphabetic";
- ctx.fillText("LF",104,91);
+ // Restore the original Life of Faith / COT family logo from the public brand asset.
+ ctx.save();
+ ctx.beginPath();
+ ctx.arc(104,84,38,0,Math.PI*2);
+ ctx.fillStyle=C.warmText;
+ ctx.fill();
+ ctx.strokeStyle="rgba(110,48,20,.34)";
+ ctx.lineWidth=1.4;
+ ctx.stroke();
+ ctx.save();
+ ctx.beginPath();
+ ctx.arc(104,84,34,0,Math.PI*2);
+ ctx.clip();
+ if(hostLogo){
+  const logoScale=Math.min(64/hostLogo.naturalWidth,64/hostLogo.naturalHeight);
+  const logoWidth=hostLogo.naturalWidth*logoScale;
+  const logoHeight=hostLogo.naturalHeight*logoScale;
+  ctx.drawImage(hostLogo,104-logoWidth/2,84-logoHeight/2,logoWidth,logoHeight);
+ }else{
+  ctx.fillStyle=C.orangeDeep;
+  ctx.font="900 20px Manrope,Arial,sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText("LF",104,91);
+ }
+ ctx.restore();
+ ctx.restore();
 
  ctx.textAlign="left";
- fit(ctx,"LIFE OF FAITH",154,79,440,20,15,C.ink,900);
- fit(ctx,"CAMPUS FELLOWSHIP  ·  UNIZIK",155,101,440,9,8,C.soft,800);
+ fit(ctx,"LIFE OF FAITH",158,79,440,20,15,C.ink,900);
+ fit(ctx,"CAMPUS FELLOWSHIP  ·  UNIZIK",159,101,440,9,8,C.soft,800);
 
  fillCard(ctx,820,54,188,52,18,C.ink);
  fit(ctx,"RECODE",844,79,132,18,16,C.warmText,900);
