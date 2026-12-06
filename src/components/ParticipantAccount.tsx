@@ -210,7 +210,7 @@ export default function ParticipantAccount({skills}:{skills:SkillOption[]}){
    setFlyer(currentFlyer);
    const file=new File([currentFlyer],'recode-i-will-attend.png',{type:'image/png'});
    const skillList=skills.slice(0,5).map(skill=>skill.name).join(' · ');
-   const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of free, practical learning in '+skillList+'. Join me: '+shareUrl,url:shareUrl};
+   const shareData={title:'I Will Attend — RECODE 1.0',text:'I’m attending RECODE 1.0 at UNIZIK — three days of free, practical learning in '+skillList+'. Join me: '+shareUrl};
    if(navigator.share&&navigator.canShare?.({files:[file]})){
     await navigator.share({...shareData,files:[file]});
    }else if(navigator.share){
