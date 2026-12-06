@@ -1021,42 +1021,42 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
 }
 
 
-/* RECODE hero + countdown refinement: true black stage with a cool mineral-teal R. */
+/* RECODE hero refinement: preserve the black stage and enforce the requested orange R. */
 .hero{
-  background:#050505!important;
+ background:#050505!important;
 }
 .hero:after{
-  background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 58%,rgba(79,168,165,.035))!important;
+ background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 58%,rgba(237,107,46,.035))!important;
 }
 .hero .art-core{
-  background:radial-gradient(circle at 30% 24%,#a8d9d2 0%,#4f9d98 28%,#286d70 62%,#173f45 100%)!important;
-  box-shadow:inset -22px -24px 54px rgba(5,29,32,.72),inset 10px 10px 26px rgba(224,255,248,.24),0 34px 90px rgba(0,0,0,.58),0 0 64px rgba(79,157,152,.19)!important;
+ background:radial-gradient(circle at 30% 24%,#ffc18e 0%,#f17a3b 27%,#d65325 60%,#702414 100%)!important;
+ box-shadow:inset -22px -24px 54px rgba(75,24,11,.72),inset 10px 10px 26px rgba(255,224,194,.28),0 34px 90px rgba(0,0,0,.58),0 0 64px rgba(237,107,46,.30)!important;
 }
 .hero .core-r{
-  color:#f4fffc!important;
-  text-shadow:7px 9px 15px rgba(8,39,41,.62)!important;
+ color:#fff0e4!important;
+ text-shadow:7px 9px 15px rgba(68,26,14,.65)!important;
 }
 .hero .core-dot{
-  background:#d0f4e9!important;
-  box-shadow:0 0 0 7px rgba(177,231,220,.13),0 0 32px rgba(177,231,220,.8)!important;
+ background:#ff8a4d!important;
+ box-shadow:0 0 0 7px rgba(255,138,77,.16),0 0 32px rgba(255,122,57,.92)!important;
 }
-.hero .orbit{border-color:rgba(139,205,197,.42)!important}
-.hero .orbit-two{border-color:rgba(223,247,239,.2)!important}
-.hero .hero-bottom{color:#c2d4d0!important}
-.hero .scroll-line{background:linear-gradient(90deg,#5aaba4,rgba(255,255,255,.2))!important}
+.hero .orbit{border-color:rgba(255,154,97,.46)!important}
+.hero .orbit-two{border-color:rgba(255,219,191,.24)!important}
+.hero .hero-bottom{color:#e4c5b0!important}
+.hero .scroll-line{background:linear-gradient(90deg,#ed6b2e,rgba(255,255,255,.2))!important}
 .countdown-section{
-  background:#050505!important;
-  border-top:1px solid rgba(255,255,255,.12)!important;
-  border-bottom:1px solid rgba(255,255,255,.12)!important;
+ background:#050505!important;
+ border-top:1px solid rgba(255,255,255,.12)!important;
+ border-bottom:1px solid rgba(255,255,255,.12)!important;
 }
 .countdown-section .count-unit strong{color:#ffad78!important}
 @media(max-width:650px){
-  .hero{background:#050505!important}
-  .hero .art-core{
-    box-shadow:inset -18px -20px 45px rgba(5,29,32,.72),inset 8px 8px 20px rgba(224,255,248,.24),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(79,157,152,.18)!important;
-  }
+ .hero{background:#050505!important}
+ .hero .art-core{
+  background:radial-gradient(circle at 30% 24%,#ffc18e 0%,#f17a3b 27%,#d65325 60%,#702414 100%)!important;
+  box-shadow:inset -18px -20px 45px rgba(75,24,11,.72),inset 8px 8px 20px rgba(255,224,194,.28),0 26px 65px rgba(0,0,0,.58),0 0 46px rgba(237,107,46,.28)!important;
+ }
 }
-
 
 /* The participant card is shown as the actual finished artwork, framed for a clean mobile preview. */
 .account-flyer-preview{
@@ -1067,8 +1067,8 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  padding:14px;
  border:1px solid rgba(237,107,46,.55);
  border-radius:16px;
- background:linear-gradient(145deg,#fff8ef 0%,#e9e1d6 100%);
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 14px 32px rgba(0,0,0,.16);
+ background:linear-gradient(145deg,#7e2816 0%,#311912 58%,#9f361b 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,138,77,.22),0 14px 32px rgba(0,0,0,.28);
 }
 .account-flyer-preview:after{display:none!important}
 .account-flyer-preview>img{
@@ -1078,9 +1078,9 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  max-width:470px;
  max-height:min(72vh,760px);
  object-fit:contain;
- border:1px solid rgba(25,25,22,.12);
+ border:1px solid rgba(255,138,77,.38);
  border-radius:10px;
- box-shadow:0 14px 32px rgba(25,25,22,.22);
+ box-shadow:0 14px 32px rgba(0,0,0,.32);
 }
 .account-flyer-placeholder,.flyer-card-placeholder{
  display:flex;
@@ -1118,8 +1118,8 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  padding:12px;
  border:1px solid rgba(237,107,46,.58);
  border-radius:16px;
- background:linear-gradient(145deg,#fff8ef 0%,#e9e1d6 100%);
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.78),0 14px 32px rgba(0,0,0,.15);
+ background:linear-gradient(145deg,#8f2d17 0%,#321913 60%,#a63b1d 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,138,77,.24),0 14px 32px rgba(0,0,0,.30);
 }
 .registration-success-flyer>img{
  display:block;
@@ -1128,7 +1128,7 @@ a.partner-directory-card:hover{transform:translateY(-6px);border-color:rgba(239,
  max-height:min(54vh,560px);
  object-fit:contain;
  border-radius:10px;
- box-shadow:0 12px 28px rgba(25,25,22,.2);
+ box-shadow:0 12px 28px rgba(0,0,0,.35);
 }
 @media(max-width:650px){
  .account-flyer-preview{padding:9px}
