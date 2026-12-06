@@ -12,14 +12,14 @@ type RecodeFlyerOptions={
 
 const C={
  orange:"#f15a24",
- deep:"#b93619",
- amber:"#ff8248",
- ink:"#171714",
- inkSoft:"#24231f",
- paper:"#fff8ef",
- paperSoft:"#f2e8dc",
- muted:"#ded4c8",
- soft:"#6a5d52"
+ deep:"#a72f17",
+ amber:"#ff8a4d",
+ ink:"#171411",
+ inkPanel:"#241813",
+ inkRaised:"#382016",
+ warmText:"#fff0e3",
+ muted:"#e5bda4",
+ soft:"#b97855"
 };
 
 const DEFAULT_SKILLS=[
@@ -203,20 +203,25 @@ function drawSkillCard(
  width:number
 ){
  ctx.save();
- ctx.shadowColor="rgba(25,20,16,.10)";
+ ctx.shadowColor="rgba(0,0,0,.22)";
  ctx.shadowBlur=12;
- ctx.shadowOffsetY=4;
- fillCard(ctx,x,y,width,66,14,C.paperSoft);
+ ctx.shadowOffsetY=5;
+ fillCard(ctx,x,y,width,68,13,C.inkRaised);
  ctx.restore();
 
- fillCard(ctx,x+13,y+13,40,40,12,C.orange);
- ctx.fillStyle=C.paper;
+ rr(ctx,x,y,width,68,13);
+ ctx.strokeStyle="rgba(255,138,77,.34)";
+ ctx.lineWidth=1;
+ ctx.stroke();
+
+ fillCard(ctx,x+12,y+13,42,42,11,C.orange);
+ ctx.fillStyle=C.warmText;
  ctx.font="900 14px Manrope,Arial,sans-serif";
  ctx.textAlign="center";
  ctx.textBaseline="alphabetic";
  ctx.fillText(String(index+1).padStart(2,"0"),x+33,y+39);
 
- wrap(ctx,label,x+67,y+28,width-83,18,2,C.ink,14,800);
+ wrap(ctx,label,x+68,y+29,width-84,18,2,C.warmText,14,800);
 }
 
 async function drawPartners(
@@ -226,27 +231,23 @@ async function drawPartners(
 ){
  const approved=(partners||[]).filter(partner=>partner.name&&partner.name.trim()).slice(0,3);
  if(!approved.length){
-  fit(
-   ctx,
-   "HOSTED BY LIFE OF FAITH CAMPUS FELLOWSHIP · UNIZIK",
-   100,y+20,850,10,9,C.muted,800
-  );
+  fit(ctx,"HOSTED BY LIFE OF FAITH CAMPUS FELLOWSHIP · UNIZIK",90,y+18,850,10,9,C.muted,800);
   return;
  }
 
- ctx.fillStyle="rgba(255,248,239,.70)";
+ ctx.fillStyle=C.muted;
  ctx.font="800 9px Manrope,Arial,sans-serif";
  ctx.textAlign="left";
- ctx.fillText("WITH SUPPORT FROM",100,y);
+ ctx.fillText("WITH SUPPORT FROM",90,y);
 
- let x=100;
+ let x=90;
  for(const partner of approved){
   const diameter=34;
-  const centerY=y+31;
+  const centerY=y+28;
   ctx.save();
   ctx.beginPath();
   ctx.arc(x+diameter/2,centerY,diameter/2,0,Math.PI*2);
-  ctx.fillStyle=C.paper;
+  ctx.fillStyle=C.inkRaised;
   ctx.fill();
   ctx.clip();
 
@@ -257,15 +258,15 @@ async function drawPartners(
    const height=image.naturalHeight*scale;
    ctx.drawImage(image,x+(diameter-width)/2,centerY-height/2,width,height);
   }else{
-   ctx.fillStyle=C.ink;
+   ctx.fillStyle=C.amber;
    ctx.font="900 12px Manrope,Arial,sans-serif";
    ctx.textAlign="center";
    ctx.fillText(partner.name.slice(0,2).toUpperCase(),x+diameter/2,centerY+4);
   }
   ctx.restore();
 
-  ctx.strokeStyle="rgba(255,248,239,.72)";
-  ctx.lineWidth=1;
+  ctx.strokeStyle="rgba(255,138,77,.58)";
+  ctx.lineWidth=1.2;
   ctx.beginPath();
   ctx.arc(x+diameter/2,centerY,diameter/2,0,Math.PI*2);
   ctx.stroke();
@@ -273,7 +274,7 @@ async function drawPartners(
   fit(
    ctx,
    partner.name.length>17?partner.name.slice(0,15)+"…":partner.name,
-   x+44,y+35,160,10,8,C.paper,800
+   x+44,y+32,160,10,8,C.warmText,800
   );
   x+=225;
  }
@@ -313,202 +314,229 @@ export async function createRecodeFlyerBlob({
  const dates=eventDates(startsAt);
  const learningAreas=(skills.length?skills:DEFAULT_SKILLS).filter(Boolean).slice(0,5);
 
- // Orange remains the dominant colour, with warm paper and charcoal contrast.
+ // Full-bleed orange artwork: no large white or cream surfaces.
  const background=ctx.createLinearGradient(0,0,W,H);
- background.addColorStop(0,C.deep);
- background.addColorStop(.45,C.orange);
- background.addColorStop(1,"#ff9d62");
+ background.addColorStop(0,"#972713");
+ background.addColorStop(.34,C.deep);
+ background.addColorStop(.68,C.orange);
+ background.addColorStop(1,"#f77738");
  ctx.fillStyle=background;
  ctx.fillRect(0,0,W,H);
 
- const upperGlow=ctx.createRadialGradient(880,80,8,880,120,620);
- upperGlow.addColorStop(0,"rgba(255,248,239,.34)");
- upperGlow.addColorStop(1,"rgba(255,248,239,0)");
- ctx.fillStyle=upperGlow;
- ctx.fillRect(420,0,660,700);
+ const glow=ctx.createRadialGradient(850,120,10,850,150,700);
+ glow.addColorStop(0,"rgba(255,190,135,.35)");
+ glow.addColorStop(1,"rgba(255,190,135,0)");
+ ctx.fillStyle=glow;
+ ctx.fillRect(340,0,740,720);
 
- const lowerGlow=ctx.createRadialGradient(120,1180,10,120,1180,450);
- lowerGlow.addColorStop(0,"rgba(120,28,12,.20)");
- lowerGlow.addColorStop(1,"rgba(120,28,12,0)");
+ const lowerGlow=ctx.createRadialGradient(100,1260,10,100,1260,520);
+ lowerGlow.addColorStop(0,"rgba(70,17,10,.30)");
+ lowerGlow.addColorStop(1,"rgba(70,17,10,0)");
  ctx.fillStyle=lowerGlow;
- ctx.fillRect(0,850,600,500);
+ ctx.fillRect(0,850,700,500);
 
  ctx.save();
- ctx.strokeStyle="rgba(255,248,239,.13)";
+ ctx.strokeStyle="rgba(255,231,210,.13)";
  ctx.lineWidth=2;
- for(let i=0;i<8;i++){
+ for(let i=0;i<9;i++){
   ctx.beginPath();
-  ctx.arc(1090,180,95+i*64,0,Math.PI*2);
+  ctx.arc(1100,170,95+i*63,0,Math.PI*2);
   ctx.stroke();
  }
  ctx.restore();
 
  rr(ctx,22,22,1036,1306,30);
- ctx.strokeStyle="rgba(255,248,239,.84)";
- ctx.lineWidth=2.5;
+ ctx.strokeStyle="rgba(255,217,185,.62)";
+ ctx.lineWidth=2;
  ctx.stroke();
  rr(ctx,31,31,1018,1288,23);
- ctx.strokeStyle="rgba(255,248,239,.22)";
+ ctx.strokeStyle="rgba(72,20,12,.26)";
  ctx.lineWidth=1;
  ctx.stroke();
 
- // Host and event identity.
- fillCard(ctx,62,52,88,88,20,C.paper);
+ // Host identity on a compact dark badge, not a white tile.
+ fillCard(ctx,66,52,72,72,18,C.inkPanel);
+ rr(ctx,66,52,72,72,18);
+ ctx.strokeStyle="rgba(255,138,77,.62)";
+ ctx.lineWidth=1.5;
+ ctx.stroke();
  if(hostLogo){
-  const scale=Math.min(74/hostLogo.naturalWidth,74/hostLogo.naturalHeight);
-  const width=hostLogo.naturalWidth*scale;
-  const height=hostLogo.naturalHeight*scale;
-  ctx.drawImage(hostLogo,69+(74-width)/2,59+(74-height)/2,width,height);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(102,88,27,0,Math.PI*2);
+  ctx.clip();
+  ctx.drawImage(hostLogo,75,61,54,54);
+  ctx.restore();
  }else{
-  ctx.fillStyle=C.orange;
+  ctx.fillStyle=C.amber;
   ctx.font="900 24px Manrope,Arial,sans-serif";
   ctx.textAlign="center";
-  ctx.fillText("LF",106,106);
+  ctx.fillText("LF",102,97);
  }
  ctx.textAlign="left";
- fit(ctx,"LIFE OF FAITH",170,89,510,22,16,C.paper,900);
- fit(ctx,"CAMPUS FELLOWSHIP · UNIZIK",171,116,510,10,9,"rgba(255,248,239,.84)",800);
+ fit(ctx,"LIFE OF FAITH",158,84,510,22,16,C.warmText,900);
+ fit(ctx,"CAMPUS FELLOWSHIP · UNIZIK",159,109,510,10,9,C.muted,800);
 
  ctx.textAlign="right";
- fit(ctx,"RECODE",1018,89,240,30,25,C.paper,900,"right");
- fit(ctx,"1.0  /  2026",1018,116,240,11,9,"rgba(255,248,239,.86)",800,"right");
+ fit(ctx,"RECODE",1018,84,240,30,25,C.warmText,900,"right");
+ fit(ctx,"1.0  /  2026",1018,109,240,11,9,C.muted,800,"right");
  ctx.textAlign="left";
 
- ctx.strokeStyle="rgba(255,248,239,.50)";
+ ctx.strokeStyle="rgba(255,226,204,.34)";
  ctx.lineWidth=1;
  ctx.beginPath();
- ctx.moveTo(62,166);
- ctx.lineTo(1018,166);
+ ctx.moveTo(66,150);
+ ctx.lineTo(1014,150);
  ctx.stroke();
 
- // Premium charcoal hero panel.
+ // Main charcoal feature panel with an orange light treatment.
  ctx.save();
- ctx.shadowColor="rgba(51,20,10,.26)";
+ ctx.shadowColor="rgba(62,16,8,.36)";
  ctx.shadowBlur=30;
- ctx.shadowOffsetY=14;
- fillCard(ctx,56,190,968,560,30,C.ink);
+ ctx.shadowOffsetY=15;
+ fillCard(ctx,54,174,972,520,30,C.inkPanel);
  ctx.restore();
 
  ctx.save();
- rr(ctx,56,190,968,560,30);
+ rr(ctx,54,174,972,520,30);
  ctx.clip();
- const heroGlow=ctx.createRadialGradient(850,430,20,850,430,420);
- heroGlow.addColorStop(0,"rgba(241,90,36,.31)");
+ const heroGlow=ctx.createRadialGradient(850,360,10,850,390,440);
+ heroGlow.addColorStop(0,"rgba(241,90,36,.34)");
  heroGlow.addColorStop(1,"rgba(241,90,36,0)");
  ctx.fillStyle=heroGlow;
- ctx.fillRect(500,190,524,560);
+ ctx.fillRect(470,174,556,520);
 
- const heroLine=ctx.createLinearGradient(56,190,1024,750);
- heroLine.addColorStop(0,"rgba(255,255,255,.045)");
- heroLine.addColorStop(1,"rgba(255,255,255,0)");
- ctx.fillStyle=heroLine;
- ctx.fillRect(56,190,968,560);
+ ctx.strokeStyle="rgba(255,138,77,.12)";
+ ctx.lineWidth=2;
+ for(let i=0;i<5;i++){
+  ctx.beginPath();
+  ctx.arc(1000,220,70+i*58,0,Math.PI*2);
+  ctx.stroke();
+ }
  ctx.restore();
 
- fillCard(ctx,94,228,260,38,19,"rgba(241,90,36,.18)");
- rr(ctx,94,228,260,38,19);
- ctx.strokeStyle="rgba(255,130,72,.58)";
+ fillCard(ctx,88,210,258,36,18,"#4a2117");
+ rr(ctx,88,210,258,36,18);
+ ctx.strokeStyle="rgba(255,138,77,.55)";
  ctx.lineWidth=1;
  ctx.stroke();
- fit(ctx,"MY RECODE MOMENT",112,253,224,11,10,C.amber,900);
+ fit(ctx,"MY RECODE MOMENT",106,234,224,10,9,C.amber,900);
 
- fit(ctx,"I WILL",92,390,550,110,70,C.paper,900);
- fit(ctx,"ATTEND",88,495,575,108,66,C.orange,900);
- fit(ctx,"RECODE 1.0",96,553,545,34,29,C.paper,900);
- fit(ctx,"THREE DAYS  ·  REAL SKILLS  ·  ALL FREE",98,586,545,12,10,C.muted,800);
+ fit(ctx,"I WILL",88,365,550,102,78,C.warmText,900);
+ fit(ctx,"ATTEND",84,462,580,104,78,C.orange,900);
+ fit(ctx,"RECODE 1.0",92,520,545,32,27,C.warmText,900);
+ fit(ctx,"THREE DAYS  ·  REAL SKILLS  ·  ALL FREE",94,549,545,12,10,C.muted,800);
 
- // Participant portrait, framed as a premium editorial feature.
- const px=708;
- const py=246;
- const pw=254;
- const ph=354;
+ // Personal portrait sits on an orange / charcoal frame.
+ const px=714;
+ const py=230;
+ const pw=244;
+ const ph=330;
  ctx.save();
- ctx.shadowColor="rgba(0,0,0,.30)";
+ ctx.shadowColor="rgba(0,0,0,.32)";
  ctx.shadowBlur=24;
  ctx.shadowOffsetY=10;
- fillCard(ctx,px-13,py-13,pw+26,ph+26,25,C.paper);
+ fillCard(ctx,px-11,py-11,pw+22,ph+22,23,"#5a281a");
  ctx.restore();
 
  ctx.save();
- rr(ctx,px,py,pw,ph,17);
+ rr(ctx,px,py,pw,ph,16);
  ctx.clip();
  if(photo){
   await drawPhoto(ctx,photo,px,py,pw,ph);
  }else{
   const placeholder=ctx.createLinearGradient(px,py,px+pw,py+ph);
-  placeholder.addColorStop(0,"#ffad78");
+  placeholder.addColorStop(0,"#fa9a62");
   placeholder.addColorStop(1,C.deep);
   ctx.fillStyle=placeholder;
   ctx.fillRect(px,py,pw,ph);
-  ctx.strokeStyle="rgba(255,248,239,.42)";
+  ctx.strokeStyle="rgba(255,225,202,.38)";
   ctx.lineWidth=1;
   for(let i=0;i<6;i++){
    ctx.beginPath();
-   ctx.arc(px+pw/2,py+ph*.42,42+i*34,0,Math.PI*2);
+   ctx.arc(px+pw/2,py+ph*.42,40+i*32,0,Math.PI*2);
    ctx.stroke();
   }
-  ctx.fillStyle=C.paper;
-  ctx.font="900 180px Manrope,Arial,sans-serif";
+  ctx.fillStyle=C.warmText;
+  ctx.font="900 174px Manrope,Arial,sans-serif";
   ctx.textAlign="center";
   ctx.fillText("R",px+pw/2,py+ph*.64);
  }
- const photoShade=ctx.createLinearGradient(0,py+ph-100,0,py+ph);
- photoShade.addColorStop(0,"rgba(23,23,20,0)");
- photoShade.addColorStop(1,"rgba(23,23,20,.78)");
+ const photoShade=ctx.createLinearGradient(0,py+ph-95,0,py+ph);
+ photoShade.addColorStop(0,"rgba(23,20,17,0)");
+ photoShade.addColorStop(1,"rgba(23,20,17,.82)");
  ctx.fillStyle=photoShade;
- ctx.fillRect(px,py+ph-100,pw,100);
+ ctx.fillRect(px,py+ph-95,pw,95);
  ctx.restore();
 
- rr(ctx,px,py,pw,ph,17);
+ rr(ctx,px,py,pw,ph,16);
  ctx.strokeStyle=C.orange;
  ctx.lineWidth=4;
  ctx.stroke();
- fillCard(ctx,px+14,py+ph-45,pw-28,30,8,C.ink);
- fit(ctx,"RECODE PARTICIPANT",px+27,py+ph-25,pw-54,10,9,C.paper,900);
+ fillCard(ctx,px+12,py+ph-43,pw-24,29,8,C.ink);
+ fit(ctx,"RECODE PARTICIPANT",px+24,py+ph-23,pw-48,10,9,C.warmText,900);
 
- // Participant name is clear and separate from the headline.
- fillCard(ctx,94,632,548,78,14,"#292823");
+ // Participant name plaque: dark surface with orange microtype.
+ fillCard(ctx,90,590,555,72,13,"#402017");
+ rr(ctx,90,590,555,72,13);
+ ctx.strokeStyle="rgba(255,138,77,.32)";
+ ctx.lineWidth=1;
+ ctx.stroke();
  ctx.fillStyle=C.amber;
  ctx.font="800 9px Manrope,Arial,sans-serif";
  ctx.textAlign="left";
- ctx.fillText("THIS IS MY RECODE MOMENT",114,655);
- fit(ctx,(fullName||"RECODE PARTICIPANT").trim(),114,688,510,23,14,C.paper,900);
+ ctx.fillText("THIS IS MY RECODE MOMENT",110,613);
+ fit(ctx,(fullName||"RECODE PARTICIPANT").trim(),110,642,515,22,13,C.warmText,900);
 
- // Learning areas in a clean cream panel.
+ // Skill cards on a dark panel, replacing the previous large white block.
  ctx.save();
- ctx.shadowColor="rgba(50,20,10,.18)";
- ctx.shadowBlur=24;
+ ctx.shadowColor="rgba(0,0,0,.24)";
+ ctx.shadowBlur=22;
  ctx.shadowOffsetY=9;
- fillCard(ctx,56,778,968,258,25,C.paper);
+ fillCard(ctx,54,720,972,304,25,C.inkPanel);
  ctx.restore();
+ rr(ctx,54,720,972,304,25);
+ ctx.strokeStyle="rgba(255,138,77,.36)";
+ ctx.lineWidth=1.3;
+ ctx.stroke();
 
- fit(ctx,"WHAT I'M LEARNING",92,824,500,25,21,C.ink,900);
- fit(ctx,"FIVE PRACTICAL SKILL AREAS",94,847,460,9,8,C.deep,900);
+ fit(ctx,"WHAT I'M LEARNING",90,765,500,25,21,C.warmText,900);
+ fit(ctx,"FIVE PRACTICAL SKILL AREAS",92,788,460,9,8,C.amber,900);
 
  const cardWidth=278;
- const firstRowX=[92,401,710];
+ const firstRowX=[90,401,712];
  learningAreas.forEach((skill,index)=>{
   const x=index<3?firstRowX[index]:246+(index-3)*309;
-  const y=index<3?870:954;
+  const y=index<3?811:899;
   drawSkillCard(ctx,skill,index,x,y,cardWidth);
  });
 
- // Dates and venue sit in a strong, legible footer panel.
- fillCard(ctx,56,1060,968,238,25,C.ink);
- fillCard(ctx,92,1087,190,32,16,C.orange);
- fit(ctx,"SAVE THE DATES",110,1108,154,10,9,C.paper,900);
- fit(ctx,dates,92,1160,884,34,24,C.paper,900);
- wrap(ctx,(venue||"UNIZIK, AWKA").toUpperCase(),94,1194,875,19,2,C.muted,12,700);
- await drawPartners(ctx,partners,1244);
+ // Date and venue footer uses burnt orange / charcoal, not cream.
+ ctx.save();
+ ctx.shadowColor="rgba(0,0,0,.24)";
+ ctx.shadowBlur=20;
+ ctx.shadowOffsetY=8;
+ fillCard(ctx,54,1047,972,252,25,"#321a13");
+ ctx.restore();
+ rr(ctx,54,1047,972,252,25);
+ ctx.strokeStyle="rgba(255,138,77,.35)";
+ ctx.lineWidth=1;
+ ctx.stroke();
 
- // The generated artwork includes one clean destination, separately from share text.
- ctx.strokeStyle="rgba(255,248,239,.32)";
+ fillCard(ctx,90,1074,182,31,15,C.orange);
+ fit(ctx,"SAVE THE DATES",108,1095,146,9,8,C.warmText,900);
+ fit(ctx,dates,90,1154,886,34,25,C.warmText,900);
+ wrap(ctx,(venue||"UNIZIK, AWKA").toUpperCase(),92,1187,870,18,2,C.muted,12,700);
+ await drawPartners(ctx,partners,1248);
+
+ // The artwork carries one destination in its footer.
+ ctx.strokeStyle="rgba(255,138,77,.28)";
  ctx.lineWidth=1;
  ctx.beginPath();
  ctx.moveTo(88,1310);
  ctx.lineTo(992,1310);
  ctx.stroke();
- fit(ctx,shareUrl,540,1330,860,11,9,C.paper,800,"center");
+ fit(ctx,shareUrl,540,1330,860,11,9,C.warmText,800,"center");
 
  return toBlob(canvas);
 }
