@@ -5,7 +5,6 @@
 CREATE OR REPLACE FUNCTION public.keep_recode_registration_open_through_last_day()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
